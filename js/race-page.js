@@ -1,50 +1,47 @@
 /* Builds the leaderboard on race.html from the ?race= part of the address.
-   1st place (and the WORLD line) come live from The Big Sheet; places 2-8 use the
-   saved list below until real data is added. */
+   1st place (and the WORLD line) come live from The Big Sheet; places 2-8 stay empty
+   until a race is given its own list. */
 (function () {
   const DEFAULT_AVATAR = "images/default-avatar.svg";
   const LEVEL = 280; // shown for every player, whatever the sheet says
 
-  // Sample data from the "Bay Area to Central Valley" screenshot. Replace per race later.
-  const SAMPLE_LEADERBOARD = {
-    players: [
-      { name: "User-Unloaded",    car: "MAZDA COSMO SPORT",                           time: "02:00.514" },
-      { name: "Z_z_Z",            car: "CHEVROLET CAMARO Z28",                        time: "02:30.480" },
-      { name: "Cyc_-",            car: "PORSCHE 959",                                 time: "02:46.258" },
-      { name: "Babba-",           car: "PORSCHE 959",                                 time: "02:49.388" },
-      { name: "e32-.-RobertoBr",  car: "PORSCHE 959",                                 time: "02:51.776" },
-      { name: "Txkara",           car: "LAMBORGHINI Countach LP 5000 Quattrovalvole", time: "02:53.408" },
-      { name: "WheelModeAbuser",  car: "LAMBORGHINI Countach LP 5000 Quattrovalvole", time: "02:53.538" },
-      { name: "Tawec.",           car: "LAMBORGHINI Countach LP 5000 Quattrovalvole", time: "02:53.631" }
-    ]
-  };
+  /* Places 1-8 start empty. 1st place is filled in live from The Big Sheet;
+     2nd-8th show only the rank, default picture, SR badge and level until real data is added
+     (give a race its own list with  leaderboard: { players: [ { name, car, time }, ... ] }  in js/street-races.js). */
+  const EMPTY = { name: "", car: "", time: "" };
+  const SAMPLE_LEADERBOARD = { players: Array.from({ length: 8 }, () => ({ ...EMPTY })) };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const slug = new URLSearchParams(location.search).get("race");
-  const races = typeof STREET_RACES !== "undefined" ? STREET_RACES : [];
+  const races = typeof RACES !== "undefined" ? RACES : [];
   const race = races.find(r => r.slug === slug);
   const box = document.getElementById("content");
 
   if (!race) {
     document.title = "Race not found | The Crew 2's Online Leaderboard HUB";
-    box.innerHTML = `<div class="race-missing display">RACE NOT FOUND<br><a href="street-race-events.html">Back to all Street Races</a></div>`;
+    box.innerHTML = `<div class="race-missing display">RACE NOT FOUND<br><a href="street-race.html">Back to Street Racing</a></div>`;
     return;
   }
   document.title = race.name + " | The Crew 2's Online Leaderboard HUB";
+  const D = DISCIPLINES[race.discipline];
+  const back = document.querySelector(".back-btn");
+  if (back) back.href = D.eventsPage;
 
   const saved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
 
-  /* Put the sheet's record holder in 1st place.
-     Same player as the saved 1st place: just update their time and car.
-     New player: they go to 1st, everyone else moves down one (the list stays 8 long). */
+  /* Put the sheet's record holder in 1st place. */
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
-    const first = { name: live.name, car: live.car || (players[0] && players[0].car) || "", time: live.time,
+    const first = { name: live.name, car: live.car || "", time: live.time,
                     platform: live.platform || "", summit: live.summit || "",
                     link: /^https?:\/\//i.test(live.link || "") ? live.link : "" };
-    const rest = players.filter((p, i) => i > 0 && p.name.toLowerCase() !== live.name.toLowerCase());
-    if (players[0] && players[0].name.toLowerCase() === live.name.toLowerCase()) return [ { ...players[0], ...first }, ...rest ];
-    return [first, ...players.filter(p => p.name.toLowerCase() !== live.name.toLowerCase())].slice(0, 8);
+    const same = p => p.name && p.name.toLowerCase() === live.name.toLowerCase();
+    const old1 = players[0] || EMPTY;
+    // Saved 1st place is empty or the same player: replace it. Otherwise the old holder moves down to 2nd.
+    let rest = (!old1.name || same(old1)) ? players.slice(1) : players;
+    rest = rest.filter(p => !same(p));          // never list the record holder twice
+    while (rest.length < 7) rest.push({ ...EMPTY });
+    return [first, ...rest.slice(0, 7)];
   }
 
   function render(players) {
@@ -55,8 +52,8 @@
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
-            <span class="lb-name">${esc(p.name)}</span>
-            <span class="lb-car"><span class="lb-badge">SR</span><b>${LEVEL}</b> ${esc(p.car)}</span>
+            <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
+            <span class="lb-car"><span class="lb-badge">${esc(D.badge)}</span><b>${LEVEL}</b> ${esc(p.car)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>
@@ -93,7 +90,7 @@
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
   if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
-    SHEET_SYNC.getRecord("Street Races", race.sheetEvent)
+    SHEET_SYNC.getRecord(D.section, race.sheetEvent)
       .then(live => { if (live) render(withLiveRecord(saved, live)); })
       .catch(err => console.warn("Live record not loaded; showing saved leaderboard.", err));
   }

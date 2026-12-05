@@ -1,4 +1,5 @@
-/* Builds the horizontal race box on street-race-events.html and drives its scroll bar. */
+/* Builds the horizontal race box on an events page (the page's <body data-discipline="...">)
+   and drives its scroll bar. */
 (function () {
   const viewport = document.getElementById("raceViewport");
   const track = document.getElementById("raceTrack");
@@ -6,13 +7,16 @@
   const thumb = document.getElementById("raceThumb");
   const prev = document.getElementById("racePrev");
   const next = document.getElementById("raceNext");
-  if (!viewport || typeof STREET_RACES === "undefined") return;
+  if (!viewport || typeof RACES === "undefined") return;
+  const discipline = document.body.dataset.discipline || "street-race";
+  const D = DISCIPLINES[discipline];
+  const list = RACES.filter(r => r.discipline === discipline);
 
   /* ---------- race tiles ---------- */
-  track.innerHTML = STREET_RACES.map((r, i) =>
+  track.innerHTML = list.map((r, i) =>
     `<a class="race-tile" href="race.html?race=${encodeURIComponent(r.slug)}" title="${r.name}">
        <img src="${r.image}" alt="${r.name}" loading="${i < 8 ? "eager" : "lazy"}" draggable="false">
-       ${r.image.includes("race-placeholder") ? `<span class="race-num">${i + 1}</span>` : ""}
+       ${r.image === D.placeholder ? `<span class="race-num">${i + 1}</span>` : ""}
      </a>`).join("");
 
   /* ---------- scroll bar ---------- */

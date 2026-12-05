@@ -18,9 +18,9 @@ const EXTRA_SEARCH = [
   { name: "Live Xtrem Series", url: "https://docs.google.com/spreadsheets/d/1tSVgfM1NOa50XYiFLk0EBLpSQAOQQJNlDoEvQ8gn9lo/edit?gid=0#gid=0" },
   { name: "Bosses", url: "https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" },
   { name: "Street Race Events", url: "street-race-events.html" },
-  { name: "Drift", url: "https://docs.google.com/spreadsheets/d/1N4Xzj7OMp6dhYGjVkeyDZavVAYzykLje9j9D71pd_Vw/edit?gid=0#gid=0" },
-  { name: "Drag Race", url: "https://docs.google.com/spreadsheets/d/1WgvfVELw7gfz8e6fDenR0yrwajt2Crf6Hpv47nixli8/edit?gid=0#gid=0" },
-  { name: "Hypercar", url: "https://docs.google.com/spreadsheets/d/1C2LhlwN4ADrMrZ1AFhep8HqOottOu6YFoX95AY-Upzo/edit?gid=0#gid=0" },
+  { name: "Drift Events", url: "drift-events.html" },
+  { name: "Drag Race Events", url: "drag-race-events.html" },
+  { name: "Hypercar Events", url: "hypercar-events.html" },
   { name: "The Keys to the City", url: "https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" },
   { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
   { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
@@ -42,8 +42,8 @@ document.getElementById("menuClose").addEventListener("click", () => setMenu(fal
 document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 
 /* ---------- Search ---------- */
-const RACE_SEARCH = typeof STREET_RACES !== "undefined"
-  ? STREET_RACES.map(r => ({ name: r.name, url: "race.html?race=" + encodeURIComponent(r.slug) })) : [];
+const RACE_SEARCH = typeof RACES !== "undefined"
+  ? RACES.map(r => ({ name: r.name, url: "race.html?race=" + encodeURIComponent(r.slug) })) : [];
 const all = PAGES.flatMap(p => [p, ...(p.sub || [])]).concat(EXTRA_SEARCH, RACE_SEARCH);
 const input = document.getElementById("search");
 const results = document.getElementById("results");
