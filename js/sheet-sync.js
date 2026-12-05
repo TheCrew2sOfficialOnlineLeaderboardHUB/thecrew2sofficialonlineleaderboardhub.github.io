@@ -56,8 +56,10 @@ const SHEET_SYNC = (function () {
         const at = (...names) => labels.findIndex(l => names.includes(l));
         // the result column: Time / Score / Time/Score / "MPH | KM/H" / "Yards (yd) | Score: | Meters (m)"
         const value = labels.findIndex(l => ["time/score", "time", "score"].includes(l) || /^mph\b|^yards\b/.test(l));
+        // escapes put yards and meters in two columns under one heading ("Yards (yd) | Score: | Meters (m)")
+        const time2 = value >= 0 && /\|/.test(labels[value]) && labels[value + 1] === "" ? value + 1 : -1;
         cols = { event: at("event", "skill"), owner: at("owner"), platform: at("platform"),
-                 time: value, summit: at("summit"), vehicle: at("vehicle"), source: at("source") };
+                 time: value, time2, summit: at("summit"), vehicle: at("vehicle"), source: at("source") };
         continue;
       }
       if (!inSection) continue;
@@ -66,6 +68,7 @@ const SHEET_SYNC = (function () {
           name: (r[cols.owner] || "").trim(),
           platform: (r[cols.platform] || "").trim(),
           time: (r[cols.time] || "").replace(/[^\d:.,|()A-Za-z ]/g, "").replace(/\s+/g, " ").trim(), // drops the ᯓ➤ mark
+          time2: cols.time2 >= 0 ? (r[cols.time2] || "").replace(/[^\d:.,|()A-Za-z ]/g, "").trim() : "",
           car: (r[cols.vehicle] || "").replace(/^\s*\[[A-Z]+\]\s*/, "").trim(), // drops "[SR] "
           summit: (cols.summit >= 0 ? r[cols.summit] || "" : "").trim(),
           source: (cols.source >= 0 ? r[cols.source] || "" : "").trim(),

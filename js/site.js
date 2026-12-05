@@ -21,7 +21,6 @@ const EXTRA_SEARCH = [
   { name: "Drift Events", url: "drift-events.html" },
   { name: "Drag Race Events", url: "drag-race-events.html" },
   { name: "Hypercar Events", url: "hypercar-events.html" },
-  { name: "The Keys to the City", url: "https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" },
   { name: "Speedtraps", url: "speedtrap-events.html" },
   { name: "Street Escapes", url: "street-escape-events.html" },
   { name: "Street Mad Skills", url: "street-mad-skills-events.html" },

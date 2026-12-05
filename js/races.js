@@ -7,8 +7,10 @@
    - badge:       letters in the yellow box on the leaderboard
    - eventsPage:  the page with the scrolling box; race pages' BACK button goes here
    - placeholder: picture used until a race has its own
-   - format:      how the result is shown: "mph" (speedtraps: "447.3 MPH"), "yd" (escapes: "48,036 YD"),
-                  or leave out to show it exactly as in the sheet
+   - format:      "mph" (speedtraps: "447.3 | 719.9", MPH and KM/H as in the sheet),
+                  "yd" (escapes: "48,036 | 43,924", yards and meters from the two sheet columns),
+                  or leave out to show the result exactly as in the sheet
+   - unitLabel:   heading shown over the result column and the WORLD box (two-unit results)
 
    RACES: one line per event, in the same order as that section of the sheet
    - name:       shown in the browser tab and used by search
@@ -21,9 +23,10 @@ const DISCIPLINES = {
   "drift": { label: "Drift", section: "Drift", tab: "Events", badge: "DF", eventsPage: "drift-events.html", placeholder: "images/sr-drift.jpg" },
   "drag-race": { label: "Drag Race", section: "Drag Race", tab: "Events", badge: "DR", eventsPage: "drag-race-events.html", placeholder: "images/sr-drag-race.jpg" },
   "hypercar": { label: "Hypercar", section: "Hypercar", tab: "Events", badge: "HC", eventsPage: "hypercar-events.html", placeholder: "images/sr-hypercar.jpg" },
-  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph" },
-  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd" },
+  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph", unitLabel: "MPH | KM/H" },
+  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd", unitLabel: "YARDS (YD) | METERS (M)" },
   "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg" },
+  "keys-to-the-city": { label: "The Keys to the City", section: "Street Racing", tab: "Events", badge: "SR", eventsPage: "street-race.html", placeholder: "images/sr-keys-to-the-city.jpg" },
 };
 
 const RACES = [
@@ -234,4 +237,6 @@ const RACES = [
   { discipline: "street-mad-skills", name: "Mad Skill 8", slug: "street-mad-skills-8", image: "images/sk-mad.jpg", sheetEvent: "Maze Escape" },
   { discipline: "street-mad-skills", name: "Mad Skill 9", slug: "street-mad-skills-9", image: "images/sk-mad.jpg", sheetEvent: "Smash Or Be Smashed" },
   { discipline: "street-mad-skills", name: "Mad Skill 10", slug: "street-mad-skills-10", image: "images/sk-mad.jpg", sheetEvent: "Falling Tiles" },
+  // ----- The Keys to the City (boss race; its tile opens the race page directly, BACK goes to Street Racing) -----
+  { discipline: "keys-to-the-city", name: "The Keys to the City", slug: "the-keys-to-the-city", image: "images/sr-keys-to-the-city.jpg", sheetEvent: "The Keys To The City" },
 ];

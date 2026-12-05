@@ -333,6 +333,7 @@ footer .right .creator span { color: var(--red); }
 .lb-wrap { position: relative; }
 .lb {
   --s: calc(1830 * var(--u) / 1920);
+  --tw: calc(237 * var(--s)); /* width of the result (time) column */
   position: relative; width: 100%; margin: 0;
   font-family: 'Montserrat', Arial, sans-serif; color: #fff; overflow: hidden;
 }
@@ -351,7 +352,7 @@ footer .right .creator span { color: var(--red); }
 .lb-rec.world .lb-rec-label { color: #ff9c0a; }
 .lb-rec.personal .lb-rec-label { color: #1fc4dc; }
 .lb-rec-name { font-weight: 500; }
-.lb-rec-time { width: calc(233 * var(--s)); height: calc(40 * var(--s)); display: grid; place-items: center; font-weight: 800; font-size: calc(32 * var(--s)); letter-spacing: .02em; }
+.lb-rec-time { position: relative; width: calc(var(--tw) - 4 * var(--s)); height: calc(40 * var(--s)); display: grid; place-items: center; font-weight: 800; font-size: var(--rf, calc(32 * var(--s))); letter-spacing: .02em; white-space: nowrap; }
 .lb-rec.world .lb-rec-time { background: #ff9c0a; }
 .lb-rec.personal .lb-rec-time { background: #00bcd2; }
 
@@ -367,7 +368,7 @@ footer .right .creator span { color: var(--red); }
 .lb-row {
   --cut: calc(14 * var(--s));
   --pc: calc(126 * var(--s)); --sc: calc(92 * var(--s)); --gap: calc(5 * var(--s));
-  position: relative; display: grid; grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) calc(237 * var(--s));
+  position: relative; display: grid; grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) var(--tw);
   column-gap: 0;
   height: calc(71 * var(--s)); margin-bottom: calc(7.4 * var(--s)); outline: none; cursor: default;
   transition: margin .12s ease, grid-template-columns .12s ease;
@@ -388,12 +389,12 @@ footer .right .creator span { color: var(--red); }
   display: inline-grid; place-items: center; width: calc(30 * var(--s)); height: calc(28 * var(--s)); margin-right: calc(8 * var(--s));
   background: #ffcf1a; color: #fff; font-weight: 800; font-style: italic; font-size: calc(15 * var(--s)); vertical-align: middle; position: relative; top: calc(-2 * var(--s));
 }
-.lb-time { display: grid; place-items: center; background: #1c1f22; margin-left: var(--gap); font-size: calc(31 * var(--s)); font-weight: 700; letter-spacing: .03em; }
+.lb-time { display: grid; place-items: center; background: #1c1f22; margin-left: var(--gap); font-size: var(--tf, calc(31 * var(--s))); white-space: nowrap; font-weight: 700; letter-spacing: .03em; }
 
 /* highlighted row (mouse hover, keyboard focus or tap) — like the player's own row in game */
 .lb-row:hover, .lb-row:focus-visible, .lb-row.active {
   margin-left: calc(-22 * var(--s)); margin-right: calc(-23 * var(--s));
-  grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) calc(259 * var(--s));
+  grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) calc(var(--tw) + 22 * var(--s));
 }
 .lb-row:hover .lb-plate, .lb-row:focus-visible .lb-plate, .lb-row.active .lb-plate {
   background:
@@ -461,7 +462,7 @@ footer .right .creator span { color: var(--red); }
 .lb-colheads {
   --cut: calc(14 * var(--s)); --pc: calc(126 * var(--s)); --sc: calc(92 * var(--s)); --gap: calc(5 * var(--s));
   position: sticky; top: 0; z-index: 3; height: calc(37 * var(--s)); align-items: center; background: #26292c;
-  display: grid; grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) calc(237 * var(--s));
+  display: grid; grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) var(--tw);
   font-size: calc(15 * var(--s)); font-weight: 600; letter-spacing: .06em; color: #c9ccd0; text-align: center;
 }
 .lb-colheads .lb-platform { padding-left: calc(var(--cut) / 2); } /* center of the visible part (the plate's slant covers the left edge) */
@@ -488,3 +489,21 @@ footer .right .creator span { color: var(--red); }
 /* three tall tiles spread across the width of four (Street Skills page, like the Wix layout) */
 .tiles.tall.three { grid-template-columns: repeat(3, calc(236 * var(--u))); justify-content: space-between; width: calc(980 * var(--u)); margin-left: auto; margin-right: auto; }
 @media (max-width: 520px) { .tiles.tall.three { width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; } }
+
+/* results with two units ("443.6 | 697.81", "48,036 | 43,924"): smaller text, and the
+   heading from the sheet over the result column and over the WORLD box */
+.lb.two-units { --tf: calc(25 * var(--s)); --rf: calc(25 * var(--s)); }
+.lb.wide-result { --tw: calc(300 * var(--s)); } /* escapes: longer numbers need a wider box */
+.lb-rec-unit {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6 * var(--s)); text-align: center;
+  font-size: calc(15 * var(--s)); font-weight: 600; letter-spacing: .06em; color: #c9ccd0; white-space: nowrap;
+}
+.lb-colheads .lb-unit { margin-left: var(--gap); white-space: nowrap; }
+@media (max-width: 520px) {
+  .lb.two-units .lb-time { font-size: 11px; }
+  .lb.two-units .lb-rec-time { font-size: 12px; }
+  .lb-row, .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 48px 1fr 96px; }
+  .lb.wide-result .lb-row, .lb.wide-result .lb-row:hover, .lb.wide-result .lb-row:focus-visible, .lb.wide-result .lb-row.active { grid-template-columns: 48px 1fr 118px; }
+  .lb.wide-result .lb-rec-time { width: 130px; }
+  .lb-rec-unit { font-size: 9px; bottom: calc(100% + 3px); }
+}

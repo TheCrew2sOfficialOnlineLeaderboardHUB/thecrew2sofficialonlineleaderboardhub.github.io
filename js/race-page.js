@@ -29,18 +29,19 @@
 
   const saved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
 
-  /* How a result is shown: speedtraps "447.3 | 719.9" -> "447.3 MPH", escapes "48,036" -> "48,036 YD". */
-  function formatResult(v) {
+  /* How a result is shown (two-unit results keep both numbers, as in the sheet):
+     speedtraps "447.3 | 719.9" (MPH | KM/H), escapes yards + meters -> "48,036 | 43,924". */
+  function formatResult(v, v2) {
     if (!v) return v;
-    if (D.format === "mph") return v.split("|")[0].trim() + " MPH";
-    if (D.format === "yd") return v.trim() + " YD";
+    if (D.format === "mph") return v.split("|").map(x => x.trim()).filter(Boolean).join(" | ");
+    if (D.format === "yd") return v2 ? `${v.trim()} | ${v2.trim()}` : v.trim();
     return v;
   }
 
   /* Put the sheet's record holder in 1st place. */
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
-    const first = { name: live.name, car: live.car || "", time: formatResult(live.time),
+    const first = { name: live.name, car: live.car || "", time: formatResult(live.time, live.time2),
                     platform: live.platform || "", summit: live.summit || "",
                     link: /^https?:\/\//i.test(live.link || "") ? live.link : "" };
     const same = p => p.name && p.name.toLowerCase() === live.name.toLowerCase();
@@ -71,17 +72,17 @@
       </div>`).join("");
 
     box.innerHTML = `
-    <div class="lb" aria-label="${esc(race.name)} leaderboard">
+    <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.name)} leaderboard">
       <div class="lb-body">
         <div class="lb-heading">
           <div class="lb-big">LEADERBOARDS</div>
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${esc(top.time)}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${D.unitLabel ? `<span class="lb-rec-unit">${esc(D.unitLabel)}</span>` : ""}${esc(top.time)}</span></div>
         </div>
         <div class="lb-list">
-          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span></span></div>
+          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(D.unitLabel || "")}</span></div>
           ${rows}
         </div>
         <img class="lb-card" src="${esc(race.image)}" alt="${esc(race.name)}">
