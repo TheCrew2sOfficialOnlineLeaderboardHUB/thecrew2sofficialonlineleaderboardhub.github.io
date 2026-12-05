@@ -40,7 +40,8 @@
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
     const first = { name: live.name, car: live.car || (players[0] && players[0].car) || "", time: live.time,
-                    platform: live.platform || "", summit: live.summit || "" };
+                    platform: live.platform || "", summit: live.summit || "",
+                    link: /^https?:\/\//i.test(live.link || "") ? live.link : "" };
     const rest = players.filter((p, i) => i > 0 && p.name.toLowerCase() !== live.name.toLowerCase());
     if (players[0] && players[0].name.toLowerCase() === live.name.toLowerCase()) return [ { ...players[0], ...first }, ...rest ];
     return [first, ...players.filter(p => p.name.toLowerCase() !== live.name.toLowerCase())].slice(0, 8);
@@ -49,7 +50,7 @@
   function render(players) {
     const top = players[0];
     const rows = players.map((p, i) => `
-      <div class="lb-row" tabindex="0">
+      <${p.link ? `a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run"` : `div tabindex="0"`} class="lb-row${p.link ? " has-video" : ""}">
         <div class="lb-avatar"><img src="${esc(p.avatar || DEFAULT_AVATAR)}" alt=""></div>
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
@@ -57,11 +58,12 @@
             <span class="lb-name">${esc(p.name)}</span>
             <span class="lb-car"><span class="lb-badge">SR</span><b>${LEVEL}</b> ${esc(p.car)}</span>
           </span>
+          ${p.link ? `<span class="lb-watch"><span>&#9654; WATCH RUN</span></span>` : ""}
         </div>
         <div class="lb-cell lb-platform">${esc((p.platform || "").toUpperCase())}</div>
         <div class="lb-cell lb-summit">${esc((p.summit || "").toUpperCase())}</div>
         <div class="lb-time">${esc(p.time)}</div>
-      </div>`).join("");
+      </${p.link ? "a" : "div"}>`).join("");
 
     box.innerHTML = `
     <div class="lb" aria-label="${esc(race.name)} leaderboard">
@@ -73,8 +75,10 @@
         <div class="lb-records">
           <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${esc(top.time)}</span></div>
         </div>
-        <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span></span></div>
-        <div class="lb-list">${rows}</div>
+        <div class="lb-list">
+          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span></span></div>
+          ${rows}
+        </div>
         <img class="lb-card" src="${esc(race.image)}" alt="${esc(race.name)}">
       </div>
     </div>`;

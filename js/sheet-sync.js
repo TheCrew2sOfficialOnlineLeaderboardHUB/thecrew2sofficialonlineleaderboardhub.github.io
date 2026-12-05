@@ -5,7 +5,14 @@ const SHEET_SYNC = (function () {
   const SHEET_ID = "1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ";
   const TAB = "Events";
   const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(TAB)}`;
-  const CACHE_KEY = "tc2-events-csv", CACHE_MS = 60 * 1000; // re-download at most once a minute
+  /* Google Sheets API key (optional). With a key, the page also gets the video links behind
+     "Click:" in the Source column, so 1st place becomes clickable. Without one it reads the
+     plain CSV (records still update, no links). Restrict the key to this website and to the
+     Google Sheets API in Google Cloud. */
+  const API_KEY = "AIzaSyDCOKsTnoU7IaBNL8YK7U_35QICgyTVB1I";
+  const API_URL = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?ranges=${encodeURIComponent(TAB)}` +
+    `&fields=${encodeURIComponent("sheets.data.rowData.values(formattedValue,hyperlink,textFormatRuns.format.link.uri)")}&key=`;
+  const CACHE_KEY = "tc2-events-v2", CACHE_MS = 60 * 1000; // re-download at most once a minute
 
   // Small CSV reader that understands quotes (event names and scores can contain commas)
   function parseCSV(text) {
@@ -31,10 +38,11 @@ const SHEET_SYNC = (function () {
   /* Find one event in one section, e.g. ("Street Races", "Bay Area To Central Valley").
      Columns are located by their header labels, because each section of the tab
      puts Owner / Platform / Time / Vehicle in slightly different columns. */
-  function findRecord(rows, sectionName, eventName) {
+  function findRecord(rows, sectionName, eventName, links) {
     const want = norm(eventName), section = norm(sectionName);
     let inSection = false, cols = null;
-    for (const r of rows) {
+    for (let ri = 0; ri < rows.length; ri++) {
+      const r = rows[ri];
       const filled = r.filter(c => c.trim() !== "");
       const labels = r.map(norm);
       const isHeader = labels.includes("event") && labels.includes("owner");
@@ -47,7 +55,8 @@ const SHEET_SYNC = (function () {
       if (isHeader) {
         const at = (...names) => labels.findIndex(l => names.includes(l));
         cols = { event: at("event"), owner: at("owner"), platform: at("platform"),
-                 time: at("time/score", "time", "score"), summit: at("summit"), vehicle: at("vehicle") };
+                 time: at("time/score", "time", "score"), summit: at("summit"), vehicle: at("vehicle"),
+                 source: at("source") };
         continue;
       }
       if (cols && norm(r[cols.event]) === want) {
@@ -56,30 +65,58 @@ const SHEET_SYNC = (function () {
           platform: (r[cols.platform] || "").trim(),
           time: (r[cols.time] || "").replace(/[^\d:.,A-Za-z ]/g, "").trim(), // drops the ᯓ➤ mark
           car: (r[cols.vehicle] || "").replace(/^\s*\[[A-Z]+\]\s*/, "").trim(), // drops "[SR] "
-          summit: (cols.summit >= 0 ? r[cols.summit] || "" : "").trim()
+          summit: (cols.summit >= 0 ? r[cols.summit] || "" : "").trim(),
+          source: (cols.source >= 0 ? r[cols.source] || "" : "").trim(),
+          link: (cols.source >= 0 && links && links[ri] && links[ri][cols.source]) || ""
         };
       }
     }
     return null;
   }
 
-  async function loadRows() {
+  // Sheets API answer -> { rows: text grid, links: matching grid of video links }
+  function fromApi(json) {
+    const rowData = (((json.sheets || [])[0] || {}).data || [])[0]?.rowData || [];
+    const rows = [], links = [];
+    for (const rd of rowData) {
+      const vals = rd.values || [];
+      rows.push(vals.map(v => v.formattedValue || ""));
+      links.push(vals.map(v => {
+        if (v.hyperlink) return v.hyperlink;
+        const run = (v.textFormatRuns || []).find(t => t.format && t.format.link && t.format.link.uri);
+        return run ? run.format.link.uri : "";
+      }));
+    }
+    return { rows, links };
+  }
+
+  async function loadSheet() {
     try {
       const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-      if (c && Date.now() - c.t < CACHE_MS) return parseCSV(c.csv);
+      if (c && Date.now() - c.t < CACHE_MS) return c.data;
     } catch (e) {}
-    const res = await fetch(URL, { cache: "no-store" });
-    if (!res.ok) throw new Error("Sheet download failed: " + res.status);
-    const csv = await res.text();
-    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), csv })); } catch (e) {}
-    return parseCSV(csv);
+    let data = null;
+    if (API_KEY) {
+      try {
+        const res = await fetch(API_URL + encodeURIComponent(API_KEY), { cache: "no-store" });
+        if (res.ok) data = fromApi(await res.json());
+        else console.warn("Sheets API answered " + res.status + "; using CSV instead (no video links).");
+      } catch (e) { console.warn("Sheets API unreachable; using CSV instead.", e); }
+    }
+    if (!data) {
+      const res = await fetch(URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("Sheet download failed: " + res.status);
+      data = { rows: parseCSV(await res.text()), links: null };
+    }
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+    return data;
   }
 
   async function getRecord(sectionName, eventName) {
-    const rows = await loadRows();
-    return findRecord(rows, sectionName, eventName);
+    const { rows, links } = await loadSheet();
+    return findRecord(rows, sectionName, eventName, links);
   }
 
-  return { getRecord, parseCSV, findRecord, URL };
+  return { getRecord, parseCSV, findRecord, fromApi, URL, API_URL };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;
