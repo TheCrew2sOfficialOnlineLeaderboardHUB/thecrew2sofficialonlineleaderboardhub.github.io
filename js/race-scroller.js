@@ -1,0 +1,83 @@
+/* Builds the horizontal race box on street-race-events.html and drives its scroll bar. */
+(function () {
+  const viewport = document.getElementById("raceViewport");
+  const track = document.getElementById("raceTrack");
+  const bar = document.getElementById("raceBar");
+  const thumb = document.getElementById("raceThumb");
+  const prev = document.getElementById("racePrev");
+  const next = document.getElementById("raceNext");
+  if (!viewport || typeof STREET_RACES === "undefined") return;
+
+  /* ---------- race tiles ---------- */
+  track.innerHTML = STREET_RACES.map((r, i) =>
+    `<a class="race-tile" href="race.html?race=${encodeURIComponent(r.slug)}" title="${r.name}">
+       <img src="${r.image}" alt="${r.name}" loading="${i < 8 ? "eager" : "lazy"}" draggable="false">
+       ${r.image.includes("race-placeholder") ? `<span class="race-num">${i + 1}</span>` : ""}
+     </a>`).join("");
+
+  /* ---------- scroll bar ---------- */
+  const maxScroll = () => viewport.scrollWidth - viewport.clientWidth;
+  function update() {
+    const barW = bar.clientWidth;
+    const ratio = viewport.clientWidth / viewport.scrollWidth;
+    const thumbW = Math.max(40, Math.round(barW * ratio));
+    const max = maxScroll();
+    const x = max > 0 ? (barW - thumbW) * (viewport.scrollLeft / max) : 0;
+    thumb.style.width = thumbW + "px";
+    thumb.style.transform = `translateX(${x}px)`;
+    prev.disabled = viewport.scrollLeft <= 1;
+    next.disabled = viewport.scrollLeft >= max - 1;
+  }
+  viewport.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  window.addEventListener("load", update);
+
+  // drag the handle, or press anywhere on the bar to jump there and keep dragging
+  let dragging = false, grabOffset = 0;
+  function scrollToPointer(clientX) {
+    const r = bar.getBoundingClientRect();
+    const thumbW = thumb.offsetWidth;
+    const pos = Math.min(Math.max(clientX - r.left - grabOffset, 0), r.width - thumbW);
+    viewport.scrollLeft = (r.width - thumbW) > 0 ? pos / (r.width - thumbW) * maxScroll() : 0;
+  }
+  bar.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    dragging = true;
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add("dragging");
+    viewport.classList.add("no-smooth");
+    const t = thumb.getBoundingClientRect();
+    grabOffset = (e.target === thumb) ? e.clientX - t.left : thumb.offsetWidth / 2;
+    scrollToPointer(e.clientX);
+  });
+  bar.addEventListener("pointermove", e => { if (dragging) scrollToPointer(e.clientX); });
+  const stop = () => { dragging = false; bar.classList.remove("dragging"); viewport.classList.remove("no-smooth"); };
+  bar.addEventListener("pointerup", stop);
+  bar.addEventListener("pointercancel", stop);
+
+  // keyboard on the bar
+  bar.addEventListener("keydown", e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -4, PageDown: 4 }[e.key];
+    if (e.key === "Home") { e.preventDefault(); viewport.scrollTo({ left: 0 }); }
+    else if (e.key === "End") { e.preventDefault(); viewport.scrollTo({ left: maxScroll() }); }
+    else if (step) { e.preventDefault(); viewport.scrollBy({ left: step * tileStep() }); }
+  });
+
+  // arrow buttons move about one box-width
+  const tileStep = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width : 200) + 12;
+  prev.addEventListener("click", () => viewport.scrollBy({ left: -viewport.clientWidth * 0.9 }));
+  next.addEventListener("click", () => viewport.scrollBy({ left: viewport.clientWidth * 0.9 }));
+
+  // mouse wheel over the box scrolls sideways (page scrolls normally once you hit either end)
+  viewport.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // trackpads already scroll sideways
+    const max = maxScroll();
+    if ((e.deltaY < 0 && viewport.scrollLeft <= 0) || (e.deltaY > 0 && viewport.scrollLeft >= max)) return;
+    e.preventDefault();
+    viewport.classList.add("no-smooth");
+    viewport.scrollLeft += e.deltaY;
+    clearTimeout(viewport._t); viewport._t = setTimeout(() => viewport.classList.remove("no-smooth"), 150);
+  }, { passive: false });
+
+  update();
+})();
