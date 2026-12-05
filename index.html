@@ -117,14 +117,48 @@
   }
 
   /* ---------- video ---------- */
-  .video { position: relative; aspect-ratio: 1286 / 548; overflow: hidden; background: #000; }
-  .video iframe {
-    position: absolute; top: 50%; left: 50%; border: 0;
-    width: 100%; height: 100%;
-    /* crop the 16:9 video to fill the wide frame */
-    transform: translate(-50%, -50%) scale(1.33);
-    pointer-events: none;
+  .video { position: relative; aspect-ratio: 1286 / 548; overflow: hidden; background: #000; user-select: none; }
+  .video:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; }
+  .video:-webkit-full-screen { width: 100vw; height: 100vh; aspect-ratio: auto; }
+  .yt-wrap { position: absolute; inset: 0; overflow: hidden; }
+  /* the iframe is sized by script to cover the frame (cropping the 16:9 video like Wix did) */
+  .yt-wrap iframe { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 0; pointer-events: none; width: 100%; height: 100%; }
+  .v-hit { position: absolute; inset: 0; background: none; border: 0; padding: 0; cursor: pointer; }
+  .v-ui { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+  .video:hover .v-ui, .video.paused .v-ui, .video.show-ui .v-ui, .video:focus-within .v-ui { opacity: 1; }
+  .video.paused .v-ui { background: rgba(0,0,0,.25); }
+  .v-ui button, .v-ui a { pointer-events: auto; }
+  .v-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: clamp(14px, 2.2vw, 40px);
   }
+  .v-btn {
+    border: 0; padding: 0; cursor: pointer; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.28); color: #fff; backdrop-filter: blur(2px);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .v-btn:hover { background: rgba(255,255,255,.45); transform: scale(1.06); }
+  .v-btn svg { width: 46%; height: 46%; fill: currentColor; }
+  .v-small { width: clamp(28px, 2.6vw, 46px); height: clamp(28px, 2.6vw, 46px); }
+  .v-big { width: clamp(42px, 4vw, 72px); height: clamp(42px, 4vw, 72px); }
+  .v-btn[disabled] { opacity: .45; cursor: default; transform: none; }
+  .v-bottom {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(10px, 1.4vw, 24px) clamp(6px, .8vw, 14px);
+    background: linear-gradient(transparent, rgba(0,0,0,.55));
+  }
+  .v-bar { pointer-events: auto; cursor: pointer; height: 14px; display: flex; align-items: center; }
+  .v-bar span { display: block; position: relative; flex: 1; height: 4px; background: rgba(255,255,255,.3); border-radius: 2px; transition: height .15s; }
+  .v-bar:hover span { height: 6px; }
+  .v-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; border-radius: 2px; }
+  .v-row { display: flex; align-items: center; gap: clamp(6px, .8vw, 14px); }
+  .v-time { font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: clamp(11px, .9vw, 15px); color: #fff; flex: 1; letter-spacing: 0; }
+  .v-icon {
+    background: none; border: 0; padding: 4px; cursor: pointer; color: #fff; display: grid; place-items: center;
+    width: clamp(26px, 2.2vw, 38px); height: clamp(26px, 2.2vw, 38px); opacity: .9; transition: opacity .15s, transform .15s;
+  }
+  .v-icon:hover { opacity: 1; transform: scale(1.1); }
+  .v-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .v-icon.yt-link svg { fill: currentColor; stroke: none; }
 
   /* ---------- disciplines ---------- */
   .choose { text-align: center; font-size: calc(80 * var(--u)); margin: calc(52 * var(--u)) 0 calc(44 * var(--u)); }
@@ -231,12 +265,39 @@
   </header>
 
   <!-- ===== Intro video ===== -->
-  <div class="column video">
-    <iframe
-      src="https://www.youtube-nocookie.com/embed/Bm830T3fBVA?autoplay=1&mute=1&loop=1&playlist=Bm830T3fBVA&controls=0&modestbranding=1&rel=0&playsinline=1"
-      title="The Crew 2's Online Leaderboard HUB intro"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      tabindex="-1"></iframe>
+  <div class="column video paused" id="video">
+    <div class="yt-wrap"><div id="ytPlayer"></div></div>
+    <button class="v-hit" id="vHit" aria-label="Play or pause the video" tabindex="-1"></button>
+    <div class="v-ui">
+      <div class="v-center">
+        <button class="v-btn v-small" id="vRestart" aria-label="Restart video">
+          <svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>
+        </button>
+        <button class="v-btn v-big" id="vPlay" aria-label="Play">
+          <svg viewBox="0 0 24 24" class="i-play"><path d="M7 4.5v15l13-7.5z"/></svg>
+          <svg viewBox="0 0 24 24" class="i-pause" style="display:none"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+        </button>
+        <button class="v-btn v-small" id="vNext" aria-label="Skip ahead 10 seconds">
+          <svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>
+        </button>
+      </div>
+      <div class="v-bottom">
+        <div class="v-bar" id="vBar" role="slider" aria-label="Seek" tabindex="0"><span><i id="vFill"></i></span></div>
+        <div class="v-row">
+          <span class="v-time" id="vTime">0:00 / 0:00</span>
+          <button class="v-icon" id="vMute" aria-label="Unmute">
+            <svg viewBox="0 0 24 24" class="i-muted"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+            <svg viewBox="0 0 24 24" class="i-sound" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+          </button>
+          <a class="v-icon yt-link" id="vYouTube" href="https://www.youtube.com/watch?v=Bm830T3fBVA" target="_blank" rel="noopener" aria-label="Watch on YouTube" title="Watch on YouTube">
+            <svg viewBox="0 0 24 24"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8zM10 15V9l5.2 3z"/></svg>
+          </a>
+          <button class="v-icon" id="vFull" aria-label="Full screen">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ===== Disciplines ===== -->
@@ -396,6 +457,107 @@
     }
   });
   document.addEventListener("click", e => { if (!e.target.closest(".search")) results.classList.remove("open"); });
+
+  /* ---------- Intro video (YouTube player with our own controls, like the Wix player) ---------- */
+  const VIDEO_ID = "Bm830T3fBVA";
+  const vBox = document.getElementById("video");
+  const vPlay = document.getElementById("vPlay");
+  const vMute = document.getElementById("vMute");
+  const vTime = document.getElementById("vTime");
+  const vFill = document.getElementById("vFill");
+  const vBar = document.getElementById("vBar");
+  let player = null, ready = false, userPaused = false, uiTimer;
+
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+
+  function fitVideo() {
+    if (!player || !player.getIframe) return;
+    const f = player.getIframe(), r = vBox.getBoundingClientRect(), ar = 16 / 9;
+    let w = r.width, h = w / ar;
+    if (h < r.height) { h = r.height; w = h * ar; }
+    f.style.width = w + "px"; f.style.height = h + "px";
+  }
+  function setPaused(p) {
+    vBox.classList.toggle("paused", p);
+    vPlay.querySelector(".i-play").style.display = p ? "" : "none";
+    vPlay.querySelector(".i-pause").style.display = p ? "none" : "";
+    vPlay.setAttribute("aria-label", p ? "Play" : "Pause");
+  }
+  function setMutedIcon() {
+    if (!ready) return;
+    const m = player.isMuted();
+    vMute.querySelector(".i-muted").style.display = m ? "" : "none";
+    vMute.querySelector(".i-sound").style.display = m ? "none" : "";
+    vMute.setAttribute("aria-label", m ? "Unmute" : "Mute");
+  }
+  function tick() {
+    if (!ready) return;
+    const cur = player.getCurrentTime(), dur = player.getDuration();
+    vTime.textContent = fmt(cur) + " / " + fmt(dur);
+    vFill.style.width = dur ? (cur / dur * 100) + "%" : "0";
+  }
+  function togglePlay() {
+    if (!ready) return;
+    if (player.getPlayerState() === YT.PlayerState.PLAYING) { userPaused = true; player.pauseVideo(); }
+    else { userPaused = false; player.playVideo(); }
+  }
+  function showUiBriefly() {
+    vBox.classList.add("show-ui");
+    clearTimeout(uiTimer);
+    uiTimer = setTimeout(() => vBox.classList.remove("show-ui"), 2500);
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player("ytPlayer", {
+      videoId: VIDEO_ID,
+      host: "https://www.youtube-nocookie.com",
+      playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: VIDEO_ID, rel: 0,
+                    playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+      events: {
+        onReady: e => { ready = true; fitVideo(); e.target.mute(); e.target.playVideo(); setMutedIcon(); tick(); setInterval(tick, 250); },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) setPaused(false);
+          else if (e.data === YT.PlayerState.PAUSED) setPaused(true);
+          else if (e.data === YT.PlayerState.ENDED) { player.seekTo(0); player.playVideo(); }
+        }
+      }
+    });
+  };
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(api);
+
+  document.getElementById("vHit").addEventListener("click", () => { togglePlay(); showUiBriefly(); });
+  vPlay.addEventListener("click", togglePlay);
+  document.getElementById("vRestart").addEventListener("click", () => { if (ready) { player.seekTo(0, true); userPaused = false; player.playVideo(); } });
+  document.getElementById("vNext").addEventListener("click", () => { if (ready) player.seekTo(Math.min(player.getCurrentTime() + 10, player.getDuration() - 0.5), true); });
+  vMute.addEventListener("click", () => { if (!ready) return; player.isMuted() ? player.unMute() : player.mute(); setTimeout(setMutedIcon, 50); });
+  vBar.addEventListener("click", e => {
+    if (!ready) return;
+    const r = vBar.getBoundingClientRect();
+    player.seekTo((e.clientX - r.left) / r.width * player.getDuration(), true); tick();
+  });
+  vBar.addEventListener("keydown", e => {
+    if (!ready || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    e.preventDefault(); player.seekTo(player.getCurrentTime() + (e.key === "ArrowRight" ? 5 : -5), true);
+  });
+  document.getElementById("vYouTube").addEventListener("click", function () {
+    if (ready) this.href = "https://www.youtube.com/watch?v=" + VIDEO_ID + "&t=" + Math.floor(player.getCurrentTime()) + "s";
+    if (ready && !userPaused) { player.pauseVideo(); }
+  });
+  document.getElementById("vFull").addEventListener("click", () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (vBox.requestFullscreen || vBox.webkitRequestFullscreen).call(vBox);
+  });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => setTimeout(fitVideo, 60)));
+  window.addEventListener("resize", fitVideo);
+  vBox.addEventListener("touchstart", showUiBriefly, { passive: true });
+  /* Browsers can pause the video in a background tab; resume it when you come back
+     (unless you paused it yourself). */
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && ready && !userPaused) player.playVideo();
+  });
 
   /* ---------- Diagonal stripe background ---------- */
   const COLORS = ["#ffffff", "#04c4f0", "#e41a52", "#f17a21", "#f8d915"];
