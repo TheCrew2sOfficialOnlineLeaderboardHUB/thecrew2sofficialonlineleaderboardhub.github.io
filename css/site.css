@@ -484,3 +484,7 @@ footer .right .creator span { color: var(--red); }
 .lb-row:hover .lb-watch a, .lb-row:focus-visible .lb-watch a, .lb-row.active .lb-watch a { background: #1d1f21; }
 .lb-watch a:hover, .lb-watch a:focus-visible { background: #000 !important; transform: scale(1.06); outline: none; }
 @media (max-width: 520px) { .lb-watch { padding: 0 6px; } .lb-watch a { font-size: 9px; padding: 2px 5px; } }
+
+/* three tall tiles spread across the width of four (Street Skills page, like the Wix layout) */
+.tiles.tall.three { grid-template-columns: repeat(3, calc(236 * var(--u))); justify-content: space-between; width: calc(980 * var(--u)); margin-left: auto; margin-right: auto; }
+@media (max-width: 520px) { .tiles.tall.three { width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; } }

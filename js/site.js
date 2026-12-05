@@ -5,7 +5,7 @@
 const WIX = "https://thecrew2sonline.wixsite.com/leaderboardhub";
 const PAGES = [
   { name: "Home", url: "index.html" },
-  { name: "Street Race", url: "street-race.html", sub: [{ name: "Street Skills", url: WIX + "/street-skills" }] },
+  { name: "Street Race", url: "street-race.html", sub: [{ name: "Street Skills", url: "street-skills.html" }] },
   { name: "Offroad", url: WIX + "/offroad", sub: [{ name: "Offroad Skills", url: WIX + "/offroad-skills" }] },
   { name: "Freestyle", url: WIX + "/freestyle", sub: [{ name: "Freestyle Skills", url: WIX + "/freestyle-skills" }] },
   { name: "Pro Racing", url: WIX + "/pro-racing", sub: [{ name: "Pro Racing Skills", url: WIX + "/pro-racing-skills" }] },
@@ -22,6 +22,9 @@ const EXTRA_SEARCH = [
   { name: "Drag Race Events", url: "drag-race-events.html" },
   { name: "Hypercar Events", url: "hypercar-events.html" },
   { name: "The Keys to the City", url: "https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" },
+  { name: "Speedtraps", url: "speedtrap-events.html" },
+  { name: "Street Escapes", url: "street-escape-events.html" },
+  { name: "Street Mad Skills", url: "street-mad-skills-events.html" },
   { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
   { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
 ];

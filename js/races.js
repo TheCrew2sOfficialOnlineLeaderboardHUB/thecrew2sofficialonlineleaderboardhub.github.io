@@ -1,11 +1,14 @@
-/* Every race on the site, grouped by discipline.
+/* Every race and skill on the site, grouped by discipline.
 
    DISCIPLINES: one entry per discipline
    - label:       shown in race names ("Drift 3") and page titles
-   - section:     the section title in The Big Sheet's Events tab (without the colon)
+   - section:     the section title in The Big Sheet (without the colon)
+   - tab:         which tab of The Big Sheet that section is on ("Events" or "Skills")
    - badge:       letters in the yellow box on the leaderboard
    - eventsPage:  the page with the scrolling box; race pages' BACK button goes here
    - placeholder: picture used until a race has its own
+   - format:      how the result is shown: "mph" (speedtraps: "447.3 MPH"), "yd" (escapes: "48,036 YD"),
+                  or leave out to show it exactly as in the sheet
 
    RACES: one line per event, in the same order as that section of the sheet
    - name:       shown in the browser tab and used by search
@@ -14,10 +17,13 @@
    - sheetEvent: the event's name in the sheet, exactly as written there without the colon
    - leaderboard (optional): { players: [ { name, car, time, platform, summit }, ... ] } for places 2-8 */
 const DISCIPLINES = {
-  "street-race": { label: "Street Race", section: "Street Races", badge: "SR", eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },
-  "drift": { label: "Drift", section: "Drift", badge: "DF", eventsPage: "drift-events.html", placeholder: "images/sr-drift.jpg" },
-  "drag-race": { label: "Drag Race", section: "Drag Race", badge: "DR", eventsPage: "drag-race-events.html", placeholder: "images/sr-drag-race.jpg" },
-  "hypercar": { label: "Hypercar", section: "Hypercar", badge: "HC", eventsPage: "hypercar-events.html", placeholder: "images/sr-hypercar.jpg" },
+  "street-race": { label: "Street Race", section: "Street Races", tab: "Events", badge: "SR", eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },
+  "drift": { label: "Drift", section: "Drift", tab: "Events", badge: "DF", eventsPage: "drift-events.html", placeholder: "images/sr-drift.jpg" },
+  "drag-race": { label: "Drag Race", section: "Drag Race", tab: "Events", badge: "DR", eventsPage: "drag-race-events.html", placeholder: "images/sr-drag-race.jpg" },
+  "hypercar": { label: "Hypercar", section: "Hypercar", tab: "Events", badge: "HC", eventsPage: "hypercar-events.html", placeholder: "images/sr-hypercar.jpg" },
+  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph" },
+  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd" },
+  "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg" },
 };
 
 const RACES = [
@@ -163,4 +169,69 @@ const RACES = [
   { discipline: "hypercar", name: "Hypercar 24", slug: "hypercar-24", image: "images/sr-hypercar.jpg", sheetEvent: "Big Land" },
   { discipline: "hypercar", name: "Hypercar 25", slug: "hypercar-25", image: "images/sr-hypercar.jpg", sheetEvent: "Going To Vegas" },
   { discipline: "hypercar", name: "Hypercar 26", slug: "hypercar-26", image: "images/sr-hypercar.jpg", sheetEvent: "Dallas" },
+  // ----- Speedtrap (37) -----
+  { discipline: "speedtrap", name: "Speedtrap 1", slug: "speedtrap-1", image: "images/sk-speedtrap.jpg", sheetEvent: "Financial District" },
+  { discipline: "speedtrap", name: "Speedtrap 2", slug: "speedtrap-2", image: "images/sk-speedtrap.jpg", sheetEvent: "ST. Louis" },
+  { discipline: "speedtrap", name: "Speedtrap 3", slug: "speedtrap-3", image: "images/sk-speedtrap.jpg", sheetEvent: "Las Vegas" },
+  { discipline: "speedtrap", name: "Speedtrap 4", slug: "speedtrap-4", image: "images/sk-speedtrap.jpg", sheetEvent: "Temecula Wineries" },
+  { discipline: "speedtrap", name: "Speedtrap 5", slug: "speedtrap-5", image: "images/sk-speedtrap.jpg", sheetEvent: "San Francisco" },
+  { discipline: "speedtrap", name: "Speedtrap 6", slug: "speedtrap-6", image: "images/sk-speedtrap.jpg", sheetEvent: "Orange Grove" },
+  { discipline: "speedtrap", name: "Speedtrap 7", slug: "speedtrap-7", image: "images/sk-speedtrap.jpg", sheetEvent: "Barstow" },
+  { discipline: "speedtrap", name: "Speedtrap 8", slug: "speedtrap-8", image: "images/sk-speedtrap.jpg", sheetEvent: "Santa Fe" },
+  { discipline: "speedtrap", name: "Speedtrap 9", slug: "speedtrap-9", image: "images/sk-speedtrap.jpg", sheetEvent: "Jersey Racing Track" },
+  { discipline: "speedtrap", name: "Speedtrap 10", slug: "speedtrap-10", image: "images/sk-speedtrap.jpg", sheetEvent: "Glacier Park" },
+  { discipline: "speedtrap", name: "Speedtrap 11", slug: "speedtrap-11", image: "images/sk-speedtrap.jpg", sheetEvent: "Midtown" },
+  { discipline: "speedtrap", name: "Speedtrap 12", slug: "speedtrap-12", image: "images/sk-speedtrap.jpg", sheetEvent: "Seaside" },
+  { discipline: "speedtrap", name: "Speedtrap 13", slug: "speedtrap-13", image: "images/sk-speedtrap.jpg", sheetEvent: "Tower Area" },
+  { discipline: "speedtrap", name: "Speedtrap 14", slug: "speedtrap-14", image: "images/sk-speedtrap.jpg", sheetEvent: "Salt Lake City" },
+  { discipline: "speedtrap", name: "Speedtrap 15", slug: "speedtrap-15", image: "images/sk-speedtrap.jpg", sheetEvent: "Downtown Detroit" },
+  { discipline: "speedtrap", name: "Speedtrap 16", slug: "speedtrap-16", image: "images/sk-speedtrap.jpg", sheetEvent: "Magnificent Mile" },
+  { discipline: "speedtrap", name: "Speedtrap 17", slug: "speedtrap-17", image: "images/sk-speedtrap.jpg", sheetEvent: "L.A Harbor" },
+  { discipline: "speedtrap", name: "Speedtrap 18", slug: "speedtrap-18", image: "images/sk-speedtrap.jpg", sheetEvent: "Central Plains" },
+  { discipline: "speedtrap", name: "Speedtrap 19", slug: "speedtrap-19", image: "images/sk-speedtrap.jpg", sheetEvent: "White Mountains" },
+  { discipline: "speedtrap", name: "Speedtrap 20", slug: "speedtrap-20", image: "images/sk-speedtrap.jpg", sheetEvent: "Central Valley" },
+  { discipline: "speedtrap", name: "Speedtrap 21", slug: "speedtrap-21", image: "images/sk-speedtrap.jpg", sheetEvent: "ST. George" },
+  { discipline: "speedtrap", name: "Speedtrap 22", slug: "speedtrap-22", image: "images/sk-speedtrap.jpg", sheetEvent: "Big Land" },
+  { discipline: "speedtrap", name: "Speedtrap 23", slug: "speedtrap-23", image: "images/sk-speedtrap.jpg", sheetEvent: "Downtown Miami" },
+  { discipline: "speedtrap", name: "Speedtrap 24", slug: "speedtrap-24", image: "images/sk-speedtrap.jpg", sheetEvent: "Coastal Coast" },
+  { discipline: "speedtrap", name: "Speedtrap 25", slug: "speedtrap-25", image: "images/sk-speedtrap.jpg", sheetEvent: "Meteor Crater" },
+  { discipline: "speedtrap", name: "Speedtrap 26", slug: "speedtrap-26", image: "images/sk-speedtrap.jpg", sheetEvent: "Jackson Hole Valley" },
+  { discipline: "speedtrap", name: "Speedtrap 27", slug: "speedtrap-27", image: "images/sk-speedtrap.jpg", sheetEvent: "Plateau" },
+  { discipline: "speedtrap", name: "Speedtrap 28", slug: "speedtrap-28", image: "images/sk-speedtrap.jpg", sheetEvent: "Grand Canyon" },
+  { discipline: "speedtrap", name: "Speedtrap 29", slug: "speedtrap-29", image: "images/sk-speedtrap.jpg", sheetEvent: "Historic District Dallas" },
+  { discipline: "speedtrap", name: "Speedtrap 30", slug: "speedtrap-30", image: "images/sk-speedtrap.jpg", sheetEvent: "Little Eagle" },
+  { discipline: "speedtrap", name: "Speedtrap 31", slug: "speedtrap-31", image: "images/sk-speedtrap.jpg", sheetEvent: "South Beach Miami" },
+  { discipline: "speedtrap", name: "Speedtrap 32", slug: "speedtrap-32", image: "images/sk-speedtrap.jpg", sheetEvent: "Lake Erie Shoreline" },
+  { discipline: "speedtrap", name: "Speedtrap 33", slug: "speedtrap-33", image: "images/sk-speedtrap.jpg", sheetEvent: "New York Bridge" },
+  { discipline: "speedtrap", name: "Speedtrap 34", slug: "speedtrap-34", image: "images/sk-speedtrap.jpg", sheetEvent: "Stadium" },
+  { discipline: "speedtrap", name: "Speedtrap 35", slug: "speedtrap-35", image: "images/sk-speedtrap.jpg", sheetEvent: "Padre Island" },
+  { discipline: "speedtrap", name: "Speedtrap 36", slug: "speedtrap-36", image: "images/sk-speedtrap.jpg", sheetEvent: "Dallas Dam" },
+  { discipline: "speedtrap", name: "Speedtrap 37", slug: "speedtrap-37", image: "images/sk-speedtrap.jpg", sheetEvent: "Salt Flats" },
+  // ----- Escape (15) -----
+  { discipline: "street-escape", name: "Escape 1", slug: "street-escape-1", image: "images/sk-escape.jpg", sheetEvent: "Financial District" },
+  { discipline: "street-escape", name: "Escape 2", slug: "street-escape-2", image: "images/sk-escape.jpg", sheetEvent: "Jackson Hole Valley" },
+  { discipline: "street-escape", name: "Escape 3", slug: "street-escape-3", image: "images/sk-escape.jpg", sheetEvent: "Downtown L.A" },
+  { discipline: "street-escape", name: "Escape 4", slug: "street-escape-4", image: "images/sk-escape.jpg", sheetEvent: "Detroit" },
+  { discipline: "street-escape", name: "Escape 5", slug: "street-escape-5", image: "images/sk-escape.jpg", sheetEvent: "Big Sur" },
+  { discipline: "street-escape", name: "Escape 6", slug: "street-escape-6", image: "images/sk-escape.jpg", sheetEvent: "New Orleans" },
+  { discipline: "street-escape", name: "Escape 7", slug: "street-escape-7", image: "images/sk-escape.jpg", sheetEvent: "Canyonlands" },
+  { discipline: "street-escape", name: "Escape 8", slug: "street-escape-8", image: "images/sk-escape.jpg", sheetEvent: "Columbia Basin" },
+  { discipline: "street-escape", name: "Escape 9", slug: "street-escape-9", image: "images/sk-escape.jpg", sheetEvent: "Roswell" },
+  { discipline: "street-escape", name: "Escape 10", slug: "street-escape-10", image: "images/sk-escape.jpg", sheetEvent: "Golden Hills Race Track" },
+  { discipline: "street-escape", name: "Escape 11", slug: "street-escape-11", image: "images/sk-escape.jpg", sheetEvent: "Keys" },
+  { discipline: "street-escape", name: "Escape 12", slug: "street-escape-12", image: "images/sk-escape.jpg", sheetEvent: "Pikes Peak" },
+  { discipline: "street-escape", name: "Escape 13", slug: "street-escape-13", image: "images/sk-escape.jpg", sheetEvent: "Stormdrain" },
+  { discipline: "street-escape", name: "Escape 14", slug: "street-escape-14", image: "images/sk-escape.jpg", sheetEvent: "Uptown" },
+  { discipline: "street-escape", name: "Escape 15", slug: "street-escape-15", image: "images/sk-escape.jpg", sheetEvent: "Las Vegas" },
+  // ----- Mad Skill (10) -----
+  { discipline: "street-mad-skills", name: "Mad Skill 1", slug: "street-mad-skills-1", image: "images/sk-mad.jpg", sheetEvent: "The Longest Jump" },
+  { discipline: "street-mad-skills", name: "Mad Skill 2", slug: "street-mad-skills-2", image: "images/sk-mad.jpg", sheetEvent: "Donut Jump" },
+  { discipline: "street-mad-skills", name: "Mad Skill 3", slug: "street-mad-skills-3", image: "images/sk-mad.jpg", sheetEvent: "The Driving Test" },
+  { discipline: "street-mad-skills", name: "Mad Skill 4", slug: "street-mad-skills-4", image: "images/sk-mad.jpg", sheetEvent: "Drift & Smash" },
+  { discipline: "street-mad-skills", name: "Mad Skill 5", slug: "street-mad-skills-5", image: "images/sk-mad.jpg", sheetEvent: "The Perfect Spot" },
+  { discipline: "street-mad-skills", name: "Mad Skill 6", slug: "street-mad-skills-6", image: "images/sk-mad.jpg", sheetEvent: "The Leap" },
+  { discipline: "street-mad-skills", name: "Mad Skill 7", slug: "street-mad-skills-7", image: "images/sk-mad.jpg", sheetEvent: "Driftin' Pool" },
+  { discipline: "street-mad-skills", name: "Mad Skill 8", slug: "street-mad-skills-8", image: "images/sk-mad.jpg", sheetEvent: "Maze Escape" },
+  { discipline: "street-mad-skills", name: "Mad Skill 9", slug: "street-mad-skills-9", image: "images/sk-mad.jpg", sheetEvent: "Smash Or Be Smashed" },
+  { discipline: "street-mad-skills", name: "Mad Skill 10", slug: "street-mad-skills-10", image: "images/sk-mad.jpg", sheetEvent: "Falling Tiles" },
 ];

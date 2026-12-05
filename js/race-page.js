@@ -29,10 +29,18 @@
 
   const saved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
 
+  /* How a result is shown: speedtraps "447.3 | 719.9" -> "447.3 MPH", escapes "48,036" -> "48,036 YD". */
+  function formatResult(v) {
+    if (!v) return v;
+    if (D.format === "mph") return v.split("|")[0].trim() + " MPH";
+    if (D.format === "yd") return v.trim() + " YD";
+    return v;
+  }
+
   /* Put the sheet's record holder in 1st place. */
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
-    const first = { name: live.name, car: live.car || "", time: live.time,
+    const first = { name: live.name, car: live.car || "", time: formatResult(live.time),
                     platform: live.platform || "", summit: live.summit || "",
                     link: /^https?:\/\//i.test(live.link || "") ? live.link : "" };
     const same = p => p.name && p.name.toLowerCase() === live.name.toLowerCase();
@@ -90,7 +98,7 @@
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
   if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
-    SHEET_SYNC.getRecord(D.section, race.sheetEvent)
+    SHEET_SYNC.getRecord(D.section, race.sheetEvent, D.tab || "Events")
       .then(live => { if (live) render(withLiveRecord(saved, live)); })
       .catch(err => console.warn("Live record not loaded; showing saved leaderboard.", err));
   }
