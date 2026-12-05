@@ -7,6 +7,9 @@
    - badge:       letters in the yellow box on the leaderboard
    - eventsPage:  the page with the scrolling box; race pages' BACK button goes here
    - placeholder: picture used until a race has its own
+   - boss:        true for boss races: rows show only the vehicles (no badge or level)
+   - accent:      colour of the corners and badge on the race page (default: Street yellow)
+                  Offroad #fb841d, Freestyle #fd2375, Pro Racing #29cbf2
    - format:      "mph" (speedtraps: "447.3 | 719.9", MPH and KM/H as in the sheet),
                   "yd" (escapes: "48,036 | 43,924", yards and meters from the two sheet columns),
                   or leave out to show the result exactly as in the sheet
@@ -26,7 +29,10 @@ const DISCIPLINES = {
   "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph", unitLabel: "MPH | KM/H" },
   "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd", unitLabel: "YARDS (YD) | METERS (M)" },
   "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg" },
-  "keys-to-the-city": { label: "The Keys to the City", section: "Street Racing", tab: "Events", badge: "SR", eventsPage: "street-race.html", placeholder: "images/sr-keys-to-the-city.jpg" },
+  "keys-to-the-city": { label: "The Keys to the City", section: "Street Racing", tab: "Events", badge: "SR", eventsPage: "street-race.html", placeholder: "images/sr-keys-to-the-city.jpg", boss: true },
+  "the-switch": { label: "The Switch", section: "Offroad", tab: "Events", badge: "RX", eventsPage: "bosses.html", placeholder: "images/boss-the-switch.jpg", accent: "#fb841d", boss: true },
+  "mutual-benefit": { label: "Mutual Benefit", section: "Freestyle", tab: "Events", badge: "JS", eventsPage: "bosses.html", placeholder: "images/boss-mutual-benefit.jpg", accent: "#fd2375", boss: true },
+  "beat-the-duke": { label: "Beat the Duke", section: "Pro Racing", tab: "Events", badge: "TC", eventsPage: "bosses.html", placeholder: "images/boss-beat-the-duke.jpg", accent: "#29cbf2", boss: true },
 };
 
 const RACES = [
@@ -239,4 +245,8 @@ const RACES = [
   { discipline: "street-mad-skills", name: "Mad Skill 10", slug: "street-mad-skills-10", image: "images/sk-mad.jpg", sheetEvent: "Falling Tiles" },
   // ----- The Keys to the City (boss race; its tile opens the race page directly, BACK goes to Street Racing) -----
   { discipline: "keys-to-the-city", name: "The Keys to the City", slug: "the-keys-to-the-city", image: "images/sr-keys-to-the-city.jpg", sheetEvent: "The Keys To The City" },
+  // ----- The other three boss races (on the Bosses page; BACK goes to Bosses) -----
+  { discipline: "the-switch", name: "The Switch", slug: "the-switch", image: "images/boss-the-switch.jpg", sheetEvent: "The Switch" },
+  { discipline: "mutual-benefit", name: "Mutual Benefit", slug: "mutual-benefit", image: "images/boss-mutual-benefit.jpg", sheetEvent: "Mutual Benefit" },
+  { discipline: "beat-the-duke", name: "Beat the Duke", slug: "beat-the-duke", image: "images/boss-beat-the-duke.jpg", sheetEvent: "Beat The Duke" },
 ];

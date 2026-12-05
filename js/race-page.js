@@ -24,8 +24,12 @@
   }
   document.title = race.name + " | The Crew 2's Online Leaderboard HUB";
   const D = DISCIPLINES[race.discipline];
+  // The Keys to the City can be opened from Street Racing or from Bosses: BACK returns to whichever it came from
   const back = document.querySelector(".back-btn");
-  if (back) back.href = D.eventsPage;
+  const cameFromBosses = /\/bosses\.html(\?|#|$)/.test(document.referrer || "");
+  if (back) back.href = cameFromBosses ? "bosses.html" : D.eventsPage;
+  // discipline colour for the corners and the badge (Street yellow unless set)
+  if (D.accent) document.documentElement.style.setProperty("--accent", D.accent);
 
   const saved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
 
@@ -62,7 +66,7 @@
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
             <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
-            <span class="lb-car"><span class="lb-badge">${esc(D.badge)}</span><b>${LEVEL}</b> ${esc(p.car)}</span>
+            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : `<span class="lb-badge">${esc(D.badge)}</span><b>${LEVEL}</b> ${esc(p.car)}`}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>

@@ -232,10 +232,10 @@ footer .right .creator span { color: var(--red); }
   width: calc(127 * var(--u)); height: calc(56 * var(--u));
   display: grid; place-items: center;
   background: #423737; border: calc(3 * var(--u)) solid #141010;
-  color: #e3b62a; font-size: calc(32 * var(--u)); letter-spacing: 0.02em;
+  color: var(--accent, #e3b62a); font-size: calc(32 * var(--u)); letter-spacing: 0.02em;
   transition: background .15s ease, color .15s ease;
 }
-.back-btn:hover { background: #2c2424; color: #ffd52e; }
+.back-btn:hover { background: #2c2424; color: var(--accent, #ffd52e); filter: brightness(1.15); }
 .tiles.tall { row-gap: calc(26 * var(--u)); margin-top: calc(6 * var(--u)); }
 .tiles.tall .tile { aspect-ratio: 236 / 555; }
 
@@ -340,7 +340,7 @@ footer .right .creator span { color: var(--red); }
 .lb-body { position: relative; height: calc(902 * var(--s)); background: #26292c; }
 .lb-body::before { /* yellow bottom-left triangle */
   content: ""; position: absolute; left: 0; bottom: 0; width: calc(454 * var(--s)); height: calc(185 * var(--s));
-  background: #ffd41b; clip-path: polygon(0 0, 100% 100%, 0 100%);
+  background: var(--accent, #ffd41b); clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 .lb-heading { position: absolute; left: calc(33 * var(--s)); top: calc(122 * var(--s)); }
 .lb-big { font-size: calc(62 * var(--s)); font-weight: 800; line-height: 1; letter-spacing: .005em; }
@@ -387,7 +387,7 @@ footer .right .creator span { color: var(--red); }
 .lb-car b { font-weight: 800; margin-right: calc(6 * var(--s)); }
 .lb-badge {
   display: inline-grid; place-items: center; width: calc(30 * var(--s)); height: calc(28 * var(--s)); margin-right: calc(8 * var(--s));
-  background: #ffcf1a; color: #fff; font-weight: 800; font-style: italic; font-size: calc(15 * var(--s)); vertical-align: middle; position: relative; top: calc(-2 * var(--s));
+  background: var(--accent, #ffcf1a); color: #fff; font-weight: 800; font-style: italic; font-size: calc(15 * var(--s)); vertical-align: middle; position: relative; top: calc(-2 * var(--s));
 }
 .lb-time { display: grid; place-items: center; background: #1c1f22; margin-left: var(--gap); font-size: var(--tf, calc(31 * var(--s))); white-space: nowrap; font-weight: 700; letter-spacing: .03em; }
 
@@ -435,11 +435,11 @@ footer .right .creator span { color: var(--red); }
 .page-race .stage { background: #fff; padding-bottom: calc(14 * var(--u)); position: relative; overflow: hidden; }
 .page-race .stage::before { /* yellow corner, top right (like the game) */
   content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: calc(575 * var(--u) * 1830 / 1920);
-  background: #ffd41b; clip-path: polygon(0 0, 100% 0, 100% 100%, 58% 100%);
+  background: var(--accent, #ffd41b); clip-path: polygon(0 0, 100% 0, 100% 100%, 58% 100%);
 }
 .page-race .lb-body::after { /* the corner continues into the dark panel */
   content: ""; position: absolute; top: 0; right: 0; width: calc(242 * var(--s)); height: calc(142 * var(--s));
-  background: #ffd41b; clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background: var(--accent, #ffd41b); clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 .page-race .header .title { color: #1d1f21; }
 .page-race .menu-btn { color: #1d1f21; }
@@ -507,3 +507,8 @@ footer .right .creator span { color: var(--red); }
   .lb.wide-result .lb-rec-time { width: 130px; }
   .lb-rec-unit { font-size: 9px; bottom: calc(100% + 3px); }
 }
+
+/* ---------- Bosses page: dark striped background like the homepage, with the Street Racing page layout ---------- */
+.page-bosses .stage { padding-bottom: calc(48 * var(--u)); }
+.page-bosses .header { position: relative; z-index: 3; }
+.page-bosses .tiles.tall { margin-top: calc(30 * var(--u)); }
