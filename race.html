@@ -7,16 +7,16 @@
 <meta name="description" content="Street Race event world records for The Crew 2.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="page-street">
+<body class="page-street page-race">
 
 <main class="stage" id="top">
 
   <!-- ===== Header ===== -->
   <header class="column header">
-    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-white logo-big" src="images/crew2-logo-white.png" alt="The Crew 2"></a>
+    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-white logo-big" src="images/crew2-logo-black.png" alt="The Crew 2"></a>
     <img class="logo-sq" src="images/tc2-2-logo.jpg" alt="">
     <span class="break" aria-hidden="true"></span>
     <h1 class="title display">THE CREW 2's ONLINE<br>LEADERBOARD HUB</h1>
@@ -35,9 +35,10 @@
     <a class="back-btn display" href="street-race-events.html">BACK</a>
   </header>
 
-  <!-- ===== Individual race (filled in by js/race-page.js) ===== -->
-  <section class="column page-content" id="content"></section>
 </main>
+
+<!-- ===== Individual race leaderboard (filled in by js/race-page.js) ===== -->
+<section class="lb-wrap" id="content"></section>
 
 <!-- ===== Footer ===== -->
 <footer>
@@ -81,6 +82,7 @@
 
 <script src="js/street-races.js"></script>
 <script src="js/site.js"></script>
+<script src="js/sheet-sync.js"></script>
 <script src="js/race-page.js"></script>
 </body>
 </html>

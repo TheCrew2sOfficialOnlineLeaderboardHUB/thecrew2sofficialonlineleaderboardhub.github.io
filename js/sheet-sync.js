@@ -1,0 +1,85 @@
+/* Live world records from "The Big Sheet" (Events tab).
+   The page downloads the tab as CSV straight from Google each time it opens,
+   so a new record in the sheet shows on the site without re-uploading anything. */
+const SHEET_SYNC = (function () {
+  const SHEET_ID = "1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ";
+  const TAB = "Events";
+  const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(TAB)}`;
+  const CACHE_KEY = "tc2-events-csv", CACHE_MS = 60 * 1000; // re-download at most once a minute
+
+  // Small CSV reader that understands quotes (event names and scores can contain commas)
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  const norm = s => String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " ");
+
+  /* Find one event in one section, e.g. ("Street Races", "Bay Area To Central Valley").
+     Columns are located by their header labels, because each section of the tab
+     puts Owner / Platform / Time / Vehicle in slightly different columns. */
+  function findRecord(rows, sectionName, eventName) {
+    const want = norm(eventName), section = norm(sectionName);
+    let inSection = false, cols = null;
+    for (const r of rows) {
+      const filled = r.filter(c => c.trim() !== "");
+      const labels = r.map(norm);
+      const isHeader = labels.includes("event") && labels.includes("owner");
+      const title = filled.find(c => /:\s*$/.test(c));
+      if (!isHeader && title && filled.length <= 2) {
+        // section title row like "Street Races:" (a colon-ended name and at most one stray cell)
+        inSection = norm(title) === section; cols = null; continue;
+      }
+      if (!inSection) continue;
+      if (isHeader) {
+        const at = (...names) => labels.findIndex(l => names.includes(l));
+        cols = { event: at("event"), owner: at("owner"), platform: at("platform"),
+                 time: at("time/score", "time", "score"), summit: at("summit"), vehicle: at("vehicle") };
+        continue;
+      }
+      if (cols && norm(r[cols.event]) === want) {
+        return {
+          name: (r[cols.owner] || "").trim(),
+          platform: (r[cols.platform] || "").trim(),
+          time: (r[cols.time] || "").replace(/[^\d:.,A-Za-z ]/g, "").trim(), // drops the ᯓ➤ mark
+          car: (r[cols.vehicle] || "").replace(/^\s*\[[A-Z]+\]\s*/, "").trim(), // drops "[SR] "
+          summit: (cols.summit >= 0 ? r[cols.summit] || "" : "").trim()
+        };
+      }
+    }
+    return null;
+  }
+
+  async function loadRows() {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+      if (c && Date.now() - c.t < CACHE_MS) return parseCSV(c.csv);
+    } catch (e) {}
+    const res = await fetch(URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("Sheet download failed: " + res.status);
+    const csv = await res.text();
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), csv })); } catch (e) {}
+    return parseCSV(csv);
+  }
+
+  async function getRecord(sectionName, eventName) {
+    const rows = await loadRows();
+    return findRecord(rows, sectionName, eventName);
+  }
+
+  return { getRecord, parseCSV, findRecord, URL };
+})();
+if (typeof module !== "undefined") module.exports = SHEET_SYNC;
