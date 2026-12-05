@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Street Race | The Crew 2's Online Leaderboard HUB</title>
+<meta name="description" content="Street Race world records for The Crew 2: Street Race, Drift, Drag Race, Hypercar, Skills and The Keys to the City.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="page-street">
+
+<main class="stage" id="top">
+
+  <!-- ===== Header ===== -->
+  <header class="column header">
+    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-white logo-big" src="images/crew2-logo-white.png" alt="The Crew 2"></a>
+    <img class="logo-sq" src="images/tc2-2-logo.jpg" alt="">
+    <span class="break" aria-hidden="true"></span>
+    <h1 class="title display">THE CREW 2's ONLINE<br>LEADERBOARD HUB</h1>
+    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-sq" src="images/checkered-2.jpg" alt=""></a>
+    <span class="break" aria-hidden="true"></span>
+    <div class="search">
+      <label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+        <input id="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site">
+      </label>
+      <div class="results" id="results"></div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <a class="back-btn display" href="index.html">BACK</a>
+  </header>
+
+  <!-- ===== Street Race disciplines ===== -->
+  <div class="tiles tall">
+    <a class="tile" href="https://docs.google.com/spreadsheets/d/1egbFSiTrs_2-PUPSiLICEmzq8mOoDvL8zCbrlwMDuus/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/sr-street-race.jpg" alt="Street Race"><img class="hover" src="images/sr-street-race-select.jpg" alt=""></a>
+    <a class="tile" href="https://docs.google.com/spreadsheets/d/1N4Xzj7OMp6dhYGjVkeyDZavVAYzykLje9j9D71pd_Vw/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/sr-drift.jpg" alt="Drift"><img class="hover" src="images/sr-drift-select.jpg" alt=""></a>
+    <a class="tile" href="https://docs.google.com/spreadsheets/d/1WgvfVELw7gfz8e6fDenR0yrwajt2Crf6Hpv47nixli8/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/sr-drag-race.jpg" alt="Drag Race"><img class="hover" src="images/sr-drag-race-select.jpg" alt=""></a>
+    <a class="tile" href="https://docs.google.com/spreadsheets/d/1C2LhlwN4ADrMrZ1AFhep8HqOottOu6YFoX95AY-Upzo/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/sr-hypercar.jpg" alt="Hypercar"><img class="hover" src="images/sr-hypercar-select.jpg" alt=""></a>
+    <a class="tile" href="https://thecrew2sonline.wixsite.com/leaderboardhub/street-skills"><img src="images/sr-skills.jpg" alt="Street Skills"><img class="hover" src="images/sr-skills-select.jpg" alt=""></a>
+    <a class="tile" href="https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/sr-keys-to-the-city.jpg" alt="The Keys to the City"><img class="hover" src="images/sr-keys-to-the-city-select.jpg" alt=""></a>
+  </div>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="left">
+    <div class="display">THE CREW 2's ONLINE LEADERBOARD HUB</div>
+    <img src="images/crew2-logo-black.png" alt="The Crew 2">
+  </div>
+  <a class="up" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l8-7 8 7"/></svg>
+  </a>
+  <div class="right">
+    <div class="display creator">SITE CREATOR: <span>EMCDUD</span></div>
+    <div class="contacts">
+      <div>
+        <div class="display">YOUTUBE:</div>
+        <div class="icon-wrap">
+          <a class="circle-icon yt" href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener" aria-label="EMCDUD on YouTube">
+            <img src="images/youtube.png" alt="">
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="display">CONTACT:</div>
+        <div class="icon-wrap">
+          <a class="circle-icon dc" href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener" aria-label="Contact on Discord">
+            <img src="images/discord.png" alt="">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Menu overlay (gear button) ===== -->
+<div class="menu display" id="menu" aria-hidden="true">
+  <button class="close" id="menuClose">Close ✕</button>
+  <nav>
+    <ul id="menuList"></ul>
+  </nav>
+</div>
+
+<script src="js/site.js"></script>
+</body>
+</html>
