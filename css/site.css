@@ -472,14 +472,15 @@ footer .right .creator span { color: var(--red); }
   .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 48px 1fr 104px; }
 }
 
-/* 1st place with a video link: the whole row opens the run */
-a.lb-row { color: inherit; text-decoration: none; cursor: pointer; }
+/* 1st place with a video link: only the WATCH RUN button opens the run */
 .lb-player { flex: 0 1 auto; }
 /* WATCH RUN sits centered in the empty space between the car name and the Platform box */
 .lb-watch { flex: 1 0 auto; display: grid; place-items: center; padding: 0 calc(var(--cut) / 2) 0 0; }
-.lb-watch span {
+.lb-watch a {
+  display: inline-block; text-decoration: none; cursor: pointer; transition: background .15s ease, transform .15s ease;
   font-size: calc(14 * var(--s)); font-weight: 800; letter-spacing: .06em; white-space: nowrap;
   color: #fff; background: #ff3c58; padding: calc(4 * var(--s)) calc(10 * var(--s));
 }
-a.lb-row:hover .lb-watch span, a.lb-row:focus-visible .lb-watch span { background: #1d1f21; }
-@media (max-width: 520px) { .lb-watch { padding: 0 6px; } .lb-watch span { font-size: 9px; padding: 2px 5px; } }
+.lb-row:hover .lb-watch a, .lb-row:focus-visible .lb-watch a, .lb-row.active .lb-watch a { background: #1d1f21; }
+.lb-watch a:hover, .lb-watch a:focus-visible { background: #000 !important; transform: scale(1.06); outline: none; }
+@media (max-width: 520px) { .lb-watch { padding: 0 6px; } .lb-watch a { font-size: 9px; padding: 2px 5px; } }

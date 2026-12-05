@@ -50,7 +50,7 @@
   function render(players) {
     const top = players[0];
     const rows = players.map((p, i) => `
-      <${p.link ? `a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run"` : `div tabindex="0"`} class="lb-row${p.link ? " has-video" : ""}">
+      <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}">
         <div class="lb-avatar"><img src="${esc(p.avatar || DEFAULT_AVATAR)}" alt=""></div>
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
@@ -58,12 +58,12 @@
             <span class="lb-name">${esc(p.name)}</span>
             <span class="lb-car"><span class="lb-badge">SR</span><b>${LEVEL}</b> ${esc(p.car)}</span>
           </span>
-          ${p.link ? `<span class="lb-watch"><span>&#9654; WATCH RUN</span></span>` : ""}
+          ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>
         <div class="lb-cell lb-platform">${esc((p.platform || "").toUpperCase())}</div>
         <div class="lb-cell lb-summit">${esc((p.summit || "").toUpperCase())}</div>
         <div class="lb-time">${esc(p.time)}</div>
-      </${p.link ? "a" : "div"}>`).join("");
+      </div>`).join("");
 
     box.innerHTML = `
     <div class="lb" aria-label="${esc(race.name)} leaderboard">
