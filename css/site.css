@@ -512,3 +512,4 @@ footer .right .creator span { color: var(--red); }
 .page-bosses .stage { padding-bottom: calc(48 * var(--u)); }
 .page-bosses .header { position: relative; z-index: 3; }
 .page-bosses .tiles.tall { margin-top: calc(30 * var(--u)); }
+.page-bosses .back-btn, .page-bosses .back-btn:hover { color: #fff; }
