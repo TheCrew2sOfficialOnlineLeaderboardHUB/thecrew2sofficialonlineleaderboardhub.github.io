@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | The Crew 2's Online Leaderboard HUB</title>
+<meta name="description" content="Check The Crew 2 world records without loading the game, and join the Leaderboard HUB Discord.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1f2326;
+    --white: #ffffff;
+    --cyan: #04c4f0;
+    --pink: #e41a52;
+    --orange: #f17a21;
+    --yellow: #f8d915;
+    --red: #ff0000;
+    --discord: #5865f2;
+    /* 1 design pixel. The layout was measured on a 1830px-wide page and
+       scales with the window, like the Wix site does. */
+    --u: calc(100vw / 1830);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+    color: var(--white);
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  .display { font-family: 'Anton', Impact, sans-serif; letter-spacing: -0.06em; line-height: 0.95; font-weight: 400; }
+
+  /* ---------- dark main section with diagonal stripes ---------- */
+  .stage {
+    position: relative;
+    margin: 0 calc(14 * var(--u));
+    background: var(--bg);
+    overflow: hidden;
+    padding: calc(8 * var(--u)) 0 calc(34 * var(--u));
+  }
+  #stripes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .stage > *:not(#stripes) { position: relative; z-index: 1; }
+
+  .column { width: calc(1286 * var(--u)); margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  .header {
+    background: var(--bg);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: calc(12 * var(--u));
+    padding: calc(6 * var(--u)) calc(18 * var(--u));
+    min-height: calc(98 * var(--u));
+  }
+  .circle-icon {
+    flex: none; width: calc(58 * var(--u)); height: calc(58 * var(--u)); border-radius: 50%;
+    display: grid; place-items: center;
+    transition: transform .15s ease;
+  }
+  .circle-icon:hover { transform: scale(1.08); }
+  .circle-icon.dc { margin-right: calc(8 * var(--u)); }
+  .circle-icon img { width: 100%; height: 100%; display: block; }
+  .header .logo-white { height: calc(72 * var(--u)); width: auto; flex: none; }
+  .header .logo-sq { height: calc(90 * var(--u)); width: auto; flex: none; }
+  .header .title { font-size: calc(50 * var(--u)); text-align: center; white-space: nowrap; margin: 0 calc(4 * var(--u)); line-height: 0.92; }
+  .search { position: relative; flex: 0 0 calc(312 * var(--u)); margin-left: calc(8 * var(--u)); }
+  .search label {
+    display: flex; align-items: center; gap: calc(4 * var(--u));
+    background: #fff; color: #000; border-radius: calc(32 * var(--u));
+    height: calc(60 * var(--u)); padding: 0 calc(18 * var(--u)) 0 calc(10 * var(--u));
+  }
+  .search svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); flex: none; }
+  .search input {
+    border: 0; outline: 0; background: transparent; width: 100%; min-width: 0;
+    font-family: 'Anton', Impact, sans-serif; font-size: calc(27 * var(--u)); letter-spacing: -0.02em; color: #000;
+  }
+  .search input::placeholder { color: #000; opacity: 1; }
+  .results {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 200px;
+    background: #fff; color: #000; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45); display: none;
+  }
+  .results.open { display: block; }
+  .results a { display: block; padding: 8px 16px; font-size: 18px; }
+  .results a:hover, .results a.active { background: #eee; }
+  .results .empty { padding: 8px 16px; font-size: 16px; color: #666; }
+
+  .menu-btn {
+    flex: none; background: none; border: 0; padding: 0; margin-left: calc(4 * var(--u)); cursor: pointer;
+    width: calc(46 * var(--u)); height: calc(46 * var(--u)); color: #fff;
+  }
+  .menu-btn svg { width: 100%; height: 100%; transition: transform .3s ease; }
+  .menu-btn:hover svg { transform: rotate(45deg); }
+
+  /* ---------- menu overlay ---------- */
+  .menu {
+    position: fixed; inset: 0; z-index: 100; background: rgba(20,23,25,.96);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s;
+  }
+  .menu.open { opacity: 1; visibility: visible; }
+  .menu nav ul { list-style: none; margin: 0; padding: 0; text-align: center; }
+  .menu nav > ul > li { margin: 6px 0; }
+  .menu nav a { font-size: clamp(28px, 3vw, 46px); display: inline-block; transition: color .15s; }
+  .menu nav a:hover { color: var(--yellow); }
+  .menu nav ul ul a { font-size: clamp(18px, 1.6vw, 26px); color: #bbb; }
+  .menu .close {
+    position: absolute; top: 24px; right: 32px; background: none; border: 0; color: #fff;
+    font-family: 'Anton', Impact, sans-serif; font-size: 28px; cursor: pointer; letter-spacing: -0.02em;
+  }
+
+  /* ---------- video ---------- */
+  .video { position: relative; aspect-ratio: 1286 / 548; overflow: hidden; background: #000; }
+  .video iframe {
+    position: absolute; top: 50%; left: 50%; border: 0;
+    width: 100%; height: 100%;
+    /* crop the 16:9 video to fill the wide frame */
+    transform: translate(-50%, -50%) scale(1.33);
+    pointer-events: none;
+  }
+
+  /* ---------- disciplines ---------- */
+  .choose { text-align: center; font-size: calc(92 * var(--u)); margin: calc(52 * var(--u)) 0 calc(44 * var(--u)); }
+  .tiles {
+    display: grid; grid-template-columns: repeat(4, calc(236 * var(--u)));
+    column-gap: calc(12 * var(--u)); row-gap: calc(69 * var(--u)); justify-content: center; align-items: center;
+  }
+  .tile { display: block; position: relative; }
+  .tile:not(.sheet) { aspect-ratio: 236 / 270; overflow: hidden; }
+  .tile.boss { aspect-ratio: 236 / 252; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile img.hover { opacity: 0; }
+  .tile:hover img.hover, .tile:focus-visible img.hover { opacity: 1; }
+  .tile.sheet svg { display: block; width: 76%; height: auto; margin: 0 auto; transition: transform .18s ease; }
+  .tile.sheet:hover svg { transform: scale(1.05); }
+
+  /* ---------- footer ---------- */
+  footer {
+    color: #000; background: #fff;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
+    padding: calc(18 * var(--u)) calc(40 * var(--u)) calc(24 * var(--u)); gap: calc(20 * var(--u));
+  }
+  footer .left .display { font-size: calc(46 * var(--u)); }
+  footer .left img { width: calc(370 * var(--u)); margin-top: calc(14 * var(--u)); }
+  .up {
+    width: calc(76 * var(--u)); height: calc(76 * var(--u)); border-radius: 50%; background: var(--bg);
+    display: grid; place-items: center; margin-top: calc(46 * var(--u));
+    transition: transform .15s ease;
+  }
+  .up:hover { transform: translateY(-4px); }
+  .up svg { width: 66%; height: 66%; }
+  footer .right { justify-self: end; text-align: left; }
+  footer .right .display { font-size: calc(44 * var(--u)); }
+  footer .right .creator span { color: var(--red); }
+  .contacts { display: grid; grid-template-columns: auto auto; column-gap: calc(46 * var(--u)); }
+  .contacts .icon-wrap { display: flex; justify-content: center; margin-top: calc(10 * var(--u)); }
+  .contacts .circle-icon { width: calc(86 * var(--u)); height: calc(86 * var(--u)); margin: 0; }
+
+  /* ---------- phones and narrow windows: stacked layout ---------- */
+  @media (max-width: 760px) {
+    :root { --u: 1px; }
+    .stage { margin: 0; padding-bottom: 28px; }
+    .column { width: calc(100% - 24px); }
+    .header { flex-wrap: wrap; gap: 10px; padding: 10px 0; }
+    .circle-icon { width: 44px; height: 44px; }
+    .header .logo-white { height: 44px; }
+    .header .logo-sq { height: 58px; }
+    .header .title { font-size: 30px; }
+    .search { flex: 1 1 100%; margin: 4px 0 0; }
+    .search label { height: 46px; }
+    .search svg { width: 22px; height: 22px; }
+    .search input { font-size: 22px; }
+    .menu-btn { width: 40px; height: 40px; }
+    .choose { font-size: 44px; margin: 30px 0 24px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 18px; padding: 0 12px; }
+    footer { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px; }
+    footer .left .display { font-size: 30px; }
+    footer .left img { width: 260px; }
+    footer .right { justify-self: center; }
+    footer .right .display { font-size: 32px; }
+    .contacts .circle-icon { width: 64px; height: 64px; }
+    .up { order: 3; margin-top: 0; width: 60px; height: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="stage" id="top">
+  <svg id="stripes" aria-hidden="true"></svg>
+
+  <!-- ===== Header ===== -->
+  <header class="column header">
+    <a class="circle-icon yt" href="https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" target="_blank" rel="noopener" aria-label="YouTube">
+      <img src="images/youtube.png" alt="">
+    </a>
+    <a class="circle-icon dc" href="https://discord.gg/BEWwE57akY" target="_blank" rel="noopener" aria-label="Discord">
+      <img src="images/discord.png" alt="">
+    </a>
+    <img class="logo-white" src="images/crew2-logo-white.png" alt="The Crew 2">
+    <img class="logo-sq" src="images/tc2-2-logo.jpg" alt="">
+    <h1 class="title display">THE CREW 2's ONLINE<br>LEADERBOARD HUB</h1>
+    <img class="logo-sq" src="images/checkered-2.jpg" alt="">
+    <div class="search">
+      <label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+        <input id="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site">
+      </label>
+      <div class="results" id="results"></div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <!-- ===== Intro video ===== -->
+  <div class="column video">
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/Bm830T3fBVA?autoplay=1&mute=1&loop=1&playlist=Bm830T3fBVA&controls=0&modestbranding=1&rel=0&playsinline=1"
+      title="The Crew 2's Online Leaderboard HUB intro"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      tabindex="-1"></iframe>
+  </div>
+
+  <!-- ===== Disciplines ===== -->
+  <h2 class="choose display">CHOOSE YOUR DISCIPLINE</h2>
+
+  <div class="tiles">
+    <a class="tile" href="https://thecrew2sonline.wixsite.com/leaderboardhub/street-race"><img src="images/street-racing.jpg" alt="Street Racing"><img class="hover" src="images/street-racing-select.jpg" alt=""></a>
+    <a class="tile" href="https://thecrew2sonline.wixsite.com/leaderboardhub/offroad"><img src="images/offroad.jpg" alt="Offroad"><img class="hover" src="images/offroad-select.jpg" alt=""></a>
+    <a class="tile" href="https://thecrew2sonline.wixsite.com/leaderboardhub/freestyle"><img src="images/freestyle.jpg" alt="Freestyle"><img class="hover" src="images/freestyle-select.jpg" alt=""></a>
+    <a class="tile" href="https://thecrew2sonline.wixsite.com/leaderboardhub/pro-racing"><img src="images/pro-racing.jpg" alt="Pro Racing"><img class="hover" src="images/pro-racing-select.jpg" alt=""></a>
+
+    <a class="tile" href="https://docs.google.com/spreadsheets/d/1tSVgfM1NOa50XYiFLk0EBLpSQAOQQJNlDoEvQ8gn9lo/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/live-xtrem.jpg" alt="Live Xtrem Series"><img class="hover" src="images/live-xtrem-select.jpg" alt=""></a>
+    <a class="tile boss" href="https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" target="_blank" rel="noopener"><img src="images/bosses.jpg" alt="Bosses"><img class="hover" src="images/bosses-select.jpg" alt=""></a>
+
+    <a class="tile sheet" href="https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" target="_blank" rel="noopener" aria-label="The Big Sheet">
+      <svg viewBox="0 0 180 230">
+        <use href="#doc-icon"/>
+        <text x="84" y="98" class="sheet-label">THE BIG</text>
+        <text x="84" y="140" class="sheet-label">SHEET</text>
+      </svg>
+    </a>
+    <a class="tile sheet" href="https://thecrew2sonline.wixsite.com/leaderboardhub/other-sheets" aria-label="Other Sheets">
+      <svg viewBox="0 0 180 230">
+        <use href="#doc-icon"/>
+        <text x="84" y="98" class="sheet-label">OTHER</text>
+        <text x="84" y="140" class="sheet-label">SHEETS</text>
+      </svg>
+    </a>
+  </div>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="left">
+    <div class="display">THE CREW 2's ONLINE LEADERBOARD HUB</div>
+    <img src="images/crew2-logo-black.png" alt="The Crew 2">
+  </div>
+  <a class="up" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l8-7 8 7"/></svg>
+  </a>
+  <div class="right">
+    <div class="display creator">SITE CREATOR: <span>EMCDUD</span></div>
+    <div class="contacts">
+      <div>
+        <div class="display">YOUTUBE:</div>
+        <div class="icon-wrap">
+          <a class="circle-icon yt" href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener" aria-label="EMCDUD on YouTube">
+            <img src="images/youtube.png" alt="">
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="display">CONTACT:</div>
+        <div class="icon-wrap">
+          <a class="circle-icon dc" href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener" aria-label="Contact on Discord">
+            <img src="images/discord.png" alt="">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Menu overlay (gear button) ===== -->
+<div class="menu display" id="menu" aria-hidden="true">
+  <button class="close" id="menuClose">Close ✕</button>
+  <nav>
+    <ul id="menuList"></ul>
+  </nav>
+</div>
+
+<!-- shared document icon for The Big Sheet / Other Sheets -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <style>
+      .sheet-label { font-family: 'Anton', Impact, sans-serif; font-size: 40px; letter-spacing: -1px;
+        fill: #f8d915; stroke: #000; stroke-width: 2.2px; paint-order: stroke; text-anchor: middle; }
+    </style>
+    <g id="doc-icon" fill="#fff" stroke="#000" stroke-width="6" stroke-linejoin="round">
+      <path d="M38 6h96l38 38v170H38z"/>
+      <path d="M10 22h96l38 38v164H10z"/>
+      <path d="M106 22v38h38" fill="none"/>
+      <g stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M24 46h46M24 58h56M24 70h36"/>
+      </g>
+      <g stroke-width="5" fill="none">
+        <rect x="24" y="112" width="106" height="98"/>
+        <path d="M24 136h106M24 160h106M24 184h106M60 112v98M95 112v98"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<script>
+  /* ---------- Site pages (used by the menu and search) ----------
+     Pages still point to Wix until they're rebuilt here. When a page is rebuilt,
+     change its url to the local file, e.g. "street-race.html". */
+  const WIX = "https://thecrew2sonline.wixsite.com/leaderboardhub";
+  const PAGES = [
+    { name: "Home", url: "index.html" },
+    { name: "Street Race", url: WIX + "/street-race", sub: [{ name: "Street Skills", url: WIX + "/street-skills" }] },
+    { name: "Offroad", url: WIX + "/offroad", sub: [{ name: "Offroad Skills", url: WIX + "/offroad-skills" }] },
+    { name: "Freestyle", url: WIX + "/freestyle", sub: [{ name: "Freestyle Skills", url: WIX + "/freestyle-skills" }] },
+    { name: "Pro Racing", url: WIX + "/pro-racing", sub: [{ name: "Pro Racing Skills", url: WIX + "/pro-racing-skills" }] },
+    { name: "Other Sheets", url: WIX + "/other-sheets" },
+    { name: "Credits", url: WIX + "/credits" },
+  ];
+  const EXTRA_SEARCH = [
+    { name: "The Big Sheet", url: "https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" },
+    { name: "All WR Holders", url: "https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=1315165600#gid=1315165600" },
+    { name: "Live Xtrem Series", url: "https://docs.google.com/spreadsheets/d/1tSVgfM1NOa50XYiFLk0EBLpSQAOQQJNlDoEvQ8gn9lo/edit?gid=0#gid=0" },
+    { name: "Bosses", url: "https://docs.google.com/spreadsheets/d/1JoR6iy78LZWrYDX_d1q6MyZd1Ob4ew4m-p-fJAyC9Os/edit?gid=0#gid=0" },
+    { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
+    { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
+  ];
+
+  /* ---------- Menu ---------- */
+  const menu = document.getElementById("menu");
+  const menuBtn = document.getElementById("menuBtn");
+  document.getElementById("menuList").innerHTML = PAGES.map(p =>
+    `<li><a href="${p.url}">${p.name}</a>${p.sub ? `<ul>${p.sub.map(s => `<li><a href="${s.url}">${s.name}</a></li>`).join("")}</ul>` : ""}</li>`
+  ).join("");
+  function setMenu(open) {
+    menu.classList.toggle("open", open);
+    menu.setAttribute("aria-hidden", !open);
+    menuBtn.setAttribute("aria-expanded", open);
+  }
+  menuBtn.addEventListener("click", () => setMenu(true));
+  document.getElementById("menuClose").addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+  /* ---------- Search ---------- */
+  const all = PAGES.flatMap(p => [p, ...(p.sub || [])]).concat(EXTRA_SEARCH);
+  const input = document.getElementById("search");
+  const results = document.getElementById("results");
+  let active = -1;
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { results.classList.remove("open"); return; }
+    const hits = all.filter(p => p.name.toLowerCase().includes(q)).slice(0, 8);
+    active = hits.length ? 0 : -1;
+    results.innerHTML = hits.length
+      ? hits.map((p, i) => `<a class="display${i === 0 ? " active" : ""}" href="${p.url}"${p.url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${p.name}</a>`).join("")
+      : `<div class="empty">No results</div>`;
+    results.classList.add("open");
+  }
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", e => {
+    const links = [...results.querySelectorAll("a")];
+    if (!links.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+      links.forEach((l, i) => l.classList.toggle("active", i === active));
+    } else if (e.key === "Enter" && active >= 0) {
+      links[active].click();
+    }
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".search")) results.classList.remove("open"); });
+
+  /* ---------- Diagonal stripe background ---------- */
+  const COLORS = ["#ffffff", "#04c4f0", "#e41a52", "#f17a21", "#f8d915"];
+  function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+  function drawStripes() {
+    const svg = document.getElementById("stripes");
+    const stage = svg.parentElement;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const rand = rng(20251205);
+    const ns = "http://www.w3.org/2000/svg";
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.innerHTML = "";
+    const count = Math.round((w * h) / 26000);
+    for (let i = 0; i < count; i++) {
+      const x = rand() * (w + h) - h * 0.5;
+      const y = rand() * (h + 200);
+      const len = 160 + rand() * 520;
+      const d = len / Math.SQRT2;
+      const pair = rand() < 0.5;
+      const color = COLORS[1 + Math.floor(rand() * 4)];
+      const lines = pair
+        ? [{ c: "#ffffff", o: 0, w: 4 }, { c: color, o: 26 + rand() * 16, w: 6 }]
+        : [{ c: rand() < 0.25 ? "#ffffff" : color, o: 0, w: rand() < 0.5 ? 4 : 5 }];
+      const shift = (rand() - 0.5) * 60;
+      for (const l of lines) {
+        const el = document.createElementNS(ns, "line");
+        const sx = x + l.o, sy = y;
+        el.setAttribute("x1", sx); el.setAttribute("y1", sy);
+        el.setAttribute("x2", sx + d + (l.o ? shift : 0)); el.setAttribute("y2", sy - d - (l.o ? shift : 0));
+        el.setAttribute("stroke", l.c); el.setAttribute("stroke-width", l.w);
+        svg.appendChild(el);
+      }
+    }
+  }
+  let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(drawStripes, 120); });
+  window.addEventListener("load", drawStripes);
+  drawStripes();
+</script>
+</body>
+</html>
