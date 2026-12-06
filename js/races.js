@@ -382,16 +382,16 @@ const RACES = [
   { discipline: "rally-cross", name: "Rally Cross 36", slug: "rally-cross-36", image: "images/or-rally-cross.jpg", sheetEvent: "Temecula Wineries Special Stage" },
 
   // ----- Hovercraft (10) -----
-  { discipline: "hovercraft", name: "Hovercraft 1", slug: "hovercraft-1", image: "images/or-hovercraft.jpg", sheetEvent: "Gator Rush Introduction" },
-  { discipline: "hovercraft", name: "Hovercraft 2", slug: "hovercraft-2", image: "images/or-hovercraft.jpg", sheetEvent: "Gold Rush" },
-  { discipline: "hovercraft", name: "Hovercraft 3", slug: "hovercraft-3", image: "images/or-hovercraft.jpg", sheetEvent: "Lake Michigan" },
-  { discipline: "hovercraft", name: "Hovercraft 4", slug: "hovercraft-4", image: "images/or-hovercraft.jpg", sheetEvent: "Glacier Park SquadX Event" },
-  { discipline: "hovercraft", name: "Hovercraft 5", slug: "hovercraft-5", image: "images/or-hovercraft.jpg", sheetEvent: "Glacier Park Tiger Tonic Event" },
-  { discipline: "hovercraft", name: "Hovercraft 6", slug: "hovercraft-6", image: "images/or-hovercraft.jpg", sheetEvent: "Lake Michigan By Night" },
-  { discipline: "hovercraft", name: "Hovercraft 7", slug: "hovercraft-7", image: "images/or-hovercraft.jpg", sheetEvent: "Gator Rush Main Event" },
-  { discipline: "hovercraft", name: "Hovercraft 8", slug: "hovercraft-8", image: "images/or-hovercraft.jpg", sheetEvent: "Glacier Park" },
-  { discipline: "hovercraft", name: "Hovercraft 9", slug: "hovercraft-9", image: "images/or-hovercraft.jpg", sheetEvent: "Bayou" },
-  { discipline: "hovercraft", name: "Hovercraft 10", slug: "hovercraft-10", image: "images/or-hovercraft.jpg", sheetEvent: "Lake Michigan Endurfix Event" },
+  { discipline: "hovercraft", name: "Hovercraft 1", slug: "hovercraft-1", image: "images/hovercraft-gator-rush-introduction.jpg", sheetEvent: "Gator Rush Introduction" },
+  { discipline: "hovercraft", name: "Hovercraft 2", slug: "hovercraft-2", image: "images/hovercraft-gold-rush.jpg", sheetEvent: "Gold Rush" },
+  { discipline: "hovercraft", name: "Hovercraft 3", slug: "hovercraft-3", image: "images/hovercraft-lake-michigan.jpg", sheetEvent: "Lake Michigan" },
+  { discipline: "hovercraft", name: "Hovercraft 4", slug: "hovercraft-4", image: "images/hovercraft-glacier-park-squadx-event.jpg", sheetEvent: "Glacier Park SquadX Event" },
+  { discipline: "hovercraft", name: "Hovercraft 5", slug: "hovercraft-5", image: "images/hovercraft-glacier-park-tiger-tonic-event.jpg", sheetEvent: "Glacier Park Tiger Tonic Event" },
+  { discipline: "hovercraft", name: "Hovercraft 6", slug: "hovercraft-6", image: "images/hovercraft-lake-michigan-by-night.jpg", sheetEvent: "Lake Michigan By Night" },
+  { discipline: "hovercraft", name: "Hovercraft 7", slug: "hovercraft-7", image: "images/hovercraft-gator-rush-main-event.jpg", sheetEvent: "Gator Rush Main Event" },
+  { discipline: "hovercraft", name: "Hovercraft 8", slug: "hovercraft-8", image: "images/hovercraft-glacier-park.jpg", sheetEvent: "Glacier Park" },
+  { discipline: "hovercraft", name: "Hovercraft 9", slug: "hovercraft-9", image: "images/hovercraft-bayou.jpg", sheetEvent: "Bayou" },
+  { discipline: "hovercraft", name: "Hovercraft 10", slug: "hovercraft-10", image: "images/hovercraft-lake-michigan-endurfix-event.jpg", sheetEvent: "Lake Michigan Endurfix Event" },
 
   // ----- Escape (23) -----
   { discipline: "offroad-escape", name: "Offroad Escape 1", slug: "offroad-escape-1", image: "images/or-escape.jpg", sheetEvent: "San Bernardino" },
