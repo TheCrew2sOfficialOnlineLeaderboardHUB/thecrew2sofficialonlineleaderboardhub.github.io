@@ -9,7 +9,7 @@ const PAGES = [
   { name: "Offroad", url: "offroad.html", sub: [{ name: "Offroad Skills", url: "offroad-skills.html" }] },
   { name: "Freestyle", url: "freestyle.html", sub: [{ name: "Freestyle Skills", url: "freestyle-skills.html" }] },
   { name: "Pro Racing", url: "pro-racing.html", sub: [{ name: "Pro Racing Skills", url: "pro-racing-skills.html" }] },
-  { name: "Other Sheets", url: WIX + "/other-sheets" },
+  { name: "Other Sheets", url: "other-sheets.html" },
   { name: "Credits", url: WIX + "/credits" },
 ];
 const EXTRA_SEARCH = [
@@ -46,23 +46,79 @@ const EXTRA_SEARCH = [
   { name: "Pro Racing Escapes", url: "pro-racing-escape-events.html" },
   { name: "Pro Racing Slaloms", url: "pro-racing-slalom-events.html" },
   { name: "Pro Racing Mad Skills", url: "pro-racing-mad-skills-events.html" },
+  { name: "The Crew 2 Official Speedrun Community Leaderboards", url: "https://docs.google.com/spreadsheets/d/1dhAwfRP0FMhNN_0cZFXsl6GKRYFM8zpOFgpBz79uRrw/edit?gid=2080209046#gid=2080209046" },
+  { name: "The Crew 2 | The Official Solo Leaderboards", url: "https://docs.google.com/spreadsheets/d/1WphhQEUO7RuQBVoo__jvQ0Au7QhKO0XYxkb96rercxU/edit?gid=2068107166#gid=2068107166" },
+  { name: "The Crew 2 | The Official Controller/Keyboard Escape Leaderboards", url: "https://docs.google.com/spreadsheets/d/1fFcxdoy7Xn8fUw5FaeqV2ZYt-MJYO8hOEiujJla9s9Y/edit?usp=drivesdk" },
+  { name: "The Crew 2 | The Official Hypercar Escape Leaderboards", url: "https://docs.google.com/spreadsheets/d/1lNc2ZseRDY4LnFAXpMnbeYMm0prqaSSTAqMTIrNPzdY/edit?gid=0#gid=0" },
+  { name: "The Crew 2 | The Official Alpha Grand Prix Escape Leaderboards", url: "https://docs.google.com/spreadsheets/d/15iURB4mHsAvqE5piBQq1XSbpOykp-aBefhvw6ayVRAM/edit?gid=0#gid=0" },
+  { name: "The Crew 2 | The Official Glitched Low Altitude Leaderboards", url: "https://docs.google.com/spreadsheets/d/1tN1OJtD0N2dFHg3Xn7C80-2Y4I3dpiqeBcbPYPYJFac/edit?gid=0#gid=0" },
+  { name: "The Crew 2 | The Official Escape Leaderboards Nitroless", url: "https://docs.google.com/spreadsheets/d/1B7F5WBp5xXQO_9T7Fd5mn1kCRn285A3Cfn_WOTgAKAg/edit?gid=692083318#gid=692083318" },
+  { name: "The Crew 2 | The Complete List Of All Boosted Sets", url: "https://docs.google.com/spreadsheets/d/1AvwjooIXqz-omaDnqWqocKQjMmqH27X-A5sbhQm7OXk/edit?gid=0#gid=0" },
+  { name: "The Crew 2 | The Official Jetsprint Hornet Leaderboards", url: "https://docs.google.com/spreadsheets/d/1xqllAr9NBy9ho2YH2vgtq9m_dzLD1F4COBvzQeVEJVI/edit?gid=0#gid=0" },
   { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
   { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
 ];
 
-/* ---------- Menu ---------- */
+/* ---------- Menu (side drawer) ----------
+   Each discipline opens to show its pages. To add a page, add a [name, url] line to its group. */
+const MENU = [
+  { name: "Street Race", color: "#e3b62a", url: "street-race.html", skills: "street-skills.html",
+    events: [["Street Race", "street-race-events.html"], ["Drift", "drift-events.html"], ["Drag Race", "drag-race-events.html"], ["Hypercar", "hypercar-events.html"]],
+    skillPages: [["Speedtraps", "speedtrap-events.html"], ["Escapes", "street-escape-events.html"], ["Mad Skills", "street-mad-skills-events.html"]],
+    boss: ["The Keys to the City", "race.html?race=the-keys-to-the-city"] },
+  { name: "Offroad", color: "#fb841d", url: "offroad.html", skills: "offroad-skills.html",
+    events: [["Rally Raid", "rally-raid-events.html"], ["Motocross", "motocross-events.html"], ["Rally Cross", "rally-cross-events.html"], ["Hovercraft", "hovercraft-events.html"]],
+    skillPages: [["Escapes", "offroad-escape-events.html"], ["Slaloms", "offroad-slalom-events.html"], ["Mad Skills", "offroad-mad-skills-events.html"]],
+    boss: ["The Switch", "race.html?race=the-switch"] },
+  { name: "Freestyle", color: "#fd2375", url: "freestyle.html", skills: "freestyle-skills.html",
+    events: [["Aerobatics", "aerobatics-events.html"], ["Demolition Derby", "demolition-derby-events.html"], ["Jetsprint", "jetsprint-events.html"], ["Monster Truck", "monster-truck-events.html"]],
+    skillPages: [["Low Altitude", "low-altitude-events.html"], ["Aerobatics", "aerobatics-skill-events.html"], ["Buoy Smashing", "buoy-smashing-events.html"], ["Mad Skills", "freestyle-mad-skills-events.html"]],
+    boss: ["Mutual Benefit", "race.html?race=mutual-benefit"] },
+  { name: "Pro Racing", color: "#29cbf2", url: "pro-racing.html", skills: "pro-racing-skills.html",
+    events: [["Power Boat", "power-boat-events.html"], ["Touring Car", "touring-car-events.html"], ["Air Race", "air-race-events.html"], ["Alpha GP", "alpha-gp-events.html"]],
+    skillPages: [["Slaloms", "pro-racing-slalom-events.html"], ["Escapes", "pro-racing-escape-events.html"], ["Mad Skills", "pro-racing-mad-skills-events.html"]],
+    boss: ["Beat the Duke", "race.html?race=beat-the-duke"] },
+];
+const MENU_MORE = [["Bosses", "bosses.html"], ["Live Xtrem", "live-xtrem-events.html"], ["Other Sheets", "other-sheets.html"],
+  ["Credits", PAGES.find(p => p.name === "Credits").url]];
+
 const menu = document.getElementById("menu");
 const menuBtn = document.getElementById("menuBtn");
-document.getElementById("menuList").innerHTML = PAGES.map(p =>
-  `<li><a href="${p.url}">${p.name}</a>${p.sub ? `<ul>${p.sub.map(s => `<li><a href="${s.url}">${s.name}</a></li>`).join("")}</ul>` : ""}</li>`
-).join("");
+(function buildMenu() {
+  const here = (location.pathname.split("/").pop() || "index.html") + location.search;
+  const link = ([n, u], cls = "") => `<a class="${cls}${u === here ? " here" : ""}" href="${u}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${n}</a>`;
+  const inGroup = d => [d.url, d.skills, d.boss[1], ...d.events.map(e => e[1]), ...d.skillPages.map(e => e[1])].includes(here);
+  menu.innerHTML = `
+    <div class="drawer" role="dialog" aria-label="Site menu">
+      <div class="drawer-top"><span class="drawer-title">MENU</span><button class="drawer-close" id="menuClose">CLOSE ✕</button></div>
+      ${link(["HOME", "index.html"], "drawer-home")}
+      ${MENU.map((d, i) => `
+        <div class="dz${inGroup(d) ? " open" : ""}" style="--c:${d.color}">
+          <button class="dz-head" aria-expanded="${inGroup(d)}" aria-controls="dz${i}"><span>${d.name.toUpperCase()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dz-body" id="dz${i}"><div>
+            ${link(["Overview", d.url], "dz-main")}
+            <p class="dz-label">Events</p>${d.events.map(e => link(e)).join("")}
+            <p class="dz-label"><a href="${d.skills}">Skills</a></p>${d.skillPages.map(e => link(e)).join("")}
+            <p class="dz-label">Boss</p>${link(d.boss)}
+          </div></div>
+        </div>`).join("")}
+      <div class="drawer-more">${MENU_MORE.map(m => link(m)).join("")}</div>
+    </div>`;
+  menu.querySelectorAll(".dz-head").forEach(btn => btn.addEventListener("click", () => {
+    const zone = btn.parentElement, open = !zone.classList.contains("open");
+    menu.querySelectorAll(".dz.open").forEach(z => { z.classList.remove("open"); z.querySelector(".dz-head").setAttribute("aria-expanded", "false"); });
+    zone.classList.toggle("open", open); btn.setAttribute("aria-expanded", open);
+  }));
+})();
 function setMenu(open) {
   menu.classList.toggle("open", open);
   menu.setAttribute("aria-hidden", !open);
   menuBtn.setAttribute("aria-expanded", open);
+  document.documentElement.classList.toggle("menu-open", open);
 }
 menuBtn.addEventListener("click", () => setMenu(true));
 document.getElementById("menuClose").addEventListener("click", () => setMenu(false));
+menu.addEventListener("click", e => { if (e.target === menu) setMenu(false); });   // click the dimmed page to close
 document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 
 /* ---------- Search ---------- */
