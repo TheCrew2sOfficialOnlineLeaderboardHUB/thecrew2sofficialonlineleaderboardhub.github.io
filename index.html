@@ -3,140 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home | The Crew 2's Online Leaderboard HUB</title>
-<meta name="description" content="Check The Crew 2 world records without loading the game, and join the Leaderboard HUB Discord.">
+<title>The Crew 2's Online Leaderboard HUB | Every world record in The Crew 2</title>
+<meta name="description" content="Every world record in The Crew 2, live from The Big Sheet: events, skills, bosses and Live Xtrem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=202612052131">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=202612052248">
+<link rel="stylesheet" href="css/home-new.css?v=202612052248">
 </head>
-<body>
-
-<main class="stage" id="top">
-  <svg id="stripes" aria-hidden="true"></svg>
-
-  <!-- ===== Header ===== -->
-  <header class="column header">
-    <a class="circle-icon yt" href="https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" target="_blank" rel="noopener" aria-label="YouTube">
-      <img src="images/youtube.png" alt="">
-    </a>
-    <a class="circle-icon dc" href="https://discord.gg/BEWwE57akY" target="_blank" rel="noopener" aria-label="Discord">
-      <img src="images/discord.png" alt="">
-    </a>
-    <img class="logo-white" src="images/crew2-logo-white.png" alt="The Crew 2">
-    <img class="logo-sq" src="images/tc2-2-logo.jpg" alt="">
-    <span class="break" aria-hidden="true"></span>
-    <h1 class="title display">THE CREW 2's ONLINE<br>LEADERBOARD HUB</h1>
-    <img class="logo-sq" src="images/checkered-2.jpg" alt="">
-    <span class="break" aria-hidden="true"></span>
-    <div class="search">
+<body class="hn d">
+<header class="hn-top" id="top"><div class="wrap">
+  <a class="hn-brand" href="index.html"><img src="images/crew2-logo-white.png" alt="The Crew 2"><span>LEADERBOARD HUB</span></a>
+  <nav class="hn-nav"><a href="street-race.html" style="--c:var(--st)">STREET RACING</a><a href="offroad.html" style="--c:var(--or)">OFFROAD</a><a href="freestyle.html" style="--c:var(--fs)">FREESTYLE</a><a href="pro-racing.html" style="--c:var(--pr)">PRO RACING</a></nav>
+  <div class="search">
       <label>
         <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
         <input id="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site">
       </label>
       <div class="results" id="results"></div>
     </div>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+  <div class="hn-social"><a href="https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" target="_blank" rel="noopener" aria-label="YouTube"><img src="images/youtube.png" alt=""></a><a href="https://discord.gg/BEWwE57akY" target="_blank" rel="noopener" aria-label="Discord"><img src="images/discord.png" alt=""></a></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
-  </header>
+</div></header>
 
-  <!-- ===== Intro video ===== -->
-  <div class="column video paused" id="video">
-    <div class="yt-wrap"><div id="ytPlayer"></div></div>
-    <button class="v-hit" id="vHit" aria-label="Play or pause the video" tabindex="-1"></button>
-    <div class="v-ui">
-      <div class="v-center">
-        <button class="v-btn v-small" id="vRestart" aria-label="Restart video">
-          <svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>
-        </button>
-        <button class="v-btn v-big" id="vPlay" aria-label="Play">
-          <svg viewBox="0 0 24 24" class="i-play"><path d="M7 4.5v15l13-7.5z"/></svg>
-          <svg viewBox="0 0 24 24" class="i-pause" style="display:none"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
-        </button>
-        <button class="v-btn v-small" id="vNext" aria-label="Skip ahead 10 seconds">
-          <svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>
-        </button>
+<section class="d-hero"><div class="bgvid"><iframe src="https://www.youtube-nocookie.com/embed/Bm830T3fBVA?autoplay=1&mute=1&loop=1&playlist=Bm830T3fBVA&controls=0&playsinline=1&rel=0&modestbranding=1" title="Intro video" allow="autoplay; encrypted-media" tabindex="-1"></iframe></div><div class="shade"></div>
+  <div class="d-speed" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="d-logo"><img src="images/crew2-logo-white.png" alt="The Crew 2"><img class="sq" src="images/tc2-2-logo.jpg" alt=""></div>
+    <span class="eyebrow"><i class="live-dot"></i>Live from The Big Sheet</span>
+    <h1>Every world record.<br><em>Every discipline.</em></h1>
+    <p>Events, skills, bosses and Live Xtrem: who holds each record, the time to beat, and the run behind it.</p>
+    <div class="ctas"><a class="d-btn y" href="#disciplines">Browse records</a><a class="d-btn g" href="https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" target="_blank" rel="noopener">The Big Sheet ↗</a></div>
+  </div>
+</section>
+<div class="d-zone"><div class="bg bg-glow"><canvas id="liveStripes" aria-hidden="true"></canvas></div>
+<div class="wrap">
+  <div class="d-stats">
+    <div style="--c:var(--st)"><b data-count="all">0</b><span>World records</span></div>
+    <div style="--c:var(--or)"><b data-count="events">0</b><span>Event records</span></div>
+    <div style="--c:var(--fs)"><b data-count="skills">0</b><span>Skill records</span></div>
+    <div style="--c:var(--pr)"><b>4 + 9</b><span>Bosses + Live Xtrem</span></div>
+  </div>
+  <section class="sec" id="disciplines"><div class="d-head"><h2>Choose your discipline</h2><p>Events, skills and a boss race in each.</p></div>
+  <div class="d-cards">
+    <a class="d-card" href="street-race.html" style="--c:var(--st)" aria-label="Street Racing"><div class="art2"><img src="images/street-racing.jpg" alt=""><img class="hover" src="images/street-racing-select.jpg" alt=""></div>
+      <div class="foot"><b data-count="street">0</b><small>world records · <span data-events="street">0</span> events · <span data-skills="street">0</span> skills</small></div><span class="see">SEE EVENTS LIST</span></a>
+    <a class="d-card" href="offroad.html" style="--c:var(--or)" aria-label="Offroad"><div class="art2"><img src="images/offroad.jpg" alt=""><img class="hover" src="images/offroad-select.jpg" alt=""></div>
+      <div class="foot"><b data-count="offroad">0</b><small>world records · <span data-events="offroad">0</span> events · <span data-skills="offroad">0</span> skills</small></div><span class="see">SEE EVENTS LIST</span></a>
+    <a class="d-card" href="freestyle.html" style="--c:var(--fs)" aria-label="Freestyle"><div class="art2"><img src="images/freestyle.jpg" alt=""><img class="hover" src="images/freestyle-select.jpg" alt=""></div>
+      <div class="foot"><b data-count="freestyle">0</b><small>world records · <span data-events="freestyle">0</span> events · <span data-skills="freestyle">0</span> skills</small></div><span class="see">SEE EVENTS LIST</span></a>
+    <a class="d-card" href="pro-racing.html" style="--c:var(--pr)" aria-label="Pro Racing"><div class="art2"><img src="images/pro-racing.jpg" alt=""><img class="hover" src="images/pro-racing-select.jpg" alt=""></div>
+      <div class="foot"><b data-count="pro">0</b><small>world records · <span data-events="pro">0</span> events · <span data-skills="pro">0</span> skills</small></div><span class="see">SEE EVENTS LIST</span></a>
+  </div></section>
+  <section class="sec"><div class="d-head"><h2>Bosses and more</h2></div>
+    <div class="d-more">
+      <div class="d-boss2">
+        <a class="bslot" href="race.html?race=the-keys-to-the-city" style="--c:#ffcf1a"><img src="images/sr-keys-to-the-city.jpg" alt=""><span>The Keys to the City</span></a>
+        <a class="bslot" href="race.html?race=the-switch" style="--c:#fb841d"><img src="images/boss-the-switch.jpg" alt=""><span>The Switch</span></a>
+        <a class="bslot" href="race.html?race=mutual-benefit" style="--c:#fd2375"><img src="images/boss-mutual-benefit.jpg" alt=""><span>Mutual Benefit</span></a>
+        <a class="bslot" href="race.html?race=beat-the-duke" style="--c:#29cbf2"><img src="images/boss-beat-the-duke.jpg" alt=""><span>Beat the Duke</span></a>
+        <a class="blab" href="bosses.html">ALL BOSSES →</a>
       </div>
-      <div class="v-bottom">
-        <div class="v-bar" id="vBar" role="slider" aria-label="Seek" tabindex="0"><span><i id="vFill"></i></span></div>
-        <div class="v-row">
-          <span class="v-time" id="vTime">0:00 / 0:00</span>
-          <button class="v-icon" id="vMute" aria-label="Unmute">
-            <svg viewBox="0 0 24 24" class="i-muted"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
-            <svg viewBox="0 0 24 24" class="i-sound" style="display:none"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-          </button>
-          <a class="v-icon yt-link" id="vYouTube" href="https://www.youtube.com/watch?v=Bm830T3fBVA" target="_blank" rel="noopener" aria-label="Watch on YouTube" title="Watch on YouTube">
-            <svg viewBox="0 0 24 24"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8zM10 15V9l5.2 3z"/></svg>
-          </a>
-          <button class="v-icon" id="vFull" aria-label="Full screen">
-            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-          </button>
-        </div>
-      </div>
+      <a class="d-tile xt" href="live-xtrem-events.html" style="--c:#ff8a2e" aria-label="Live Xtrem"><canvas class="xt-canvas" aria-hidden="true"></canvas><span class="xt-title xt-logo"><img src="images/live-xtrem-logo.png" alt="Live Xtrem series"></span><small><span data-count="live">9</span> series events</small></a>
+      <a class="d-tile bs3" href="https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" target="_blank" rel="noopener" style="--c:#ffcf1a"><canvas class="flag-canvas" data-src="images/checkered-2.jpg" aria-hidden="true"></canvas><b>The Big Sheet</b><small>Every record in one sheet ↗</small></a>
     </div>
-  </div>
-
-  <!-- ===== Disciplines ===== -->
-  <h2 class="choose display">CHOOSE YOUR DISCIPLINE</h2>
-
-  <div class="tiles">
-    <a class="tile" href="street-race.html"><img src="images/street-racing.jpg" alt="Street Racing"><img class="hover" src="images/street-racing-select.jpg" alt=""></a>
-    <a class="tile" href="offroad.html"><img src="images/offroad.jpg" alt="Offroad"><img class="hover" src="images/offroad-select.jpg" alt=""></a>
-    <a class="tile" href="freestyle.html"><img src="images/freestyle.jpg" alt="Freestyle"><img class="hover" src="images/freestyle-select.jpg" alt=""></a>
-    <a class="tile" href="pro-racing.html"><img src="images/pro-racing.jpg" alt="Pro Racing"><img class="hover" src="images/pro-racing-select.jpg" alt=""></a>
-
-    <a class="tile" href="live-xtrem-events.html"><img src="images/live-xtrem.jpg" alt="Live Xtrem Series"><img class="hover" src="images/live-xtrem-select.jpg" alt=""></a>
-    <a class="tile boss" href="bosses.html"><img src="images/bosses.jpg" alt="Bosses"><img class="hover" src="images/bosses-select.jpg" alt=""></a>
-
-    <a class="tile sheet" href="https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" target="_blank" rel="noopener" aria-label="The Big Sheet">
-      <svg viewBox="0 0 180 230">
-        <use href="#doc-icon"/>
-        <text x="84" y="98" class="sheet-label">THE BIG</text>
-        <text x="84" y="140" class="sheet-label">SHEET</text>
-      </svg>
-    </a>
-    <a class="tile sheet" href="other-sheets.html" aria-label="Other Sheets">
-      <svg viewBox="0 0 180 230">
-        <use href="#doc-icon"/>
-        <text x="84" y="98" class="sheet-label">OTHER</text>
-        <text x="84" y="140" class="sheet-label">SHEETS</text>
-      </svg>
-    </a>
-  </div>
-</main>
-
-<!-- ===== Footer ===== -->
-<footer>
-  <div class="left">
-    <div class="display">THE CREW 2's ONLINE LEADERBOARD HUB</div>
-    <img src="images/crew2-logo-black.png" alt="The Crew 2">
-  </div>
-  <a class="up" href="#top" aria-label="Back to top">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l8-7 8 7"/></svg>
-  </a>
-  <div class="right">
-    <div class="display creator">SITE CREATOR: <span>EMCDUD</span></div>
-    <div class="contacts">
-      <div>
-        <div class="display">YOUTUBE:</div>
-        <div class="icon-wrap">
-          <a class="circle-icon yt" href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener" aria-label="EMCDUD on YouTube">
-            <img src="images/youtube.png" alt="">
-          </a>
-        </div>
-      </div>
-      <div>
-        <div class="display">CONTACT:</div>
-        <div class="icon-wrap">
-          <a class="circle-icon dc" href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener" aria-label="Contact on Discord">
-            <img src="images/discord.png" alt="">
-          </a>
-        </div>
-      </div>
+    <div class="d-sheets">
+      <a class="d-sheet" href="other-sheets.html"><img src="images/checkered-2.jpg" alt=""><div><b>OTHER SHEETS</b><small>Community leaderboards from the Discord</small></div></a>
+      <a class="d-sheet" href="https://discord.gg/BEWwE57akY" target="_blank" rel="noopener"><img src="images/discord.png" alt=""><div><b>JOIN THE DISCORD</b><small>Submit a run or list your sheet</small></div></a>
     </div>
-  </div>
-</footer>
+  </section>
+</div></div>
+<footer class="hn-foot"><div class="wrap">
+  <img src="images/crew2-logo-white.png" alt="The Crew 2">
+  <span>The Crew 2's Online Leaderboard HUB · Site by <b>EMCDUD</b></span>
+  <div class="r"><a href="credits.html">Credits</a><a href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener">YouTube</a><a href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener">Contact</a><a href="#top">Back to top ↑</a></div>
+</div></footer>
 
 <!-- ===== Menu overlay (gear button) ===== -->
 <div class="menu display" id="menu" aria-hidden="true">
@@ -146,31 +89,10 @@
   </nav>
 </div>
 
-<!-- shared document icon for The Big Sheet / Other Sheets -->
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <style>
-      .sheet-label { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 34px; letter-spacing: 0;
-        fill: #f8d915; stroke: #000; stroke-width: 2.2px; paint-order: stroke; text-anchor: middle; }
-    </style>
-    <g id="doc-icon" fill="#fff" stroke="#000" stroke-width="6" stroke-linejoin="round">
-      <path d="M38 6h96l38 38v170H38z"/>
-      <path d="M10 22h96l38 38v164H10z"/>
-      <path d="M106 22v38h38" fill="none"/>
-      <g stroke-width="5" fill="none" stroke-linecap="round">
-        <path d="M24 46h46M24 58h56M24 70h36"/>
-      </g>
-      <g stroke-width="5" fill="none">
-        <rect x="24" y="112" width="106" height="98"/>
-        <path d="M24 136h106M24 160h106M24 184h106M60 112v98M95 112v98"/>
-      </g>
-    </g>
-  </defs>
-</svg>
-
-<script src="js/races.js?v=202612052131"></script>
-<script src="js/site.js?v=202612052131"></script>
-<script src="js/stripes.js?v=202612052131"></script>
-<script src="js/home.js?v=202612052131"></script>
+<script src="js/races.js?v=202612052248"></script>
+<script src="js/site.js?v=202612052248"></script>
+<script src="js/home-new.js?v=202612052248"></script>
+<script src="js/stripes-live.js?v=202612052248"></script>
+<script src="js/flag-wave.js?v=202612052248"></script>
 </body>
 </html>
