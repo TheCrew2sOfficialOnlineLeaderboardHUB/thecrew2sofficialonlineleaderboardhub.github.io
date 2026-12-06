@@ -26,15 +26,16 @@
    - slug:       the race's address, e.g. race.html?race=drift-3
    - image:      the clickable picture (leave as the placeholder until the real one is ready)
    - sheetEvent: the event's name in the sheet, exactly as written there without the colon
-   - leaderboard (optional): { players: [ { name, car, time, platform, summit }, ... ] } for places 2-8 */
+   - leaderboard (optional): { players: [ { name, car, carClass, time, platform, summit }, ... ] } for places 2-8
+                 (carClass e.g. "HC" sets that row's badge on skill pages; left out it copies 1st place) */
 const DISCIPLINES = {
   "street-race": { label: "Street Race", section: "Street Races", tab: "Events", badge: "SR", level: 280, eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },
   "drift": { label: "Drift", section: "Drift", tab: "Events", badge: "DF", level: 240, eventsPage: "drift-events.html", placeholder: "images/sr-drift.jpg" },
   "drag-race": { label: "Drag Race", section: "Drag Race", tab: "Events", badge: "DR", level: 400, eventsPage: "drag-race-events.html", placeholder: "images/sr-drag-race.jpg" },
   "hypercar": { label: "Hypercar", section: "Hypercar", tab: "Events", badge: "HC", level: 320, eventsPage: "hypercar-events.html", placeholder: "images/sr-hypercar.jpg" },
-  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", level: 280, eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph", unitLabel: "MPH | KM/H" },
-  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", level: 280, eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd", unitLabel: "YARDS (YD) | METERS (M)" },
-  "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", level: 280, eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg" },
+  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", level: 280, eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph", unitLabel: "MPH | KM/H", badgeFromCar: true },
+  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", level: 280, eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd", unitLabel: "YARDS (YD) | METERS (M)", badgeFromCar: true },
+  "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", level: 280, eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg", badgeFromCar: true },
   "rally-raid": { label: "Rally Raid", section: "Rally Raid", tab: "Events", badge: "RR", level: 140, eventsPage: "rally-raid-events.html", placeholder: "images/or-rally-raid.jpg", accent: "#fb841d" },
   "motocross": { label: "Motocross", section: "Motocross", tab: "Events", badge: "MX", level: 70, eventsPage: "motocross-events.html", placeholder: "images/or-motocross.jpg", accent: "#fb841d" },
   "rally-cross": { label: "Rally Cross", section: "Rally Cross", tab: "Events", badge: "RX", level: 230, eventsPage: "rally-cross-events.html", placeholder: "images/or-rally-cross.jpg", accent: "#fb841d" },

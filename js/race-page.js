@@ -60,10 +60,12 @@
     return [first, ...rest.slice(0, 7)];
   }
 
-  /* Badge + level + vehicle. Skill pages with badgeFromCar use the record vehicle's class and its level. */
-  function carLine(p) {
-    const badge = (D.badgeFromCar && p.carClass) || D.badge;
-    const level = (D.badgeFromCar && CLASS_LEVELS[p.carClass]) || D.level || 280;
+  /* Badge + level + vehicle. Skill pages with badgeFromCar use the vehicle's class and its level;
+     rows without their own class (empty rows 2-8) use the record car's (1st place). */
+  function carLine(p, recordClass) {
+    const cls = D.badgeFromCar ? (p.carClass || recordClass || "") : "";
+    const badge = cls || D.badge;
+    const level = (cls && CLASS_LEVELS[cls]) || D.level || 280;
     return `<span class="lb-badge">${esc(badge)}</span><b>${level}</b> ${esc(p.car)}`;
   }
 
@@ -76,7 +78,7 @@
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
             <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
-            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : carLine(p)}</span>
+            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>
