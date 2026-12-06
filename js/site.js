@@ -2,7 +2,6 @@
 /* ---------- Site pages (used by the menu and search) ----------
    Pages still point to Wix until they're rebuilt here. When a page is rebuilt,
    change its url to the local file, e.g. "street-race.html". */
-const WIX = "https://thecrew2sonline.wixsite.com/leaderboardhub";
 const PAGES = [
   { name: "Home", url: "index.html" },
   { name: "Street Race", url: "street-race.html", sub: [{ name: "Street Skills", url: "street-skills.html" }] },
@@ -10,7 +9,7 @@ const PAGES = [
   { name: "Freestyle", url: "freestyle.html", sub: [{ name: "Freestyle Skills", url: "freestyle-skills.html" }] },
   { name: "Pro Racing", url: "pro-racing.html", sub: [{ name: "Pro Racing Skills", url: "pro-racing-skills.html" }] },
   { name: "Other Sheets", url: "other-sheets.html" },
-  { name: "Credits", url: WIX + "/credits" },
+  { name: "Credits", url: "credits.html" },
 ];
 const EXTRA_SEARCH = [
   { name: "The Big Sheet", url: "https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" },
