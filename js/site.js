@@ -6,7 +6,7 @@ const WIX = "https://thecrew2sonline.wixsite.com/leaderboardhub";
 const PAGES = [
   { name: "Home", url: "index.html" },
   { name: "Street Race", url: "street-race.html", sub: [{ name: "Street Skills", url: "street-skills.html" }] },
-  { name: "Offroad", url: WIX + "/offroad", sub: [{ name: "Offroad Skills", url: WIX + "/offroad-skills" }] },
+  { name: "Offroad", url: "offroad.html", sub: [{ name: "Offroad Skills", url: "offroad-skills.html" }] },
   { name: "Freestyle", url: WIX + "/freestyle", sub: [{ name: "Freestyle Skills", url: WIX + "/freestyle-skills" }] },
   { name: "Pro Racing", url: WIX + "/pro-racing", sub: [{ name: "Pro Racing Skills", url: WIX + "/pro-racing-skills" }] },
   { name: "Other Sheets", url: WIX + "/other-sheets" },
@@ -24,6 +24,13 @@ const EXTRA_SEARCH = [
   { name: "Speedtraps", url: "speedtrap-events.html" },
   { name: "Street Escapes", url: "street-escape-events.html" },
   { name: "Street Mad Skills", url: "street-mad-skills-events.html" },
+  { name: "Rally Raid Events", url: "rally-raid-events.html" },
+  { name: "Motocross Events", url: "motocross-events.html" },
+  { name: "Rally Cross Events", url: "rally-cross-events.html" },
+  { name: "Hovercraft Events", url: "hovercraft-events.html" },
+  { name: "Offroad Escapes", url: "offroad-escape-events.html" },
+  { name: "Offroad Slaloms", url: "offroad-slalom-events.html" },
+  { name: "Offroad Mad Skills", url: "offroad-mad-skills-events.html" },
   { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
   { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
 ];

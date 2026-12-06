@@ -24,7 +24,7 @@
   }
   document.title = race.name + " | The Crew 2's Online Leaderboard HUB";
   const D = DISCIPLINES[race.discipline];
-  // The Keys to the City can be opened from Street Racing or from Bosses: BACK returns to whichever it came from
+  // Boss races can be opened from their discipline page or from Bosses: BACK returns to whichever it came from
   const back = document.querySelector(".back-btn");
   const cameFromBosses = /\/bosses\.html(\?|#|$)/.test(document.referrer || "");
   if (back) back.href = cameFromBosses ? "bosses.html" : D.eventsPage;
@@ -49,7 +49,7 @@
   /* Put the sheet's record holder in 1st place. */
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
-    const first = { name: live.name, car: live.car || "", time: formatResult(live.time, live.time2),
+    const first = { name: live.name, car: live.car || "", carClass: live.carClass || "", time: formatResult(live.time, live.time2),
                     platform: live.platform || "", summit: live.summit || "",
                     link: /^https?:\/\//i.test(live.link || "") ? live.link : "" };
     const same = p => p.name && p.name.toLowerCase() === live.name.toLowerCase();
@@ -70,7 +70,7 @@
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
             <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
-            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : `<span class="lb-badge">${esc(D.badge)}</span><b>${LEVEL}</b> ${esc(p.car)}`}</span>
+            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : `<span class="lb-badge">${esc((D.badgeFromCar && p.carClass) || D.badge)}</span><b>${LEVEL}</b> ${esc(p.car)}`}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>

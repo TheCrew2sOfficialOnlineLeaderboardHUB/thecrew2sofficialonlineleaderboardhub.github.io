@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offroad Mad Skills Events | The Crew 2's Online Leaderboard HUB</title>
+<meta name="description" content="Offroad Mad Skills world records for The Crew 2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=202612051944">
+</head>
+<body class="page-street page-offroad" data-discipline="offroad-mad-skills">
+
+<main class="stage" id="top">
+
+  <!-- ===== Header ===== -->
+  <header class="column header">
+    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-white logo-big" src="images/crew2-logo-white.png" alt="The Crew 2"></a>
+    <img class="logo-sq" src="images/tc2-2-logo.jpg" alt="">
+    <span class="break" aria-hidden="true"></span>
+    <h1 class="title display">THE CREW 2's ONLINE<br>LEADERBOARD HUB</h1>
+    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-sq" src="images/checkered-2.jpg" alt=""></a>
+    <span class="break" aria-hidden="true"></span>
+    <div class="search">
+      <label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+        <input id="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site">
+      </label>
+      <div class="results" id="results"></div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <a class="back-btn display" href="offroad-skills.html">BACK</a>
+  </header>
+
+  <!-- ===== Offroad Mad Skills events: scrolling box ===== -->
+  <section class="column page-content" id="content">
+    <div class="race-box">
+      <div class="race-viewport" id="raceViewport" tabindex="-1">
+        <div class="race-track" id="raceTrack"></div>
+      </div>
+      <div class="race-scroll">
+        <button class="race-arrow" id="racePrev" aria-label="Scroll left">&#9664;</button>
+        <div class="race-bar" id="raceBar" role="scrollbar" aria-controls="raceViewport" aria-orientation="horizontal" tabindex="0">
+          <div class="race-thumb" id="raceThumb"></div>
+        </div>
+        <button class="race-arrow" id="raceNext" aria-label="Scroll right">&#9654;</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="left">
+    <div class="display">THE CREW 2's ONLINE LEADERBOARD HUB</div>
+    <img src="images/crew2-logo-black.png" alt="The Crew 2">
+  </div>
+  <a class="up" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l8-7 8 7"/></svg>
+  </a>
+  <div class="right">
+    <div class="display creator">SITE CREATOR: <span>EMCDUD</span></div>
+    <div class="contacts">
+      <div>
+        <div class="display">YOUTUBE:</div>
+        <div class="icon-wrap">
+          <a class="circle-icon yt" href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener" aria-label="EMCDUD on YouTube">
+            <img src="images/youtube.png" alt="">
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="display">CONTACT:</div>
+        <div class="icon-wrap">
+          <a class="circle-icon dc" href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener" aria-label="Contact on Discord">
+            <img src="images/discord.png" alt="">
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Menu overlay (gear button) ===== -->
+<div class="menu display" id="menu" aria-hidden="true">
+  <button class="close" id="menuClose">Close ✕</button>
+  <nav>
+    <ul id="menuList"></ul>
+  </nav>
+</div>
+
+<script src="js/races.js?v=202612051944"></script>
+<script src="js/site.js?v=202612051944"></script>
+<script src="js/race-scroller.js?v=202612051944"></script>
+</body>
+</html>

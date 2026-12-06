@@ -516,3 +516,11 @@ footer .right .creator span { color: var(--red); }
 
 /* Live Xtrem events page: dark striped background (like Bosses) with the white race box */
 .page-bosses .race-box { margin-top: calc(48 * var(--u)); }
+
+/* ---------- Offroad: orange theme ---------- */
+.page-offroad { --back: #ff7a12; }
+.page-offroad .stage { background: #ff7300; }
+.page-offroad .menu-btn { color: #ffe3c9; }
+.page-offroad .race-num { color: #ff7a12; }
+.page-offroad .race-arrow { color: #ff7a12; }
+.page-offroad .race-arrow:hover:not(:disabled) { color: #ff9a45; }

@@ -70,6 +70,7 @@ const SHEET_SYNC = (function () {
           time: (r[cols.time] || "").replace(/[^\d:.,|()A-Za-z ]/g, "").replace(/\s+/g, " ").trim(), // drops the ᯓ➤ mark
           time2: cols.time2 >= 0 ? (r[cols.time2] || "").replace(/[^\d:.,|()A-Za-z ]/g, "").trim() : "",
           car: (r[cols.vehicle] || "").replace(/^\s*\[[A-Z]+\]\s*/, "").trim(), // drops "[SR] "
+          carClass: ((r[cols.vehicle] || "").match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",   // "SR" from "[SR] ..."
           summit: (cols.summit >= 0 ? r[cols.summit] || "" : "").trim(),
           source: (cols.source >= 0 ? r[cols.source] || "" : "").trim(),
           link: (cols.source >= 0 && links && links[ri] && links[ri][cols.source]) || ""
