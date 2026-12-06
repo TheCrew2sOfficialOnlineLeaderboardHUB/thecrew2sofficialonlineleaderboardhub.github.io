@@ -22,7 +22,7 @@
     box.innerHTML = `<div class="race-missing display">RACE NOT FOUND<br><a href="street-race.html">Back to Street Racing</a></div>`;
     return;
   }
-  document.title = race.name + " | The Crew 2's Online Leaderboard HUB";
+  document.title = (race.sheetEvent || race.name) + " | The Crew 2's Online Leaderboard HUB";   // tab shows the event name, e.g. "New York"
   const canon = document.createElement("link"); canon.rel = "canonical";
   canon.href = location.origin + location.pathname + "?race=" + encodeURIComponent(race.slug); document.head.appendChild(canon);
   const D = DISCIPLINES[race.discipline];
