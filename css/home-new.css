@@ -421,3 +421,4 @@ html:has(body.hn) { overflow-x: clip; }
 @keyframes livePing { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
 @keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .live-dot, .live-dot::after { animation: none; } }
+.hn-foot .foot-legal { display: block; margin-top: 4px; font-size: 12px; opacity: .7; white-space: normal; }
