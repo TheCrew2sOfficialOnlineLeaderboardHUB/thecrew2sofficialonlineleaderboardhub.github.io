@@ -415,3 +415,9 @@ html:has(body.hn) { overflow-x: clip; }
 .page-race.hn .dp-back { color: var(--back, var(--accent, #ffd41b)) !important; position: static; transform: none; width: auto; height: auto; border: 0; font-size: 15px; }
 .page-race.hn .lb-wrap { background: #fff; }
 .page-race.hn footer.hn-foot { margin-top: 0; }
+/* "Live" dot: soft pulse ring, like a live indicator */
+.live-dot { position: relative; animation: liveDot 2s ease-in-out infinite; }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #2fd36b; animation: livePing 2s ease-out infinite; }
+@keyframes livePing { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .live-dot, .live-dot::after { animation: none; } }
