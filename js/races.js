@@ -24,7 +24,7 @@
    - slug:       the race's address, e.g. race.html?race=drift-3
    - image:      the clickable picture (leave as the placeholder until the real one is ready)
    - sheetEvent: the event's name in the sheet, exactly as written there without the colon
-   - leaderboard (optional): { players: [ { name, car, carClass, time, platform, summit, link }, ... ] } for places 2-8 (link = WATCH RUN video)
+   - leaderboard (optional): { players: [ { name, car, carClass, time, platform, summit, link }, ... ] } for places 2-10 (link = WATCH RUN video)
                  (carClass e.g. "HC" sets that row's badge on skill pages; left out it copies 1st place) */
 const DISCIPLINES = {
   "street-race": { label: "Street Race", section: "Street Races", tab: "Events", badge: "SR", level: 280, eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },

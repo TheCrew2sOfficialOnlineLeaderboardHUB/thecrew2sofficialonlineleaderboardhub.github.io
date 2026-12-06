@@ -1,14 +1,15 @@
 /* Builds the leaderboard on race.html from the ?race= part of the address.
-   1st place (and the WORLD line) come live from The Big Sheet; places 2-8 stay empty
+   1st place (and the WORLD line) come live from The Big Sheet; places 2-10 stay empty
    until a race is given its own list. */
 (function () {
   const DEFAULT_AVATAR = "images/default-avatar.svg";
 
-  /* Places 1-8 start empty. 1st place is filled in live from The Big Sheet;
+  /* Places 1-10 start empty. 1st place is filled in live from The Big Sheet;
      2nd-8th show only the rank, default picture, SR badge and level until real data is added
      (give a race its own list with  leaderboard: { players: [ { name, car, time }, ... ] }  in js/street-races.js). */
   const EMPTY = { name: "", car: "", time: "" };
-  const SAMPLE_LEADERBOARD = { players: Array.from({ length: 8 }, () => ({ ...EMPTY })) };
+  const PLACES = 10;   // leaderboard length (1st from The Big Sheet, 2nd-10th from the places sheet)
+  const SAMPLE_LEADERBOARD = { players: Array.from({ length: PLACES }, () => ({ ...EMPTY })) };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const slug = new URLSearchParams(location.search).get("race");
@@ -68,12 +69,12 @@
     // Saved 1st place is empty or the same player: replace it. Otherwise the old holder moves down to 2nd.
     let rest = (!old1.name || same(old1)) ? players.slice(1) : players;
     rest = rest.filter(p => !same(p));          // never list the record holder twice
-    while (rest.length < 7) rest.push({ ...EMPTY });
-    return [first, ...rest.slice(0, 7)];
+    while (rest.length < PLACES - 1) rest.push({ ...EMPTY });
+    return [first, ...rest.slice(0, PLACES - 1)];
   }
 
   /* Badge + level + vehicle. Skill pages with badgeFromCar use the vehicle's class and its level;
-     rows without their own class (empty rows 2-8) use the record car's (1st place). */
+     rows without their own class (empty rows 2-10) use the record car's (1st place). */
   function carLine(p, recordClass) {
     const cls = D.badgeFromCar ? (p.carClass || recordClass || "") : "";
     const badge = cls || D.badge;
@@ -129,9 +130,9 @@
   render(saved);
   if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
     const tab = D.tab || "Events";
-    // Places 2-8 from the places sheet (when set up) replace the ones saved in js/races.js
+    // Places 2-10 from the places sheet (when set up) replace the ones saved in js/races.js
     const placesP = SHEET_SYNC.getPlaces(D.section, race.sheetEvent, tab)
-      .catch(err => { console.warn("Places 2-8 not loaded; using saved ones.", err); return null; });
+      .catch(err => { console.warn("Places 2-10 not loaded; using saved ones.", err); return null; });
     const liveP = SHEET_SYNC.getRecord(D.section, race.sheetEvent, tab)
       .catch(err => { console.warn("Live record not loaded; showing saved leaderboard.", err); return null; });
     Promise.all([liveP, placesP]).then(([live, places]) => {

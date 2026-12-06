@@ -119,11 +119,11 @@ const SHEET_SYNC = (function () {
     return data;
   }
 
-  /* ---------- Places 2-8: "The Big Sheet - Places 2-8" ----------
+  /* ---------- Places 2-10: "Leaderboard HUB Website 2-10" ----------
      Put the sheet's ID here (the long code in its address, between /d/ and /edit) once it is
      uploaded to Google Drive and shared as "Anyone with the link can view". Empty = not used;
      the site then shows the places saved in js/races.js. */
-  const PLACES_SHEET_ID = "1fKpOw1lHJV4WfWcA9EXbRXneOgCewLkdyl8IHPmvFVQ";   // "Leaderboard HUB Website 2-8"
+  const PLACES_SHEET_ID = "1fKpOw1lHJV4WfWcA9EXbRXneOgCewLkdyl8IHPmvFVQ";   // "Leaderboard HUB Website" places sheet
   const placesUrl = tab => `https://docs.google.com/spreadsheets/d/${PLACES_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
   async function loadPlaces(tab) {
     const KEY = "tc2-places-v1-" + tab;
@@ -144,20 +144,20 @@ const SHEET_SYNC = (function () {
     try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
     return rows;
   }
-  /* Rows of the places sheet for one event -> players for places 2-8 (null if none filled in).
+  /* Rows of the places sheet for one event -> players for places 2-10 (null if none filled in).
      Columns: Section, Event, Place, Owner, Platform, Time / Score, Meters, Summit, Vehicle, Source */
   function findPlaces(rows, sectionName, eventName) {
     const s = norm(sectionName), e = norm(eventName), out = [];
     for (const r of rows) {
       if (norm(r[0]) !== s || norm(r[1]) !== e) continue;
       const place = parseInt(r[2], 10), name = (r[3] || "").trim();
-      if (!(place >= 2 && place <= 8) || !name) continue;
+      if (!(place >= 2 && place <= 10) || !name) continue;
       const veh = (r[8] || "").trim(), src = (r[9] || "").trim();
       out[place - 2] = { name, platform: (r[4] || "").trim(), time: (r[5] || "").trim(), time2: (r[6] || "").trim(),
         summit: (r[7] || "").trim(), car: veh.replace(/^\s*\[[A-Z]+\]\s*/, ""), carClass: (veh.match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",
         link: /^https?:\/\//i.test(src) ? src : "" };
     }
-    return out.length ? Array.from({ length: 7 }, (_, i) => out[i] || null) : null;
+    return out.length ? Array.from({ length: 9 }, (_, i) => out[i] || null) : null;
   }
   async function getPlaces(sectionName, eventName, tab = "Events") {
     if (!PLACES_SHEET_ID) return null;
