@@ -1,6 +1,24 @@
 /* Moving, glowing speed stripes (like the game's menus).
    liveStripes(canvas, options) fills the canvas's parent box. Still image if the visitor prefers reduced motion.
    Used for the homepage background (#liveStripes) and the Live Xtrem tile (.xt-canvas). */
+/* Runs draw(t) on animation frames, but only while `el` is on screen and the tab is visible,
+   and no more often than `fps` times a second. Saves a lot of work on slower computers and phones. */
+function runWhenVisible(el, fps, draw) {
+  let onScreen = true, raf = 0, last = 0;
+  const step = 1000 / fps;
+  function loop(t) {
+    raf = 0;
+    if (!onScreen || document.hidden) return;
+    if (t - last >= step - 1) { last = t; draw(t); }
+    raf = requestAnimationFrame(loop);
+  }
+  const start = () => { if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(loop); };
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver(es => { onScreen = es[0].isIntersecting; start(); }, { rootMargin: "100px" }).observe(el);
+  document.addEventListener("visibilitychange", start);
+  start();
+}
+
 function liveStripes(cv, o) {
   o = Object.assign({
     colors: ["#ffcf1a", "#fb841d", "#fd2375", "#29cbf2"], white: 0.12,   // share of white stripes
@@ -25,23 +43,27 @@ function liveStripes(cv, o) {
     };
   }
   function size() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     W = box.clientWidth; H = box.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     seed = o.seed;
     lines = Array.from({ length: Math.max(6, Math.round((W * H) / o.density)) }, () => make(true));
   }
-  function stroke(x, y, len, w, c, a) {
-    ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.shadowColor = c;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len * ux, y + len * uy); ctx.stroke();
+  function stroke(x, y, len, w, c, a) {     // glow = a wide faint line under the solid one (much cheaper than canvas shadows)
+    const x2 = x + len * ux, y2 = y + len * uy;
+    ctx.strokeStyle = c;
+    if (o.glow) { ctx.globalAlpha = a * 0.22; ctx.lineWidth = w + o.glow; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); }
+    ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
   }
+  let prevT = 0;
   function frame(t) {
-    ctx.clearRect(0, 0, W, H); ctx.shadowBlur = o.glow;
+    const k = prevT ? Math.min((t - prevT) / 16.7, 4) : 1; prevT = t;   // keeps the speed the same at any frame rate
+    ctx.clearRect(0, 0, W, H);
     const px = o.onPass ? o.passX() : null;
     for (const l of lines) {
       const tipBefore = l.x + l.len * ux;
-      if (!still) { l.x += l.v * ux; l.y += l.v * uy; }
+      if (!still) { l.x += l.v * k * ux; l.y += l.v * k * uy; }
       if (px !== null && tipBefore < px && l.x + l.len * ux >= px) o.onPass(l);
       const a = (l.c === "#ffffff" ? o.alpha * 0.6 : o.alpha) + o.pulse * Math.sin(t / 1400 + l.ph);
       stroke(l.x, l.y, l.len, l.w, l.c, a);
@@ -49,9 +71,9 @@ function liveStripes(cv, o) {
       if (l.x > W + 50 || l.y + l.len * uy > H + 400 || l.y + l.len * uy < -l.len) Object.assign(l, make(false));
     }
     ctx.globalAlpha = 1;
-    if (!still) requestAnimationFrame(frame);
   }
-  size(); requestAnimationFrame(frame);
+  size();
+  if (still) frame(0); else runWhenVisible(box, o.fps || 30, frame);
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
 }
 
@@ -101,7 +123,10 @@ document.querySelectorAll(".xt").forEach(tile => {
   function draw(l, p) {
     const ax = ox + (l.x1 + l.ux * p) * s, ay = oy + (l.y1 + l.uy * p) * s;
     const bx = ax + l.ux * l.len * s, by = ay + l.uy * l.len * s, w = l.w * s;
-    ctx.fillStyle = ctx.strokeStyle = ctx.shadowColor = l.c;
+    ctx.fillStyle = ctx.strokeStyle = l.c;
+    const a0 = ctx.globalAlpha;                 // glow: a wider faint copy first
+    ctx.globalAlpha = a0 * 0.25; ctx.lineWidth = w + 10 * s; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.globalAlpha = a0;
     if (l.st === "cut") {                       // flat (horizontal) ends, like the artwork
       const hw = w / Math.abs(l.uy) / 2;
       ctx.beginPath(); ctx.moveTo(ax - hw, ay); ctx.lineTo(ax + hw, ay); ctx.lineTo(bx + hw, by); ctx.lineTo(bx - hw, by); ctx.closePath(); ctx.fill();
@@ -136,8 +161,8 @@ document.querySelectorAll(".xt").forEach(tile => {
     return false;
   }
   function frame(t) {
-    ctx.clearRect(0, 0, W, H); ctx.shadowBlur = 12;
-    if (still) { lanes.forEach(l => draw(l, 0)); return; }
+    ctx.clearRect(0, 0, W, H);
+    if (still) { ctx.globalAlpha = 1; lanes.forEach(l => draw(l, 0)); return; }
     let passing = false;
     if (phase === "pause" && t >= pauseUntil) { phase = "wave"; waveStart = null; }
     if (phase === "wave") {
@@ -159,8 +184,8 @@ document.querySelectorAll(".xt").forEach(tile => {
     ctx.globalAlpha = 1;
     if (passing) lastPass = t;
     logo.classList.toggle("shaking", t - lastPass < 250);   // keep rumbling through short gaps between stripes
-    requestAnimationFrame(frame);
   }
-  size(); requestAnimationFrame(frame);
+  size();
+  if (still) frame(0); else runWhenVisible(tile, 30, frame);
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
 });

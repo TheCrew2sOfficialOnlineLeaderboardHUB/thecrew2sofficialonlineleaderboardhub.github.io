@@ -6,7 +6,7 @@
 .hn h1, .hn h2, .hn h3, .hn .o { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: .01em; margin: 0; }
 
 /* top bar */
-.hn-top { position: sticky; top: 0; z-index: 60; background: rgba(18,20,22,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.hn-top { position: sticky; top: 0; z-index: 60; background: #121416; border-bottom: 1px solid var(--line); }
 .hn-top .wrap { display: flex; align-items: center; gap: 22px; height: 64px; }
 .hn-brand { display: flex; align-items: center; gap: 12px; flex: none; }
 .hn-brand img { height: 30px; display: block; }
