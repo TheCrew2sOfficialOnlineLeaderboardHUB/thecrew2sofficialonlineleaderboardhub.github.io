@@ -122,7 +122,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(fals
 
 /* ---------- Search ---------- */
 const RACE_SEARCH = typeof RACES !== "undefined"
-  ? RACES.map(r => ({ name: r.name === r.sheetEvent ? r.name : `${r.name} · ${r.sheetEvent}`, url: "race.html?race=" + encodeURIComponent(r.slug) })) : [];   // search finds races by number or event name
+  ? RACES.map(r => ({ name: r.name === r.sheetEvent ? r.name : `${r.name.replace(/\s*\d+$/, "")} · ${r.sheetEvent}`, url: "race.html?race=" + encodeURIComponent(r.slug) })) : [];   // search finds races by number or event name
 const all = PAGES.flatMap(p => [p, ...(p.sub || [])]).concat(EXTRA_SEARCH, RACE_SEARCH);
 const input = document.getElementById("search");
 const results = document.getElementById("results");
