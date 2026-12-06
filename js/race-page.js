@@ -40,6 +40,7 @@
      speedtraps "447.3 | 719.9" (MPH | KM/H), escapes yards + meters -> "48,036 | 43,924". */
   function formatResult(v, v2) {
     if (!v) return v;
+    v = v.replace(/\s*\([^)]*\)/g, "").trim();   // "38,389PTS (Maximum Points)" -> "38,389PTS"
     if (D.format === "mph") return v.split("|").map(x => x.trim()).filter(Boolean).join(" | ");
     if (D.format === "yd") return v2 ? `${v.trim()} | ${v2.trim()}` : v.trim();
     return v;

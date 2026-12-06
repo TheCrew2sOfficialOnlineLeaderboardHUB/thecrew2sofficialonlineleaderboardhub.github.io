@@ -524,3 +524,11 @@ footer .right .creator span { color: var(--red); }
 .page-offroad .race-num { color: #ff7a12; }
 .page-offroad .race-arrow { color: #ff7a12; }
 .page-offroad .race-arrow:hover:not(:disabled) { color: #ff9a45; }
+
+/* ---------- Freestyle: pink theme ---------- */
+.page-freestyle { --back: #fd2375; }
+.page-freestyle .stage { background: #fc1158; }
+.page-freestyle .back-btn, .page-freestyle .back-btn:hover { color: #ff4d8f; }
+.page-freestyle .menu-btn { color: #ffd3e3; }
+.page-freestyle .race-num, .page-freestyle .race-arrow { color: #ff4d8f; }
+.page-freestyle .race-arrow:hover:not(:disabled) { color: #ff7aa9; }

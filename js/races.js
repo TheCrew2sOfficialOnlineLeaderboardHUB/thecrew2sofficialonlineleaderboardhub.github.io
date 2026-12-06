@@ -6,8 +6,7 @@
    - tab:         which tab of The Big Sheet that section is on ("Events" or "Skills")
    - badge:       letters in the yellow box on the leaderboard
    - level:       number shown next to the badge on every row (each discipline has its own)
-                  Levels still to add with their disciplines: Aerobatics 220, Demolition Derby 160,
-                  Monster Truck 140, Jetsprint 120, Powerboat 250, Touring Car 320, Air Race 270, Alpha GP 340
+                  Levels still to add with their disciplines: Powerboat 250, Touring Car 320, Air Race 270, Alpha GP 340
    - eventsPage:  the page with the scrolling box; race pages' BACK button goes here
    - placeholder: picture used until a race has its own
    - boss:        true for boss races: rows show only the vehicles (no badge or level)
@@ -43,16 +42,24 @@ const DISCIPLINES = {
   "offroad-escape": { label: "Escape", section: "Offroad Escapes", tab: "Skills", badge: "RX", level: 230, eventsPage: "offroad-escape-events.html", placeholder: "images/or-escape.jpg", accent: "#fb841d", format: "yd", unitLabel: "YARDS (YD) | METERS (M)", badgeFromCar: true },
   "offroad-slalom": { label: "Slalom", section: "Offroad Slaloms", tab: "Skills", badge: "RX", level: 230, eventsPage: "offroad-slalom-events.html", placeholder: "images/or-slalom.jpg", accent: "#fb841d", badgeFromCar: true },
   "offroad-mad-skills": { label: "Mad Skill", section: "Offroad Mad Skills", tab: "Skills", badge: "RX", level: 230, eventsPage: "offroad-mad-skills-events.html", placeholder: "images/or-mad.jpg", accent: "#fb841d", badgeFromCar: true },
+  "aerobatics": { label: "Aerobatics", section: "Aerobatics", tab: "Events", badge: "AB", level: 220, eventsPage: "aerobatics-events.html", placeholder: "images/fs-aerobatics.jpg", accent: "#fd2375" },
+  "demolition-derby": { label: "Demolition Derby", section: "Demolition Derby", tab: "Events", badge: "DD", level: 160, eventsPage: "demolition-derby-events.html", placeholder: "images/fs-demolition-derby.jpg", accent: "#fd2375" },
+  "jetsprint": { label: "Jetsprint", section: "Jetsprint", tab: "Events", badge: "JS", level: 120, eventsPage: "jetsprint-events.html", placeholder: "images/fs-jetsprint.jpg", accent: "#fd2375" },
+  "monster-truck": { label: "Monster Truck", section: "Monster Truck", tab: "Events", badge: "MT", level: 140, eventsPage: "monster-truck-events.html", placeholder: "images/fs-monster-truck.jpg", accent: "#fd2375" },
+  "aerobatics-skill": { label: "Aerobatics Skill", section: "Aerobatics Skill", tab: "Skills", badge: "AB", level: 220, eventsPage: "aerobatics-skill-events.html", placeholder: "images/fs-aerobatics-skill.jpg", accent: "#fd2375", badgeFromCar: true },
+  "buoy-smashing": { label: "Buoy Smashing", section: "Buoy Smashing", tab: "Skills", badge: "JS", level: 120, eventsPage: "buoy-smashing-events.html", placeholder: "images/fs-buoy.jpg", accent: "#fd2375", badgeFromCar: true },
+  "low-altitude": { label: "Low Altitude", section: "Low Altitude", tab: "Skills", badge: "AB", level: 220, eventsPage: "low-altitude-events.html", placeholder: "images/fs-low-altitude.jpg", accent: "#fd2375", badgeFromCar: true },
+  "freestyle-mad-skills": { label: "Freestyle Mad Skill", section: "Freestyle Mad Skills", tab: "Skills", badge: "AB", level: 220, eventsPage: "freestyle-mad-skills-events.html", placeholder: "images/fs-mad.jpg", accent: "#fd2375", badgeFromCar: true },
   "keys-to-the-city": { label: "The Keys to the City", section: "Street Racing", tab: "Events", badge: "SR", eventsPage: "street-race.html", placeholder: "images/sr-keys-to-the-city.jpg", boss: true },
   "the-switch": { label: "The Switch", section: "Offroad", tab: "Events", badge: "RX", eventsPage: "offroad.html", placeholder: "images/boss-the-switch.jpg", accent: "#fb841d", boss: true },
-  "mutual-benefit": { label: "Mutual Benefit", section: "Freestyle", tab: "Events", badge: "JS", eventsPage: "bosses.html", placeholder: "images/boss-mutual-benefit.jpg", accent: "#fd2375", boss: true },
+  "mutual-benefit": { label: "Mutual Benefit", section: "Freestyle", tab: "Events", badge: "JS", eventsPage: "freestyle.html", placeholder: "images/boss-mutual-benefit.jpg", accent: "#fd2375", boss: true },
   "beat-the-duke": { label: "Beat the Duke", section: "Pro Racing", tab: "Events", badge: "TC", eventsPage: "bosses.html", placeholder: "images/boss-beat-the-duke.jpg", accent: "#29cbf2", boss: true },
   "live-xtrem": { label: "Live Xtrem", section: "Live Xtrem", tab: "Events", badge: "LX", eventsPage: "live-xtrem-events.html", placeholder: "images/race-placeholder.jpg", boss: true, accent: "#050505", onAccent: "#ffffff", backColor: "#ffffff", highlight: ["#ff8a2e", "#ffad4d"] },
 };
 
 /* Level for each badge, so skill records show the right level for the vehicle used ("[HC] T.50" -> 320) */
 const CLASS_LEVELS = {   // classes whose discipline pages aren't built yet
-  AB: 220, DD: 160, MT: 140, JS: 120, PB: 250, TC: 320, AR: 270, A: 340 };
+  PB: 250, TC: 320, AR: 270, A: 340 };
 for (const d of Object.values(DISCIPLINES)) if (d.level && !d.badgeFromCar && !(d.badge in CLASS_LEVELS)) CLASS_LEVELS[d.badge] = d.level;
 
 const RACES = [
@@ -429,4 +436,114 @@ const RACES = [
   { discipline: "offroad-mad-skills", name: "Offroad Mad Skill 9", slug: "offroad-mad-skills-9", image: "images/or-mad.jpg", sheetEvent: "The Gnarliest Path" },
   { discipline: "offroad-mad-skills", name: "Offroad Mad Skill 10", slug: "offroad-mad-skills-10", image: "images/or-mad.jpg", sheetEvent: "Smash Zone" },
   { discipline: "offroad-mad-skills", name: "Offroad Mad Skill 11", slug: "offroad-mad-skills-11", image: "images/or-mad.jpg", sheetEvent: "No Way Back" },
+
+  // ----- Aerobatics (10) -----
+  { discipline: "aerobatics", name: "Aerobatics 1", slug: "aerobatics-1", image: "images/fs-aerobatics.jpg", sheetEvent: "Lake Tahoe" },
+  { discipline: "aerobatics", name: "Aerobatics 2", slug: "aerobatics-2", image: "images/fs-aerobatics.jpg", sheetEvent: "Push It To The Limit" },
+  { discipline: "aerobatics", name: "Aerobatics 3", slug: "aerobatics-3", image: "images/fs-aerobatics.jpg", sheetEvent: "Provincetown" },
+  { discipline: "aerobatics", name: "Aerobatics 4", slug: "aerobatics-4", image: "images/fs-aerobatics.jpg", sheetEvent: "Dakota Grasslands" },
+  { discipline: "aerobatics", name: "Aerobatics 5", slug: "aerobatics-5", image: "images/fs-aerobatics.jpg", sheetEvent: "Nation Mall" },
+  { discipline: "aerobatics", name: "Aerobatics 6", slug: "aerobatics-6", image: "images/fs-aerobatics.jpg", sheetEvent: "Amarillo" },
+  { discipline: "aerobatics", name: "Aerobatics 7", slug: "aerobatics-7", image: "images/fs-aerobatics.jpg", sheetEvent: "Golden Gate" },
+  { discipline: "aerobatics", name: "Aerobatics 8", slug: "aerobatics-8", image: "images/fs-aerobatics.jpg", sheetEvent: "Pikes Peak" },
+  { discipline: "aerobatics", name: "Aerobatics 9", slug: "aerobatics-9", image: "images/fs-aerobatics.jpg", sheetEvent: "Great Basin" },
+  { discipline: "aerobatics", name: "Aerobatics 10", slug: "aerobatics-10", image: "images/fs-aerobatics.jpg", sheetEvent: "Keys" },
+
+  // ----- Demolition Derby (10) -----
+  { discipline: "demolition-derby", name: "Demolition Derby 1", slug: "demolition-derby-1", image: "images/fs-demolition-derby.jpg", sheetEvent: "King Of Mayhem" },
+  { discipline: "demolition-derby", name: "Demolition Derby 2", slug: "demolition-derby-2", image: "images/fs-demolition-derby.jpg", sheetEvent: "Carnage" },
+  { discipline: "demolition-derby", name: "Demolition Derby 3", slug: "demolition-derby-3", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Eight" },
+  { discipline: "demolition-derby", name: "Demolition Derby 4", slug: "demolition-derby-4", image: "images/fs-demolition-derby.jpg", sheetEvent: "Bumper Chaos" },
+  { discipline: "demolition-derby", name: "Demolition Derby 5", slug: "demolition-derby-5", image: "images/fs-demolition-derby.jpg", sheetEvent: "Queen Of Mayhem" },
+  { discipline: "demolition-derby", name: "Demolition Derby 6", slug: "demolition-derby-6", image: "images/fs-demolition-derby.jpg", sheetEvent: "Aircraft Cemetery" },
+  { discipline: "demolition-derby", name: "Demolition Derby 7", slug: "demolition-derby-7", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Ring" },
+  { discipline: "demolition-derby", name: "Demolition Derby 8", slug: "demolition-derby-8", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Bull Fight" },
+  { discipline: "demolition-derby", name: "Demolition Derby 9", slug: "demolition-derby-9", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Lake Fight" },
+  { discipline: "demolition-derby", name: "Demolition Derby 10", slug: "demolition-derby-10", image: "images/fs-demolition-derby.jpg", sheetEvent: "White Mountain Dirt Race" },
+
+  // ----- Jetsprint (11) -----
+  { discipline: "jetsprint", name: "Jetsprint 1", slug: "jetsprint-1", image: "images/fs-jetsprint.jpg", sheetEvent: "Maine Highlands Cave" },
+  { discipline: "jetsprint", name: "Jetsprint 2", slug: "jetsprint-2", image: "images/fs-jetsprint.jpg", sheetEvent: "Las Vegas Waterway" },
+  { discipline: "jetsprint", name: "Jetsprint 3", slug: "jetsprint-3", image: "images/fs-jetsprint.jpg", sheetEvent: "Crown Of Maine" },
+  { discipline: "jetsprint", name: "Jetsprint 4", slug: "jetsprint-4", image: "images/fs-jetsprint.jpg", sheetEvent: "Colorado River Banks" },
+  { discipline: "jetsprint", name: "Jetsprint 5", slug: "jetsprint-5", image: "images/fs-jetsprint.jpg", sheetEvent: "Dakota Grasslands" },
+  { discipline: "jetsprint", name: "Jetsprint 6", slug: "jetsprint-6", image: "images/fs-jetsprint.jpg", sheetEvent: "The Swamp" },
+  { discipline: "jetsprint", name: "Jetsprint 7", slug: "jetsprint-7", image: "images/fs-jetsprint.jpg", sheetEvent: "Everglades" },
+  { discipline: "jetsprint", name: "Jetsprint 8", slug: "jetsprint-8", image: "images/fs-jetsprint.jpg", sheetEvent: "Maine Highlands" },
+  { discipline: "jetsprint", name: "Jetsprint 9", slug: "jetsprint-9", image: "images/fs-jetsprint.jpg", sheetEvent: "Dakota StormX Event" },
+  { discipline: "jetsprint", name: "Jetsprint 10", slug: "jetsprint-10", image: "images/fs-jetsprint.jpg", sheetEvent: "Hoodlum Event" },
+  { discipline: "jetsprint", name: "Jetsprint 11", slug: "jetsprint-11", image: "images/fs-jetsprint.jpg", sheetEvent: "Go Against The Flow" },
+
+  // ----- Monster Truck (10) -----
+  { discipline: "monster-truck", name: "Monster Truck 1", slug: "monster-truck-1", image: "images/fs-monster-truck.jpg", sheetEvent: "Dallas" },
+  { discipline: "monster-truck", name: "Monster Truck 2", slug: "monster-truck-2", image: "images/fs-monster-truck.jpg", sheetEvent: "StormX Arena" },
+  { discipline: "monster-truck", name: "Monster Truck 3", slug: "monster-truck-3", image: "images/fs-monster-truck.jpg", sheetEvent: "Dakota Grasslands Dirt Race" },
+  { discipline: "monster-truck", name: "Monster Truck 4", slug: "monster-truck-4", image: "images/fs-monster-truck.jpg", sheetEvent: "Motorflix Round 05" },
+  { discipline: "monster-truck", name: "Monster Truck 5", slug: "monster-truck-5", image: "images/fs-monster-truck.jpg", sheetEvent: "Motorflix Round 04" },
+  { discipline: "monster-truck", name: "Monster Truck 6", slug: "monster-truck-6", image: "images/fs-monster-truck.jpg", sheetEvent: "Olympic Park" },
+  { discipline: "monster-truck", name: "Monster Truck 7", slug: "monster-truck-7", image: "images/fs-monster-truck.jpg", sheetEvent: "Wreck And Havoc" },
+  { discipline: "monster-truck", name: "Monster Truck 8", slug: "monster-truck-8", image: "images/fs-monster-truck.jpg", sheetEvent: "Wide Wide West" },
+  { discipline: "monster-truck", name: "Monster Truck 9", slug: "monster-truck-9", image: "images/fs-monster-truck.jpg", sheetEvent: "Newport" },
+  { discipline: "monster-truck", name: "Monster Truck 10", slug: "monster-truck-10", image: "images/fs-monster-truck.jpg", sheetEvent: "Death Valley" },
+
+  // ----- Aerobatics Skill (20) -----
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 1", slug: "aerobatics-skill-1", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Navajo Trail" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 2", slug: "aerobatics-skill-2", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Dallas" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 3", slug: "aerobatics-skill-3", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Lake Mead" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 4", slug: "aerobatics-skill-4", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Pacific Coast" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 5", slug: "aerobatics-skill-5", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Las Vegas" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 6", slug: "aerobatics-skill-6", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Badlands" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 7", slug: "aerobatics-skill-7", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Chicago" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 8", slug: "aerobatics-skill-8", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Central Park" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 9", slug: "aerobatics-skill-9", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Miami" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 10", slug: "aerobatics-skill-10", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Seattle" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 11", slug: "aerobatics-skill-11", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Red Rock" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 12", slug: "aerobatics-skill-12", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Big Bend" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 13", slug: "aerobatics-skill-13", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Washington" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 14", slug: "aerobatics-skill-14", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Los Angeles" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 15", slug: "aerobatics-skill-15", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Bay Area" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 16", slug: "aerobatics-skill-16", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Pikes Peak" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 17", slug: "aerobatics-skill-17", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "West Rim" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 18", slug: "aerobatics-skill-18", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Pit Mines" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 19", slug: "aerobatics-skill-19", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Great Plains" },
+  { discipline: "aerobatics-skill", name: "Aerobatics Skill 20", slug: "aerobatics-skill-20", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "ST. Julian Peak" },
+
+  // ----- Buoy Smashing (12) -----
+  { discipline: "buoy-smashing", name: "Buoy Smashing 1", slug: "buoy-smashing-1", image: "images/fs-buoy.jpg", sheetEvent: "Bayou" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 2", slug: "buoy-smashing-2", image: "images/fs-buoy.jpg", sheetEvent: "Chicago" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 3", slug: "buoy-smashing-3", image: "images/fs-buoy.jpg", sheetEvent: "Great Lakes" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 4", slug: "buoy-smashing-4", image: "images/fs-buoy.jpg", sheetEvent: "Glacier Park" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 5", slug: "buoy-smashing-5", image: "images/fs-buoy.jpg", sheetEvent: "Salt Lake" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 6", slug: "buoy-smashing-6", image: "images/fs-buoy.jpg", sheetEvent: "Mississippi" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 7", slug: "buoy-smashing-7", image: "images/fs-buoy.jpg", sheetEvent: "Dairyland" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 8", slug: "buoy-smashing-8", image: "images/fs-buoy.jpg", sheetEvent: "Leak Mead" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 9", slug: "buoy-smashing-9", image: "images/fs-buoy.jpg", sheetEvent: "East River" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 10", slug: "buoy-smashing-10", image: "images/fs-buoy.jpg", sheetEvent: "Port Isabel" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 11", slug: "buoy-smashing-11", image: "images/fs-buoy.jpg", sheetEvent: "Seattle" },
+  { discipline: "buoy-smashing", name: "Buoy Smashing 12", slug: "buoy-smashing-12", image: "images/fs-buoy.jpg", sheetEvent: "Grand Canyon" },
+
+  // ----- Low Altitude (17) -----
+  { discipline: "low-altitude", name: "Low Altitude 1", slug: "low-altitude-1", image: "images/fs-low-altitude.jpg", sheetEvent: "Arch Park Trail" },
+  { discipline: "low-altitude", name: "Low Altitude 2", slug: "low-altitude-2", image: "images/fs-low-altitude.jpg", sheetEvent: "Northern Rockies" },
+  { discipline: "low-altitude", name: "Low Altitude 3", slug: "low-altitude-3", image: "images/fs-low-altitude.jpg", sheetEvent: "Yosemite" },
+  { discipline: "low-altitude", name: "Low Altitude 4", slug: "low-altitude-4", image: "images/fs-low-altitude.jpg", sheetEvent: "Old Louisiana" },
+  { discipline: "low-altitude", name: "Low Altitude 5", slug: "low-altitude-5", image: "images/fs-low-altitude.jpg", sheetEvent: "ST. Julian Peak" },
+  { discipline: "low-altitude", name: "Low Altitude 6", slug: "low-altitude-6", image: "images/fs-low-altitude.jpg", sheetEvent: "The Cascades" },
+  { discipline: "low-altitude", name: "Low Altitude 7", slug: "low-altitude-7", image: "images/fs-low-altitude.jpg", sheetEvent: "Colorado River" },
+  { discipline: "low-altitude", name: "Low Altitude 8", slug: "low-altitude-8", image: "images/fs-low-altitude.jpg", sheetEvent: "Colorado River Banks" },
+  { discipline: "low-altitude", name: "Low Altitude 9", slug: "low-altitude-9", image: "images/fs-low-altitude.jpg", sheetEvent: "Jackson Hole" },
+  { discipline: "low-altitude", name: "Low Altitude 10", slug: "low-altitude-10", image: "images/fs-low-altitude.jpg", sheetEvent: "Chicago" },
+  { discipline: "low-altitude", name: "Low Altitude 11", slug: "low-altitude-11", image: "images/fs-low-altitude.jpg", sheetEvent: "Los Padres" },
+  { discipline: "low-altitude", name: "Low Altitude 12", slug: "low-altitude-12", image: "images/fs-low-altitude.jpg", sheetEvent: "Brooklyn" },
+  { discipline: "low-altitude", name: "Low Altitude 13", slug: "low-altitude-13", image: "images/fs-low-altitude.jpg", sheetEvent: "Glacier Park" },
+  { discipline: "low-altitude", name: "Low Altitude 14", slug: "low-altitude-14", image: "images/fs-low-altitude.jpg", sheetEvent: "White Mountains" },
+  { discipline: "low-altitude", name: "Low Altitude 15", slug: "low-altitude-15", image: "images/fs-low-altitude.jpg", sheetEvent: "Grand Canyon" },
+  { discipline: "low-altitude", name: "Low Altitude 16", slug: "low-altitude-16", image: "images/fs-low-altitude.jpg", sheetEvent: "Kings Canyon" },
+  { discipline: "low-altitude", name: "Low Altitude 17", slug: "low-altitude-17", image: "images/fs-low-altitude.jpg", sheetEvent: "New Mexico" },
+
+  // ----- Freestyle Mad Skill (4) -----
+  { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 1", slug: "freestyle-mad-skills-1", image: "images/fs-mad.jpg", sheetEvent: "The Catfish Slalom" },
+  { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 2", slug: "freestyle-mad-skills-2", image: "images/fs-mad.jpg", sheetEvent: "Plane Dance" },
+  { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 3", slug: "freestyle-mad-skills-3", image: "images/fs-mad.jpg", sheetEvent: "It's A Trap!" },
+  { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 4", slug: "freestyle-mad-skills-4", image: "images/fs-mad.jpg", sheetEvent: "Fly & Smash" },
 ];
