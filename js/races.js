@@ -9,7 +9,9 @@
    - placeholder: picture used until a race has its own
    - boss:        true for boss races: rows show only the vehicles (no badge or level)
    - accent:      colour of the corners and badge on the race page (default: Street yellow)
-                  Offroad #fb841d, Freestyle #fd2375, Pro Racing #29cbf2
+                  Offroad #fb841d, Freestyle #fd2375, Pro Racing #29cbf2, Live Xtrem black
+   - onAccent:    colour of the gear icon that sits on the corner (default dark); backColor: BACK text colour
+   - highlight:   [left, right] colours of the highlighted row (default red to orange)
    - format:      "mph" (speedtraps: "447.3 | 719.9", MPH and KM/H as in the sheet),
                   "yd" (escapes: "48,036 | 43,924", yards and meters from the two sheet columns),
                   or leave out to show the result exactly as in the sheet
@@ -33,6 +35,7 @@ const DISCIPLINES = {
   "the-switch": { label: "The Switch", section: "Offroad", tab: "Events", badge: "RX", eventsPage: "bosses.html", placeholder: "images/boss-the-switch.jpg", accent: "#fb841d", boss: true },
   "mutual-benefit": { label: "Mutual Benefit", section: "Freestyle", tab: "Events", badge: "JS", eventsPage: "bosses.html", placeholder: "images/boss-mutual-benefit.jpg", accent: "#fd2375", boss: true },
   "beat-the-duke": { label: "Beat the Duke", section: "Pro Racing", tab: "Events", badge: "TC", eventsPage: "bosses.html", placeholder: "images/boss-beat-the-duke.jpg", accent: "#29cbf2", boss: true },
+  "live-xtrem": { label: "Live Xtrem", section: "Live Xtrem", tab: "Events", badge: "LX", eventsPage: "live-xtrem-events.html", placeholder: "images/race-placeholder.jpg", boss: true, accent: "#050505", onAccent: "#ffffff", backColor: "#ffffff", highlight: ["#ff8a2e", "#ffad4d"] },
 };
 
 const RACES = [
@@ -249,4 +252,14 @@ const RACES = [
   { discipline: "the-switch", name: "The Switch", slug: "the-switch", image: "images/boss-the-switch.jpg", sheetEvent: "The Switch" },
   { discipline: "mutual-benefit", name: "Mutual Benefit", slug: "mutual-benefit", image: "images/boss-mutual-benefit.jpg", sheetEvent: "Mutual Benefit" },
   { discipline: "beat-the-duke", name: "Beat the Duke", slug: "beat-the-duke", image: "images/boss-beat-the-duke.jpg", sheetEvent: "Beat The Duke" },
+  // ----- Live Xtrem (9) -----
+  { discipline: "live-xtrem", name: "Live Xtrem Series 2", slug: "live-xtrem-1", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series 2" },
+  { discipline: "live-xtrem", name: "Live Xtrem Series 3", slug: "live-xtrem-2", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series 3" },
+  { discipline: "live-xtrem", name: "Live Xtrem Series 4", slug: "live-xtrem-3", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series 4" },
+  { discipline: "live-xtrem", name: "Live Xtrem Series 5", slug: "live-xtrem-4", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series 5" },
+  { discipline: "live-xtrem", name: "Live Xtrem The Grand Finale", slug: "live-xtrem-5", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem The Grand Finale" },
+  { discipline: "live-xtrem", name: "Live Xtrem Series September Spectacular", slug: "live-xtrem-6", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series September Spectacular" },
+  { discipline: "live-xtrem", name: "Live Xtrem Holiday Special", slug: "live-xtrem-7", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Holiday Special" },
+  { discipline: "live-xtrem", name: "Live Xtrem Series Miami Surf & Turf", slug: "live-xtrem-8", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series Miami Surf & Turf" },
+  { discipline: "live-xtrem", name: "Live Xtrem Series Road To Oahu", slug: "live-xtrem-9", image: "images/race-placeholder.jpg", sheetEvent: "Live Xtrem Series Road To Oahu" },
 ];

@@ -15,7 +15,7 @@ const PAGES = [
 const EXTRA_SEARCH = [
   { name: "The Big Sheet", url: "https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=363608802#gid=363608802" },
   { name: "All WR Holders", url: "https://docs.google.com/spreadsheets/d/1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ/edit?gid=1315165600#gid=1315165600" },
-  { name: "Live Xtrem Series", url: "https://docs.google.com/spreadsheets/d/1tSVgfM1NOa50XYiFLk0EBLpSQAOQQJNlDoEvQ8gn9lo/edit?gid=0#gid=0" },
+  { name: "Live Xtrem", url: "live-xtrem-events.html" },
   { name: "Bosses", url: "bosses.html" },
   { name: "Street Race Events", url: "street-race-events.html" },
   { name: "Drift Events", url: "drift-events.html" },

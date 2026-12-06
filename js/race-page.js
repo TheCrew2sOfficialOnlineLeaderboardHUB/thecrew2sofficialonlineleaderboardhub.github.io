@@ -29,7 +29,11 @@
   const cameFromBosses = /\/bosses\.html(\?|#|$)/.test(document.referrer || "");
   if (back) back.href = cameFromBosses ? "bosses.html" : D.eventsPage;
   // discipline colour for the corners and the badge (Street yellow unless set)
-  if (D.accent) document.documentElement.style.setProperty("--accent", D.accent);
+  const root = document.documentElement.style;
+  if (D.accent) root.setProperty("--accent", D.accent);
+  if (D.onAccent) root.setProperty("--on-accent", D.onAccent);
+  if (D.backColor) root.setProperty("--back", D.backColor);
+  if (D.highlight) { root.setProperty("--hl-a", D.highlight[0]); root.setProperty("--hl-b", D.highlight[1]); }
 
   const saved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
 
