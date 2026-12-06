@@ -41,7 +41,7 @@
   function formatResult(v, v2) {
     if (!v) return v;
     v = v.replace(/\s*\([^)]*\)/g, "").trim();   // "38,389PTS (Maximum Points)" -> "38,389PTS"
-    if (D.format === "mph") return v.split("|").map(x => x.trim()).filter(Boolean).join(" | ");
+    if (D.format === "mph") return v2 ? `${v.trim()} | ${v2.trim()}` : v.split("|").map(x => x.trim()).filter(Boolean).join(" | ");   // places sheet: MPH + KM/H columns
     if (D.format === "yd") return v2 ? `${v.trim()} | ${v2.trim()}` : v.trim();
     return v;
   }
@@ -117,8 +117,16 @@
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
   if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
-    SHEET_SYNC.getRecord(D.section, race.sheetEvent, D.tab || "Events")
-      .then(live => { if (live) render(withLiveRecord(saved, live)); })
-      .catch(err => console.warn("Live record not loaded; showing saved leaderboard.", err));
+    const tab = D.tab || "Events";
+    // Places 2-8 from the places sheet (when set up) replace the ones saved in js/races.js
+    const placesP = SHEET_SYNC.getPlaces(D.section, race.sheetEvent, tab)
+      .catch(err => { console.warn("Places 2-8 not loaded; using saved ones.", err); return null; });
+    const liveP = SHEET_SYNC.getRecord(D.section, race.sheetEvent, tab)
+      .catch(err => { console.warn("Live record not loaded; showing saved leaderboard.", err); return null; });
+    Promise.all([liveP, placesP]).then(([live, places]) => {
+      let board = saved;
+      if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
+      if (live || places) render(live ? withLiveRecord(board, live) : board);
+    });
   }
 })();

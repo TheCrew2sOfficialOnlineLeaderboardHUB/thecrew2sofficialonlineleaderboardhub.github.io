@@ -119,11 +119,56 @@ const SHEET_SYNC = (function () {
     return data;
   }
 
+  /* ---------- Places 2-8: "The Big Sheet - Places 2-8" ----------
+     Put the sheet's ID here (the long code in its address, between /d/ and /edit) once it is
+     uploaded to Google Drive and shared as "Anyone with the link can view". Empty = not used;
+     the site then shows the places saved in js/races.js. */
+  const PLACES_SHEET_ID = "1fKpOw1lHJV4WfWcA9EXbRXneOgCewLkdyl8IHPmvFVQ";   // "Leaderboard HUB Website 2-8"
+  const placesUrl = tab => `https://docs.google.com/spreadsheets/d/${PLACES_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
+  async function loadPlaces(tab) {
+    const KEY = "tc2-places-v1-" + tab;
+    try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && Date.now() - c.t < CACHE_MS) return c.rows; } catch (e) {}
+    let rows = null;
+    if (API_KEY) {   // the API gives every cell exactly as shown in the sheet (the CSV export can drop numbers in mixed columns)
+      try {
+        const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${PLACES_SHEET_ID}/values/${encodeURIComponent(tab)}?key=${encodeURIComponent(API_KEY)}`, { cache: "no-store" });
+        if (res.ok) rows = ((await res.json()).values || []).map(r => r.map(c => String(c)));
+        else console.warn("Sheets API answered " + res.status + " for the places sheet; using CSV instead.");
+      } catch (e) { console.warn("Sheets API unreachable for the places sheet; using CSV instead.", e); }
+    }
+    if (!rows) {
+      const res = await fetch(placesUrl(tab), { cache: "no-store" });
+      if (!res.ok) throw new Error("Places sheet download failed: " + res.status);
+      rows = parseCSV(await res.text());
+    }
+    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
+    return rows;
+  }
+  /* Rows of the places sheet for one event -> players for places 2-8 (null if none filled in).
+     Columns: Section, Event, Place, Owner, Platform, Time / Score, Meters, Summit, Vehicle, Source */
+  function findPlaces(rows, sectionName, eventName) {
+    const s = norm(sectionName), e = norm(eventName), out = [];
+    for (const r of rows) {
+      if (norm(r[0]) !== s || norm(r[1]) !== e) continue;
+      const place = parseInt(r[2], 10), name = (r[3] || "").trim();
+      if (!(place >= 2 && place <= 8) || !name) continue;
+      const veh = (r[8] || "").trim(), src = (r[9] || "").trim();
+      out[place - 2] = { name, platform: (r[4] || "").trim(), time: (r[5] || "").trim(), time2: (r[6] || "").trim(),
+        summit: (r[7] || "").trim(), car: veh.replace(/^\s*\[[A-Z]+\]\s*/, ""), carClass: (veh.match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",
+        link: /^https?:\/\//i.test(src) ? src : "" };
+    }
+    return out.length ? Array.from({ length: 7 }, (_, i) => out[i] || null) : null;
+  }
+  async function getPlaces(sectionName, eventName, tab = "Events") {
+    if (!PLACES_SHEET_ID) return null;
+    return findPlaces(await loadPlaces(tab), sectionName, eventName);
+  }
+
   async function getRecord(sectionName, eventName, tab = "Events") {
     const { rows, links } = await loadSheet(tab);
     return findRecord(rows, sectionName, eventName, links);
   }
 
-  return { getRecord, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  return { getRecord, getPlaces, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;
