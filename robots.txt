@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thecrew2sofficialonlineleaderboardhub.github.io/sitemap.xml

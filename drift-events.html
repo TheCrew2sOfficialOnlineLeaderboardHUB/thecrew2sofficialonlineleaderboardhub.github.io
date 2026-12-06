@@ -7,39 +7,38 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift Events | The Crew 2's Online Leaderboard HUB</title>
-<meta name="description" content="Drift event world records for The Crew 2.">
+<meta name="description" content="Drift Events world records for The Crew 2.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=202612060013">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=202612060101">
+<link rel="stylesheet" href="css/home-new.css?v=202612060101">
+<link rel="canonical" href="https://thecrew2sofficialonlineleaderboardhub.github.io/drift-events.html">
 </head>
-<body class="page-street" data-discipline="drift">
-
-<main class="stage" id="top">
-
-  <!-- ===== Header ===== -->
-  <header class="column header">
-    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-white logo-big" src="images/crew2-logo-white.png" alt="The Crew 2"></a>
-    <img class="logo-sq" src="images/tc2-2-logo.jpg" alt="">
-    <span class="break" aria-hidden="true"></span>
-    <h1 class="title display">THE CREW 2's ONLINE<br>LEADERBOARD HUB</h1>
-    <a class="home-link" href="index.html" aria-label="Home"><img class="logo-sq" src="images/checkered-2.jpg" alt=""></a>
-    <span class="break" aria-hidden="true"></span>
-    <div class="search">
+<body class="hn d page-street" style="--dc:#ffdb19;--dt:#141414" data-discipline="drift">
+<header class="hn-top" id="top"><div class="wrap">
+  <a class="hn-brand" href="index.html"><img src="images/crew2-logo-white.png" alt="The Crew 2"><span>LEADERBOARD HUB</span></a>
+  <nav class="hn-nav"><a href="street-race.html" style="--c:var(--st)">STREET RACING</a><a href="offroad.html" style="--c:var(--or)">OFFROAD</a><a href="freestyle.html" style="--c:var(--fs)">FREESTYLE</a><a href="pro-racing.html" style="--c:var(--pr)">PRO RACING</a></nav>
+  <div class="search">
       <label>
         <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
         <input id="search" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site">
       </label>
       <div class="results" id="results"></div>
     </div>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+  <div class="hn-social"><a href="https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" target="_blank" rel="noopener" aria-label="YouTube"><img src="images/youtube.png" alt=""></a><a href="https://discord.gg/BEWwE57akY" target="_blank" rel="noopener" aria-label="Discord"><img src="images/discord.png" alt=""></a></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
-    <a class="back-btn display" href="street-race.html">BACK</a>
-  </header>
+</div></header>
 
-  <!-- ===== Drift events: scrolling box ===== -->
-  <section class="column page-content" id="content">
+<main class="dp-main">
+  <div class="wrap dp-head">
+    <div class="dp-top"><a class="dp-back" href="street-race.html">← BACK</a><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><a href="street-race.html">Street Racing</a><span>›</span>Drift</nav></div>
+    <h1>Drift Events</h1>
+    <div class="dp-stats"><div><b data-disc="drift">0</b><span>Event records</span></div></div>
+  </div>
+  <section class="wrap" id="content">
     <div class="race-box">
       <div class="race-viewport" id="raceViewport" tabindex="-1">
         <div class="race-track" id="raceTrack"></div>
@@ -54,38 +53,11 @@
     </div>
   </section>
 </main>
-
-<!-- ===== Footer ===== -->
-<footer>
-  <div class="left">
-    <div class="display">THE CREW 2's ONLINE LEADERBOARD HUB</div>
-    <img src="images/crew2-logo-black.png" alt="The Crew 2">
-  </div>
-  <a class="up" href="#top" aria-label="Back to top">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l8-7 8 7"/></svg>
-  </a>
-  <div class="right">
-    <div class="display creator">SITE CREATOR: <span>EMCDUD</span></div>
-    <div class="contacts">
-      <div>
-        <div class="display">YOUTUBE:</div>
-        <div class="icon-wrap">
-          <a class="circle-icon yt" href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener" aria-label="EMCDUD on YouTube">
-            <img src="images/youtube.png" alt="">
-          </a>
-        </div>
-      </div>
-      <div>
-        <div class="display">CONTACT:</div>
-        <div class="icon-wrap">
-          <a class="circle-icon dc" href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener" aria-label="Contact on Discord">
-            <img src="images/discord.png" alt="">
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</footer>
+<footer class="hn-foot"><div class="wrap">
+  <img src="images/crew2-logo-white.png" alt="The Crew 2">
+  <span>The Crew 2's Online Leaderboard HUB · Site by <b>EMCDUD</b></span>
+  <div class="r"><a href="credits.html">Credits</a><a href="https://www.youtube.com/@EMCDUD" target="_blank" rel="noopener">YouTube</a><a href="https://discord.gg/nXfXwUvShz" target="_blank" rel="noopener">Contact</a><a href="#top">Back to top ↑</a></div>
+</div></footer>
 
 <!-- ===== Menu overlay (gear button) ===== -->
 <div class="menu display" id="menu" aria-hidden="true">
@@ -95,8 +67,9 @@
   </nav>
 </div>
 
-<script src="js/races.js?v=202612060013"></script>
-<script src="js/site.js?v=202612060013"></script>
-<script src="js/race-scroller.js?v=202612060013"></script>
+<script src="js/races.js?v=202612060101"></script>
+<script src="js/site.js?v=202612060101"></script>
+<script src="js/home-new.js?v=202612060101"></script>
+<script src="js/race-scroller.js?v=202612060101"></script>
 </body>
 </html>

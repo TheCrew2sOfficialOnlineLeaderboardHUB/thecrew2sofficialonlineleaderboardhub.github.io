@@ -22,6 +22,8 @@
     return;
   }
   document.title = race.name + " | The Crew 2's Online Leaderboard HUB";
+  const canon = document.createElement("link"); canon.rel = "canonical";
+  canon.href = location.origin + location.pathname + "?race=" + encodeURIComponent(race.slug); document.head.appendChild(canon);
   const D = DISCIPLINES[race.discipline];
   // Boss races can be opened from their discipline page or from Bosses: BACK returns to whichever it came from
   const back = document.querySelector(".back-btn");
