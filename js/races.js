@@ -5,6 +5,9 @@
    - section:     the section title in The Big Sheet (without the colon)
    - tab:         which tab of The Big Sheet that section is on ("Events" or "Skills")
    - badge:       letters in the yellow box on the leaderboard
+   - level:       number shown next to the badge on every row (each discipline has its own)
+                  Levels still to add with their disciplines: Aerobatics 220, Demolition Derby 160,
+                  Monster Truck 140, Jetsprint 120, Powerboat 250, Touring Car 320, Air Race 270, Alpha GP 340
    - eventsPage:  the page with the scrolling box; race pages' BACK button goes here
    - placeholder: picture used until a race has its own
    - boss:        true for boss races: rows show only the vehicles (no badge or level)
@@ -25,26 +28,31 @@
    - sheetEvent: the event's name in the sheet, exactly as written there without the colon
    - leaderboard (optional): { players: [ { name, car, time, platform, summit }, ... ] } for places 2-8 */
 const DISCIPLINES = {
-  "street-race": { label: "Street Race", section: "Street Races", tab: "Events", badge: "SR", eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },
-  "drift": { label: "Drift", section: "Drift", tab: "Events", badge: "DF", eventsPage: "drift-events.html", placeholder: "images/sr-drift.jpg" },
-  "drag-race": { label: "Drag Race", section: "Drag Race", tab: "Events", badge: "DR", eventsPage: "drag-race-events.html", placeholder: "images/sr-drag-race.jpg" },
-  "hypercar": { label: "Hypercar", section: "Hypercar", tab: "Events", badge: "HC", eventsPage: "hypercar-events.html", placeholder: "images/sr-hypercar.jpg" },
-  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph", unitLabel: "MPH | KM/H" },
-  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd", unitLabel: "YARDS (YD) | METERS (M)" },
-  "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg" },
-  "rally-raid": { label: "Rally Raid", section: "Rally Raid", tab: "Events", badge: "RR", eventsPage: "rally-raid-events.html", placeholder: "images/or-rally-raid.jpg", accent: "#fb841d" },
-  "motocross": { label: "Motocross", section: "Motocross", tab: "Events", badge: "MX", eventsPage: "motocross-events.html", placeholder: "images/or-motocross.jpg", accent: "#fb841d" },
-  "rally-cross": { label: "Rally Cross", section: "Rally Cross", tab: "Events", badge: "RX", eventsPage: "rally-cross-events.html", placeholder: "images/or-rally-cross.jpg", accent: "#fb841d" },
-  "hovercraft": { label: "Hovercraft", section: "Hovercraft", tab: "Events", badge: "HT", eventsPage: "hovercraft-events.html", placeholder: "images/or-hovercraft.jpg", accent: "#fb841d" },
-  "offroad-escape": { label: "Escape", section: "Offroad Escapes", tab: "Skills", badge: "RX", eventsPage: "offroad-escape-events.html", placeholder: "images/or-escape.jpg", accent: "#fb841d", format: "yd", unitLabel: "YARDS (YD) | METERS (M)", badgeFromCar: true },
-  "offroad-slalom": { label: "Slalom", section: "Offroad Slaloms", tab: "Skills", badge: "RX", eventsPage: "offroad-slalom-events.html", placeholder: "images/or-slalom.jpg", accent: "#fb841d", badgeFromCar: true },
-  "offroad-mad-skills": { label: "Mad Skill", section: "Offroad Mad Skills", tab: "Skills", badge: "RX", eventsPage: "offroad-mad-skills-events.html", placeholder: "images/or-mad.jpg", accent: "#fb841d", badgeFromCar: true },
+  "street-race": { label: "Street Race", section: "Street Races", tab: "Events", badge: "SR", level: 280, eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },
+  "drift": { label: "Drift", section: "Drift", tab: "Events", badge: "DF", level: 240, eventsPage: "drift-events.html", placeholder: "images/sr-drift.jpg" },
+  "drag-race": { label: "Drag Race", section: "Drag Race", tab: "Events", badge: "DR", level: 400, eventsPage: "drag-race-events.html", placeholder: "images/sr-drag-race.jpg" },
+  "hypercar": { label: "Hypercar", section: "Hypercar", tab: "Events", badge: "HC", level: 320, eventsPage: "hypercar-events.html", placeholder: "images/sr-hypercar.jpg" },
+  "speedtrap": { label: "Speedtrap", section: "Speedtraps", tab: "Skills", badge: "SR", level: 280, eventsPage: "speedtrap-events.html", placeholder: "images/sk-speedtrap.jpg", format: "mph", unitLabel: "MPH | KM/H" },
+  "street-escape": { label: "Escape", section: "Street Racing Escapes", tab: "Skills", badge: "SR", level: 280, eventsPage: "street-escape-events.html", placeholder: "images/sk-escape.jpg", format: "yd", unitLabel: "YARDS (YD) | METERS (M)" },
+  "street-mad-skills": { label: "Mad Skill", section: "Street Mad Skills", tab: "Skills", badge: "SR", level: 280, eventsPage: "street-mad-skills-events.html", placeholder: "images/sk-mad.jpg" },
+  "rally-raid": { label: "Rally Raid", section: "Rally Raid", tab: "Events", badge: "RR", level: 140, eventsPage: "rally-raid-events.html", placeholder: "images/or-rally-raid.jpg", accent: "#fb841d" },
+  "motocross": { label: "Motocross", section: "Motocross", tab: "Events", badge: "MX", level: 70, eventsPage: "motocross-events.html", placeholder: "images/or-motocross.jpg", accent: "#fb841d" },
+  "rally-cross": { label: "Rally Cross", section: "Rally Cross", tab: "Events", badge: "RX", level: 230, eventsPage: "rally-cross-events.html", placeholder: "images/or-rally-cross.jpg", accent: "#fb841d" },
+  "hovercraft": { label: "Hovercraft", section: "Hovercraft", tab: "Events", badge: "HT", level: 80, eventsPage: "hovercraft-events.html", placeholder: "images/or-hovercraft.jpg", accent: "#fb841d" },
+  "offroad-escape": { label: "Escape", section: "Offroad Escapes", tab: "Skills", badge: "RX", level: 230, eventsPage: "offroad-escape-events.html", placeholder: "images/or-escape.jpg", accent: "#fb841d", format: "yd", unitLabel: "YARDS (YD) | METERS (M)", badgeFromCar: true },
+  "offroad-slalom": { label: "Slalom", section: "Offroad Slaloms", tab: "Skills", badge: "RX", level: 230, eventsPage: "offroad-slalom-events.html", placeholder: "images/or-slalom.jpg", accent: "#fb841d", badgeFromCar: true },
+  "offroad-mad-skills": { label: "Mad Skill", section: "Offroad Mad Skills", tab: "Skills", badge: "RX", level: 230, eventsPage: "offroad-mad-skills-events.html", placeholder: "images/or-mad.jpg", accent: "#fb841d", badgeFromCar: true },
   "keys-to-the-city": { label: "The Keys to the City", section: "Street Racing", tab: "Events", badge: "SR", eventsPage: "street-race.html", placeholder: "images/sr-keys-to-the-city.jpg", boss: true },
   "the-switch": { label: "The Switch", section: "Offroad", tab: "Events", badge: "RX", eventsPage: "offroad.html", placeholder: "images/boss-the-switch.jpg", accent: "#fb841d", boss: true },
   "mutual-benefit": { label: "Mutual Benefit", section: "Freestyle", tab: "Events", badge: "JS", eventsPage: "bosses.html", placeholder: "images/boss-mutual-benefit.jpg", accent: "#fd2375", boss: true },
   "beat-the-duke": { label: "Beat the Duke", section: "Pro Racing", tab: "Events", badge: "TC", eventsPage: "bosses.html", placeholder: "images/boss-beat-the-duke.jpg", accent: "#29cbf2", boss: true },
   "live-xtrem": { label: "Live Xtrem", section: "Live Xtrem", tab: "Events", badge: "LX", eventsPage: "live-xtrem-events.html", placeholder: "images/race-placeholder.jpg", boss: true, accent: "#050505", onAccent: "#ffffff", backColor: "#ffffff", highlight: ["#ff8a2e", "#ffad4d"] },
 };
+
+/* Level for each badge, so skill records show the right level for the vehicle used ("[HC] T.50" -> 320) */
+const CLASS_LEVELS = {   // classes whose discipline pages aren't built yet
+  AB: 220, DD: 160, MT: 140, JS: 120, PB: 250, TC: 320, AR: 270, A: 340 };
+for (const d of Object.values(DISCIPLINES)) if (d.level && !d.badgeFromCar && !(d.badge in CLASS_LEVELS)) CLASS_LEVELS[d.badge] = d.level;
 
 const RACES = [
   // ----- Street Race (87) -----

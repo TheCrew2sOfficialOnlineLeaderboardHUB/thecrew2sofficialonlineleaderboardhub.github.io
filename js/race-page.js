@@ -3,7 +3,6 @@
    until a race is given its own list. */
 (function () {
   const DEFAULT_AVATAR = "images/default-avatar.svg";
-  const LEVEL = 280; // shown for every player, whatever the sheet says
 
   /* Places 1-8 start empty. 1st place is filled in live from The Big Sheet;
      2nd-8th show only the rank, default picture, SR badge and level until real data is added
@@ -61,6 +60,13 @@
     return [first, ...rest.slice(0, 7)];
   }
 
+  /* Badge + level + vehicle. Skill pages with badgeFromCar use the record vehicle's class and its level. */
+  function carLine(p) {
+    const badge = (D.badgeFromCar && p.carClass) || D.badge;
+    const level = (D.badgeFromCar && CLASS_LEVELS[p.carClass]) || D.level || 280;
+    return `<span class="lb-badge">${esc(badge)}</span><b>${level}</b> ${esc(p.car)}`;
+  }
+
   function render(players) {
     const top = players[0];
     const rows = players.map((p, i) => `
@@ -70,7 +76,7 @@
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
             <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
-            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : `<span class="lb-badge">${esc((D.badgeFromCar && p.carClass) || D.badge)}</span><b>${LEVEL}</b> ${esc(p.car)}`}</span>
+            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : carLine(p)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>
