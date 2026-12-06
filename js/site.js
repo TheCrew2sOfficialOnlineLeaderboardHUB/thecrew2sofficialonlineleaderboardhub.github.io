@@ -8,7 +8,7 @@ const PAGES = [
   { name: "Street Race", url: "street-race.html", sub: [{ name: "Street Skills", url: "street-skills.html" }] },
   { name: "Offroad", url: "offroad.html", sub: [{ name: "Offroad Skills", url: "offroad-skills.html" }] },
   { name: "Freestyle", url: "freestyle.html", sub: [{ name: "Freestyle Skills", url: "freestyle-skills.html" }] },
-  { name: "Pro Racing", url: WIX + "/pro-racing", sub: [{ name: "Pro Racing Skills", url: WIX + "/pro-racing-skills" }] },
+  { name: "Pro Racing", url: "pro-racing.html", sub: [{ name: "Pro Racing Skills", url: "pro-racing-skills.html" }] },
   { name: "Other Sheets", url: WIX + "/other-sheets" },
   { name: "Credits", url: WIX + "/credits" },
 ];
@@ -39,6 +39,13 @@ const EXTRA_SEARCH = [
   { name: "Buoy Smashing", url: "buoy-smashing-events.html" },
   { name: "Low Altitude", url: "low-altitude-events.html" },
   { name: "Freestyle Mad Skills", url: "freestyle-mad-skills-events.html" },
+  { name: "Power Boat Events", url: "power-boat-events.html" },
+  { name: "Touring Car Events", url: "touring-car-events.html" },
+  { name: "Air Race Events", url: "air-race-events.html" },
+  { name: "Alpha GP Events", url: "alpha-gp-events.html" },
+  { name: "Pro Racing Escapes", url: "pro-racing-escape-events.html" },
+  { name: "Pro Racing Slaloms", url: "pro-racing-slalom-events.html" },
+  { name: "Pro Racing Mad Skills", url: "pro-racing-mad-skills-events.html" },
   { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
   { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
 ];

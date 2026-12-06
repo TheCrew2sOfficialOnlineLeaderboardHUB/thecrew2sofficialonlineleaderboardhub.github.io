@@ -6,7 +6,6 @@
    - tab:         which tab of The Big Sheet that section is on ("Events" or "Skills")
    - badge:       letters in the yellow box on the leaderboard
    - level:       number shown next to the badge on every row (each discipline has its own)
-                  Levels still to add with their disciplines: Powerboat 250, Touring Car 320, Air Race 270, Alpha GP 340
    - eventsPage:  the page with the scrolling box; race pages' BACK button goes here
    - placeholder: picture used until a race has its own
    - boss:        true for boss races: rows show only the vehicles (no badge or level)
@@ -50,17 +49,28 @@ const DISCIPLINES = {
   "buoy-smashing": { label: "Buoy Smashing", section: "Buoy Smashing", tab: "Skills", badge: "JS", level: 120, eventsPage: "buoy-smashing-events.html", placeholder: "images/fs-buoy.jpg", accent: "#fd2375", badgeFromCar: true },
   "low-altitude": { label: "Low Altitude", section: "Low Altitude", tab: "Skills", badge: "AB", level: 220, eventsPage: "low-altitude-events.html", placeholder: "images/fs-low-altitude.jpg", accent: "#fd2375", badgeFromCar: true },
   "freestyle-mad-skills": { label: "Freestyle Mad Skill", section: "Freestyle Mad Skills", tab: "Skills", badge: "AB", level: 220, eventsPage: "freestyle-mad-skills-events.html", placeholder: "images/fs-mad.jpg", accent: "#fd2375", badgeFromCar: true },
+  "power-boat": { label: "Power Boat", section: "Power Boat", tab: "Events", badge: "PB", level: 250, eventsPage: "power-boat-events.html", placeholder: "images/pr-power-boat.jpg", accent: "#29cbf2" },
+  "touring-car": { label: "Touring Car", section: "Touring Car", tab: "Events", badge: "TC", level: 320, eventsPage: "touring-car-events.html", placeholder: "images/pr-touring-car.jpg", accent: "#29cbf2" },
+  "air-race": { label: "Air Race", section: "Air Race", tab: "Events", badge: "AR", level: 270, eventsPage: "air-race-events.html", placeholder: "images/pr-air-race.jpg", accent: "#29cbf2" },
+  "alpha-gp": { label: "Alpha GP", section: "Alpha Grand Prix", tab: "Events", badge: "A", level: 340, eventsPage: "alpha-gp-events.html", placeholder: "images/pr-alpha-gp.jpg", accent: "#29cbf2" },
+  "pro-racing-escape": { label: "Pro Racing Escape", section: "Pro Racing Escapes", tab: "Skills", badge: "TC", level: 320, eventsPage: "pro-racing-escape-events.html", placeholder: "images/pr-escape.jpg", accent: "#29cbf2", format: "yd", unitLabel: "YARDS (YD) | METERS (M)", badgeFromCar: true },
+  "pro-racing-slalom": { label: "Pro Racing Slalom", section: "Pro Racing Slaloms", tab: "Skills", badge: "TC", level: 320, eventsPage: "pro-racing-slalom-events.html", placeholder: "images/pr-slalom.jpg", accent: "#29cbf2", badgeFromCar: true },
+  "pro-racing-mad-skills": { label: "Pro Racing Mad Skill", section: "Pro Racing Mad Skills", tab: "Skills", badge: "TC", level: 320, eventsPage: "pro-racing-mad-skills-events.html", placeholder: "images/pr-mad.jpg", accent: "#29cbf2", badgeFromCar: true },
   "keys-to-the-city": { label: "The Keys to the City", section: "Street Racing", tab: "Events", badge: "SR", eventsPage: "street-race.html", placeholder: "images/sr-keys-to-the-city.jpg", boss: true },
   "the-switch": { label: "The Switch", section: "Offroad", tab: "Events", badge: "RX", eventsPage: "offroad.html", placeholder: "images/boss-the-switch.jpg", accent: "#fb841d", boss: true },
   "mutual-benefit": { label: "Mutual Benefit", section: "Freestyle", tab: "Events", badge: "JS", eventsPage: "freestyle.html", placeholder: "images/boss-mutual-benefit.jpg", accent: "#fd2375", boss: true },
-  "beat-the-duke": { label: "Beat the Duke", section: "Pro Racing", tab: "Events", badge: "TC", eventsPage: "bosses.html", placeholder: "images/boss-beat-the-duke.jpg", accent: "#29cbf2", boss: true },
+  "beat-the-duke": { label: "Beat the Duke", section: "Pro Racing", tab: "Events", badge: "TC", eventsPage: "pro-racing.html", placeholder: "images/boss-beat-the-duke.jpg", accent: "#29cbf2", boss: true },
   "live-xtrem": { label: "Live Xtrem", section: "Live Xtrem", tab: "Events", badge: "LX", eventsPage: "live-xtrem-events.html", placeholder: "images/race-placeholder.jpg", boss: true, accent: "#050505", onAccent: "#ffffff", backColor: "#ffffff", highlight: ["#ff8a2e", "#ffad4d"] },
 };
 
 /* Level for each badge, so skill records show the right level for the vehicle used ("[HC] T.50" -> 320) */
-const CLASS_LEVELS = {   // classes whose discipline pages aren't built yet
-  PB: 250, TC: 320, AR: 270, A: 340 };
+const CLASS_LEVELS = {};
 for (const d of Object.values(DISCIPLINES)) if (d.level && !d.badgeFromCar && !(d.badge in CLASS_LEVELS)) CLASS_LEVELS[d.badge] = d.level;
+
+/* Colour of the badge square for each class, by family: Street yellow, Offroad orange, Freestyle pink, Pro Racing blue */
+const CLASS_COLORS = {};
+for (const [color, list] of [["#ffcf1a", "SR DF DR HC"], ["#fb841d", "RR MX RX HT"], ["#fd2375", "AB DD JS MT"], ["#29cbf2", "PB TC AR A"]])
+  for (const c of list.split(" ")) CLASS_COLORS[c] = color;
 
 const RACES = [
   // ----- Street Race (87) -----
@@ -546,4 +556,151 @@ const RACES = [
   { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 2", slug: "freestyle-mad-skills-2", image: "images/fs-mad.jpg", sheetEvent: "Plane Dance" },
   { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 3", slug: "freestyle-mad-skills-3", image: "images/fs-mad.jpg", sheetEvent: "It's A Trap!" },
   { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 4", slug: "freestyle-mad-skills-4", image: "images/fs-mad.jpg", sheetEvent: "Fly & Smash" },
+
+  // ----- Power Boat (11) -----
+  { discipline: "power-boat", name: "Power Boat 1", slug: "power-boat-1", image: "images/pr-power-boat.jpg", sheetEvent: "\u00dcber Dam" },
+  { discipline: "power-boat", name: "Power Boat 2", slug: "power-boat-2", image: "images/pr-power-boat.jpg", sheetEvent: "Pacific Coast" },
+  { discipline: "power-boat", name: "Power Boat 3", slug: "power-boat-3", image: "images/pr-power-boat.jpg", sheetEvent: "East River Straight" },
+  { discipline: "power-boat", name: "Power Boat 4", slug: "power-boat-4", image: "images/pr-power-boat.jpg", sheetEvent: "Mississippi" },
+  { discipline: "power-boat", name: "Power Boat 5", slug: "power-boat-5", image: "images/pr-power-boat.jpg", sheetEvent: "Key West" },
+  { discipline: "power-boat", name: "Power Boat 6", slug: "power-boat-6", image: "images/pr-power-boat.jpg", sheetEvent: "Lake Mead" },
+  { discipline: "power-boat", name: "Power Boat 7", slug: "power-boat-7", image: "images/pr-power-boat.jpg", sheetEvent: "Pacific Coast Everyzon Event" },
+  { discipline: "power-boat", name: "Power Boat 8", slug: "power-boat-8", image: "images/pr-power-boat.jpg", sheetEvent: "Not So Quiet On The Eastern Front" },
+  { discipline: "power-boat", name: "Power Boat 9", slug: "power-boat-9", image: "images/pr-power-boat.jpg", sheetEvent: "Mississippi Everyzon Event" },
+  { discipline: "power-boat", name: "Power Boat 10", slug: "power-boat-10", image: "images/pr-power-boat.jpg", sheetEvent: "Bar Harbor" },
+  { discipline: "power-boat", name: "Power Boat 11", slug: "power-boat-11", image: "images/pr-power-boat.jpg", sheetEvent: "Key West Chaebung Event" },
+
+  // ----- Touring Car (43) -----
+  { discipline: "touring-car", name: "Touring Car 1", slug: "touring-car-1", image: "images/pr-touring-car.jpg", sheetEvent: "Dominion Forsberg #2 Eagle Falls" },
+  { discipline: "touring-car", name: "Touring Car 2", slug: "touring-car-2", image: "images/pr-touring-car.jpg", sheetEvent: "Dominion Forsberg #5 The Monuments" },
+  { discipline: "touring-car", name: "Touring Car 3", slug: "touring-car-3", image: "images/pr-touring-car.jpg", sheetEvent: "Dominion Forsberg #9 Black Rift" },
+  { discipline: "touring-car", name: "Touring Car 4", slug: "touring-car-4", image: "images/pr-touring-car.jpg", sheetEvent: "Jersey Race Track" },
+  { discipline: "touring-car", name: "Touring Car 5", slug: "touring-car-5", image: "images/pr-touring-car.jpg", sheetEvent: "Golden Hills Race Track" },
+  { discipline: "touring-car", name: "Touring Car 6", slug: "touring-car-6", image: "images/pr-touring-car.jpg", sheetEvent: "Golden Hills Everyzon Track" },
+  { discipline: "touring-car", name: "Touring Car 7", slug: "touring-car-7", image: "images/pr-touring-car.jpg", sheetEvent: "Traffic Jam Take Two" },
+  { discipline: "touring-car", name: "Touring Car 8", slug: "touring-car-8", image: "images/pr-touring-car.jpg", sheetEvent: "Dallas Rush Take Two" },
+  { discipline: "touring-car", name: "Touring Car 9", slug: "touring-car-9", image: "images/pr-touring-car.jpg", sheetEvent: "Dominion Frozen #5 Eagle Falls" },
+  { discipline: "touring-car", name: "Touring Car 10", slug: "touring-car-10", image: "images/pr-touring-car.jpg", sheetEvent: "Dominion Frozen #9 Black Rift" },
+  { discipline: "touring-car", name: "Touring Car 11", slug: "touring-car-11", image: "images/pr-touring-car.jpg", sheetEvent: "Going Back To My Roots" },
+  { discipline: "touring-car", name: "Touring Car 12", slug: "touring-car-12", image: "images/pr-touring-car.jpg", sheetEvent: "The Giants Race Track" },
+  { discipline: "touring-car", name: "Touring Car 13", slug: "touring-car-13", image: "images/pr-touring-car.jpg", sheetEvent: "The Giants Chaebung Cup" },
+  { discipline: "touring-car", name: "Touring Car 14", slug: "touring-car-14", image: "images/pr-touring-car.jpg", sheetEvent: "Motorflix Stage 01 New York To Daytona" },
+  { discipline: "touring-car", name: "Touring Car 15", slug: "touring-car-15", image: "images/pr-touring-car.jpg", sheetEvent: "Motorflix Stage 04 Dallas To Santa Fe" },
+  { discipline: "touring-car", name: "Touring Car 16", slug: "touring-car-16", image: "images/pr-touring-car.jpg", sheetEvent: "Motorflix Stage 08 San Francisco To Seattle" },
+  { discipline: "touring-car", name: "Touring Car 17", slug: "touring-car-17", image: "images/pr-touring-car.jpg", sheetEvent: "Motorflix Stage 04 ST George To Las Vegas" },
+  { discipline: "touring-car", name: "Touring Car 18", slug: "touring-car-18", image: "images/pr-touring-car.jpg", sheetEvent: "Motorflix Special Golden Hills" },
+  { discipline: "touring-car", name: "Touring Car 19", slug: "touring-car-19", image: "images/pr-touring-car.jpg", sheetEvent: "Motorflix Stage 07 ST-Louis To Detroit" },
+  { discipline: "touring-car", name: "Touring Car 20", slug: "touring-car-20", image: "images/pr-touring-car.jpg", sheetEvent: "Flashback Freaky Night" },
+  { discipline: "touring-car", name: "Touring Car 21", slug: "touring-car-21", image: "images/pr-touring-car.jpg", sheetEvent: "Miami Race Track" },
+  { discipline: "touring-car", name: "Touring Car 22", slug: "touring-car-22", image: "images/pr-touring-car.jpg", sheetEvent: "Jersey Chaebung Cup" },
+  { discipline: "touring-car", name: "Touring Car 23", slug: "touring-car-23", image: "images/pr-touring-car.jpg", sheetEvent: "Jersey Everyzon Track" },
+  { discipline: "touring-car", name: "Touring Car 24", slug: "touring-car-24", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - New York" },
+  { discipline: "touring-car", name: "Touring Car 25", slug: "touring-car-25", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - New York - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 26", slug: "touring-car-26", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Las Vegas" },
+  { discipline: "touring-car", name: "Touring Car 27", slug: "touring-car-27", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Las Vegas - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 28", slug: "touring-car-28", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Seattle" },
+  { discipline: "touring-car", name: "Touring Car 29", slug: "touring-car-29", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Seattle - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 30", slug: "touring-car-30", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - San Francisco" },
+  { discipline: "touring-car", name: "Touring Car 31", slug: "touring-car-31", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - San Francisco - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 32", slug: "touring-car-32", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Miami" },
+  { discipline: "touring-car", name: "Touring Car 33", slug: "touring-car-33", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Miami - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 34", slug: "touring-car-34", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Los Angeles" },
+  { discipline: "touring-car", name: "Touring Car 35", slug: "touring-car-35", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Los Angeles - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 36", slug: "touring-car-36", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Washington" },
+  { discipline: "touring-car", name: "Touring Car 37", slug: "touring-car-37", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Washington - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 38", slug: "touring-car-38", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Chicago" },
+  { discipline: "touring-car", name: "Touring Car 39", slug: "touring-car-39", image: "images/pr-touring-car.jpg", sheetEvent: "USST Cities - Chicago - Endurance" },
+  { discipline: "touring-car", name: "Touring Car 40", slug: "touring-car-40", image: "images/pr-touring-car.jpg", sheetEvent: "Golden Hills Chaebung Cup" },
+  { discipline: "touring-car", name: "Touring Car 41", slug: "touring-car-41", image: "images/pr-touring-car.jpg", sheetEvent: "The Giants Everyzon Track" },
+  { discipline: "touring-car", name: "Touring Car 42", slug: "touring-car-42", image: "images/pr-touring-car.jpg", sheetEvent: "Miami Everyzon Track" },
+  { discipline: "touring-car", name: "Touring Car 43", slug: "touring-car-43", image: "images/pr-touring-car.jpg", sheetEvent: "Serial Jumpers" },
+
+  // ----- Air Race (9) -----
+  { discipline: "air-race", name: "Air Race 1", slug: "air-race-1", image: "images/pr-air-race.jpg", sheetEvent: "Marina Del Ray" },
+  { discipline: "air-race", name: "Air Race 2", slug: "air-race-2", image: "images/pr-air-race.jpg", sheetEvent: "Black Mount" },
+  { discipline: "air-race", name: "Air Race 3", slug: "air-race-3", image: "images/pr-air-race.jpg", sheetEvent: "Rockies" },
+  { discipline: "air-race", name: "Air Race 4", slug: "air-race-4", image: "images/pr-air-race.jpg", sheetEvent: "Jersey City" },
+  { discipline: "air-race", name: "Air Race 5", slug: "air-race-5", image: "images/pr-air-race.jpg", sheetEvent: "The Delivery" },
+  { discipline: "air-race", name: "Air Race 6", slug: "air-race-6", image: "images/pr-air-race.jpg", sheetEvent: "Daytona" },
+  { discipline: "air-race", name: "Air Race 7", slug: "air-race-7", image: "images/pr-air-race.jpg", sheetEvent: "Navajo Trail" },
+  { discipline: "air-race", name: "Air Race 8", slug: "air-race-8", image: "images/pr-air-race.jpg", sheetEvent: "Arch Park Trail" },
+  { discipline: "air-race", name: "Air Race 9", slug: "air-race-9", image: "images/pr-air-race.jpg", sheetEvent: "Viva Flight Vegas" },
+
+  // ----- Alpha GP (24) -----
+  { discipline: "alpha-gp", name: "Alpha GP 1", slug: "alpha-gp-1", image: "images/pr-alpha-gp.jpg", sheetEvent: "Jersey City" },
+  { discipline: "alpha-gp", name: "Alpha GP 2", slug: "alpha-gp-2", image: "images/pr-alpha-gp.jpg", sheetEvent: "Golden Hills Race Track" },
+  { discipline: "alpha-gp", name: "Alpha GP 3", slug: "alpha-gp-3", image: "images/pr-alpha-gp.jpg", sheetEvent: "A Tour With Alexis: California" },
+  { discipline: "alpha-gp", name: "Alpha GP 4", slug: "alpha-gp-4", image: "images/pr-alpha-gp.jpg", sheetEvent: "A Tour With Alexis: Golden Hills" },
+  { discipline: "alpha-gp", name: "Alpha GP 5", slug: "alpha-gp-5", image: "images/pr-alpha-gp.jpg", sheetEvent: "Miami Beach" },
+  { discipline: "alpha-gp", name: "Alpha GP 6", slug: "alpha-gp-6", image: "images/pr-alpha-gp.jpg", sheetEvent: "Motorflix Stage 03 East: Miami To Dallas" },
+  { discipline: "alpha-gp", name: "Alpha GP 7", slug: "alpha-gp-7", image: "images/pr-alpha-gp.jpg", sheetEvent: "Motorflix Stage 08 East: Detroit To New York" },
+  { discipline: "alpha-gp", name: "Alpha GP 8", slug: "alpha-gp-8", image: "images/pr-alpha-gp.jpg", sheetEvent: "Motorflix Stage 03 West: Salt Lake To ST George" },
+  { discipline: "alpha-gp", name: "Alpha GP 9", slug: "alpha-gp-9", image: "images/pr-alpha-gp.jpg", sheetEvent: "Motorflix Stage 07 West: Los Angeles To San Francisco" },
+  { discipline: "alpha-gp", name: "Alpha GP 10", slug: "alpha-gp-10", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Future Of Speed" },
+  { discipline: "alpha-gp", name: "Alpha GP 11", slug: "alpha-gp-11", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Future Of Speed - Endurance" },
+  { discipline: "alpha-gp", name: "Alpha GP 12", slug: "alpha-gp-12", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Vertigo" },
+  { discipline: "alpha-gp", name: "Alpha GP 13", slug: "alpha-gp-13", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Vertigo - Endurance" },
+  { discipline: "alpha-gp", name: "Alpha GP 14", slug: "alpha-gp-14", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Into The Deep" },
+  { discipline: "alpha-gp", name: "Alpha GP 15", slug: "alpha-gp-15", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Into The Deep - Endurance" },
+  { discipline: "alpha-gp", name: "Alpha GP 16", slug: "alpha-gp-16", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - The Great Equalizer" },
+  { discipline: "alpha-gp", name: "Alpha GP 17", slug: "alpha-gp-17", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - The Great Equalizer - Endurance" },
+  { discipline: "alpha-gp", name: "Alpha GP 18", slug: "alpha-gp-18", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Firesky" },
+  { discipline: "alpha-gp", name: "Alpha GP 19", slug: "alpha-gp-19", image: "images/pr-alpha-gp.jpg", sheetEvent: "USST Next - Firesky - Endurance" },
+  { discipline: "alpha-gp", name: "Alpha GP 20", slug: "alpha-gp-20", image: "images/pr-alpha-gp.jpg", sheetEvent: "Miami Race Track" },
+  { discipline: "alpha-gp", name: "Alpha GP 21", slug: "alpha-gp-21", image: "images/pr-alpha-gp.jpg", sheetEvent: "The Giants" },
+  { discipline: "alpha-gp", name: "Alpha GP 22", slug: "alpha-gp-22", image: "images/pr-alpha-gp.jpg", sheetEvent: "Golden Hills Chaebung Cup" },
+  { discipline: "alpha-gp", name: "Alpha GP 23", slug: "alpha-gp-23", image: "images/pr-alpha-gp.jpg", sheetEvent: "A Tour With Alexis: Florida" },
+  { discipline: "alpha-gp", name: "Alpha GP 24", slug: "alpha-gp-24", image: "images/pr-alpha-gp.jpg", sheetEvent: "Flashback City Track" },
+
+  // ----- Pro Racing Escape (16) -----
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 1", slug: "pro-racing-escape-1", image: "images/pr-escape.jpg", sheetEvent: "Space Industries" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 2", slug: "pro-racing-escape-2", image: "images/pr-escape.jpg", sheetEvent: "Texas Panhandle" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 3", slug: "pro-racing-escape-3", image: "images/pr-escape.jpg", sheetEvent: "Joshua Tree Land" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 4", slug: "pro-racing-escape-4", image: "images/pr-escape.jpg", sheetEvent: "Hill Country" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 5", slug: "pro-racing-escape-5", image: "images/pr-escape.jpg", sheetEvent: "Colorado River" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 6", slug: "pro-racing-escape-6", image: "images/pr-escape.jpg", sheetEvent: "Orange Grove" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 7", slug: "pro-racing-escape-7", image: "images/pr-escape.jpg", sheetEvent: "Lake Mead" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 8", slug: "pro-racing-escape-8", image: "images/pr-escape.jpg", sheetEvent: "Las Vegas Hotels" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 9", slug: "pro-racing-escape-9", image: "images/pr-escape.jpg", sheetEvent: "Maine Highlands" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 10", slug: "pro-racing-escape-10", image: "images/pr-escape.jpg", sheetEvent: "Coal State" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 11", slug: "pro-racing-escape-11", image: "images/pr-escape.jpg", sheetEvent: "Kings Canyon" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 12", slug: "pro-racing-escape-12", image: "images/pr-escape.jpg", sheetEvent: "Saint Mary" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 13", slug: "pro-racing-escape-13", image: "images/pr-escape.jpg", sheetEvent: "Lake Tahoe" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 14", slug: "pro-racing-escape-14", image: "images/pr-escape.jpg", sheetEvent: "Lower Peninsula" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 15", slug: "pro-racing-escape-15", image: "images/pr-escape.jpg", sheetEvent: "Bayou" },
+  { discipline: "pro-racing-escape", name: "Pro Racing Escape 16", slug: "pro-racing-escape-16", image: "images/pr-escape.jpg", sheetEvent: "In The Woods" },
+
+  // ----- Pro Racing Slalom (25) -----
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 1", slug: "pro-racing-slalom-1", image: "images/pr-slalom.jpg", sheetEvent: "San Francisco" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 2", slug: "pro-racing-slalom-2", image: "images/pr-slalom.jpg", sheetEvent: "Miami Harbor" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 3", slug: "pro-racing-slalom-3", image: "images/pr-slalom.jpg", sheetEvent: "Maine Highlands" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 4", slug: "pro-racing-slalom-4", image: "images/pr-slalom.jpg", sheetEvent: "NY Airport" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 5", slug: "pro-racing-slalom-5", image: "images/pr-slalom.jpg", sheetEvent: "Golden Hills Desert" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 6", slug: "pro-racing-slalom-6", image: "images/pr-slalom.jpg", sheetEvent: "Palm Coast" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 7", slug: "pro-racing-slalom-7", image: "images/pr-slalom.jpg", sheetEvent: "Lake Mead" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 8", slug: "pro-racing-slalom-8", image: "images/pr-slalom.jpg", sheetEvent: "Glacier Park" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 9", slug: "pro-racing-slalom-9", image: "images/pr-slalom.jpg", sheetEvent: "Manhattan" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 10", slug: "pro-racing-slalom-10", image: "images/pr-slalom.jpg", sheetEvent: "Keys" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 11", slug: "pro-racing-slalom-11", image: "images/pr-slalom.jpg", sheetEvent: "Grand Canyon" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 12", slug: "pro-racing-slalom-12", image: "images/pr-slalom.jpg", sheetEvent: "Miami Race Track" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 13", slug: "pro-racing-slalom-13", image: "images/pr-slalom.jpg", sheetEvent: "Mississippi" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 14", slug: "pro-racing-slalom-14", image: "images/pr-slalom.jpg", sheetEvent: "Black Hills" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 15", slug: "pro-racing-slalom-15", image: "images/pr-slalom.jpg", sheetEvent: "Port Isabel" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 16", slug: "pro-racing-slalom-16", image: "images/pr-slalom.jpg", sheetEvent: "L.A. Harbor" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 17", slug: "pro-racing-slalom-17", image: "images/pr-slalom.jpg", sheetEvent: "The Giants" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 18", slug: "pro-racing-slalom-18", image: "images/pr-slalom.jpg", sheetEvent: "Miami Airport" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 19", slug: "pro-racing-slalom-19", image: "images/pr-slalom.jpg", sheetEvent: "Newport" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 20", slug: "pro-racing-slalom-20", image: "images/pr-slalom.jpg", sheetEvent: "L.A. River" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 21", slug: "pro-racing-slalom-21", image: "images/pr-slalom.jpg", sheetEvent: "North Bay" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 22", slug: "pro-racing-slalom-22", image: "images/pr-slalom.jpg", sheetEvent: "Little Eagle" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 23", slug: "pro-racing-slalom-23", image: "images/pr-slalom.jpg", sheetEvent: "Acadia" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 24", slug: "pro-racing-slalom-24", image: "images/pr-slalom.jpg", sheetEvent: "Salt Flats" },
+  { discipline: "pro-racing-slalom", name: "Pro Racing Slalom 25", slug: "pro-racing-slalom-25", image: "images/pr-slalom.jpg", sheetEvent: "Chicago" },
+
+  // ----- Pro Racing Mad Skill (5) -----
+  { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 1", slug: "pro-racing-mad-skills-1", image: "images/pr-mad.jpg", sheetEvent: "Double Trouble Jump" },
+  { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 2", slug: "pro-racing-mad-skills-2", image: "images/pr-mad.jpg", sheetEvent: "The Rush" },
+  { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 3", slug: "pro-racing-mad-skills-3", image: "images/pr-mad.jpg", sheetEvent: "Power Boat Evolution" },
+  { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 4", slug: "pro-racing-mad-skills-4", image: "images/pr-mad.jpg", sheetEvent: "Storm One" },
+  { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 5", slug: "pro-racing-mad-skills-5", image: "images/pr-mad.jpg", sheetEvent: "The Mega Jump" },
 ];

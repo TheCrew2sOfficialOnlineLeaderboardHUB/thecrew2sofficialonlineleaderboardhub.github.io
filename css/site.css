@@ -532,3 +532,11 @@ footer .right .creator span { color: var(--red); }
 .page-freestyle .menu-btn { color: #ffd3e3; }
 .page-freestyle .race-num, .page-freestyle .race-arrow { color: #ff4d8f; }
 .page-freestyle .race-arrow:hover:not(:disabled) { color: #ff7aa9; }
+
+/* ---------- Pro Racing: blue theme ---------- */
+.page-pro-racing { --back: #29cbf2; }
+.page-pro-racing .stage { background: #00edff; }
+.page-pro-racing .back-btn, .page-pro-racing .back-btn:hover { color: #29cbf2; }
+.page-pro-racing .menu-btn { color: #e0fbff; }
+.page-pro-racing .race-num, .page-pro-racing .race-arrow { color: #29cbf2; }
+.page-pro-racing .race-arrow:hover:not(:disabled) { color: #6fdcf7; }

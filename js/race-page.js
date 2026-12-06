@@ -67,7 +67,8 @@
     const cls = D.badgeFromCar ? (p.carClass || recordClass || "") : "";
     const badge = cls || D.badge;
     const level = (cls && CLASS_LEVELS[cls]) || D.level || 280;
-    return `<span class="lb-badge">${esc(badge)}</span><b>${level}</b> ${esc(p.car)}`;
+    const color = CLASS_COLORS[badge];
+    return `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span><b>${level}</b> ${esc(p.car)}`;
   }
 
   function render(players) {
