@@ -24,7 +24,7 @@
    - slug:       the race's address, e.g. race.html?race=drift-3
    - image:      the clickable picture (leave as the placeholder until the real one is ready)
    - sheetEvent: the event's name in the sheet, exactly as written there without the colon
-   - leaderboard (optional): { players: [ { name, car, carClass, time, platform, summit }, ... ] } for places 2-8
+   - leaderboard (optional): { players: [ { name, car, carClass, time, platform, summit, link }, ... ] } for places 2-8 (link = WATCH RUN video)
                  (carClass e.g. "HC" sets that row's badge on skill pages; left out it copies 1st place) */
 const DISCIPLINES = {
   "street-race": { label: "Street Race", section: "Street Races", tab: "Events", badge: "SR", level: 280, eventsPage: "street-race-events.html", placeholder: "images/race-placeholder.jpg" },
@@ -74,7 +74,12 @@ for (const [color, list] of [["#ffcf1a", "SR DF DR HC"], ["#fb841d", "RR MX RX H
 
 const RACES = [
   // ----- Street Race (87) -----
-  { discipline: "street-race", name: "Street Race 1", slug: "street-race-1", image: "images/race-placeholder.jpg", sheetEvent: "Motor Trend Classic Challenge" },
+  { discipline: "street-race", name: "Street Race 1", slug: "street-race-1", image: "images/race-placeholder.jpg", sheetEvent: "Motor Trend Classic Challenge",
+    leaderboard: { players: [
+      {},                                                                                                   // 1st: live from The Big Sheet
+      { name: "Tawec.", car: "LP 5000 Quattrovalvole", time: "01:16.762", platform: "PC", summit: "Yes",
+        link: "https://www.youtube.com/watch?v=BCcLEC95LMc" },                                            // 2nd: previous record
+    ] } },
   { discipline: "street-race", name: "Street Race 2", slug: "street-race-2", image: "images/race-placeholder.jpg", sheetEvent: "The Sleeper" },
   { discipline: "street-race", name: "Street Race 3", slug: "street-race-3", image: "images/race-placeholder.jpg", sheetEvent: "The Strip South" },
   { discipline: "street-race", name: "Street Race 4", slug: "street-race-4", image: "images/race-placeholder.jpg", sheetEvent: "Once Upon a Time in Brooklyn" },
