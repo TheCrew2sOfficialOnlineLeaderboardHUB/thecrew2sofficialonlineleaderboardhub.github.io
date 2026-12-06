@@ -88,6 +88,7 @@
   function panelRecord(t) {
     t = String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
     if (!t) return "";
+    if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
     return `<span class="rec-text${t.length > 15 ? " longer" : t.length > 12 ? " long" : ""}">${esc(t)}</span>`;
   }
 

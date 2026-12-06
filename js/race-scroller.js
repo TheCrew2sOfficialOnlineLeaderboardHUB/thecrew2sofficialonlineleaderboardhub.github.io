@@ -29,6 +29,7 @@
         let t = rec && rec.time ? String(rec.time) : "";
         t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
         if (!t) return;
+        if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
         const span = document.createElement("span");
         span.className = "rec-text" + (t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
         span.textContent = t;
