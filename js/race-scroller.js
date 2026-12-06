@@ -13,9 +13,10 @@
   const list = RACES.filter(r => r.discipline === discipline);
 
   /* ---------- race tiles ---------- */
+  const label = r => String(r.sheetEvent || r.name).replace(/"/g, "&quot;");
   track.innerHTML = list.map((r, i) =>
-    `<a class="race-tile" href="race.html?race=${encodeURIComponent(r.slug)}" title="${r.name}">
-       <img src="${r.image}" alt="${r.name}" loading="${i < 8 ? "eager" : "lazy"}" draggable="false">
+    `<a class="race-tile" href="race.html?race=${encodeURIComponent(r.slug)}" title="${label(r)}">
+       <img src="${r.image}" alt="${label(r)}" loading="${i < 8 ? "eager" : "lazy"}" draggable="false">
        ${r.image === D.placeholder ? `<span class="race-num">${i + 1}</span>` : ""}
      </a>`).join("");
 

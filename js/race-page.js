@@ -115,7 +115,7 @@
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(D.unitLabel || "")}</span></div>
           ${rows}
         </div>
-        <img class="lb-card" src="${esc(race.image)}" alt="${esc(race.name)}">
+        <img class="lb-card" src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">
       </div>
     </div>`;
 
