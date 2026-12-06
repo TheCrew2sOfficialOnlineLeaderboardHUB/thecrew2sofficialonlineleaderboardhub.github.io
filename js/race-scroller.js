@@ -15,10 +15,27 @@
   /* ---------- race tiles ---------- */
   const label = r => String(r.sheetEvent || r.name).replace(/"/g, "&quot;");
   track.innerHTML = list.map((r, i) =>
-    `<a class="race-tile" href="race.html?race=${encodeURIComponent(r.slug)}" title="${label(r)}">
+    `<a class="race-tile${r.image !== D.placeholder ? " rec-card" : ""}" href="race.html?race=${encodeURIComponent(r.slug)}" title="${label(r)}">
        <img src="${r.image}" alt="${label(r)}" loading="${i < 8 ? "eager" : "lazy"}" draggable="false">
        ${r.image === D.placeholder ? `<span class="race-num">${i + 1}</span>` : ""}
      </a>`).join("");
+
+  /* ---------- world records on the event panels (live from The Big Sheet) ---------- */
+  if (typeof SHEET_SYNC !== "undefined") {
+    const tiles = track.querySelectorAll(".race-tile");
+    list.forEach((r, i) => {
+      if (r.image === D.placeholder || !r.sheetEvent) return;
+      SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events").then(rec => {
+        let t = rec && rec.time ? String(rec.time) : "";
+        t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
+        if (!t) return;
+        const span = document.createElement("span");
+        span.className = "rec-text" + (t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
+        span.textContent = t;
+        tiles[i].appendChild(span);
+      }).catch(() => {});
+    });
+  }
 
   /* ---------- scroll bar ---------- */
   const maxScroll = () => viewport.scrollWidth - viewport.clientWidth;

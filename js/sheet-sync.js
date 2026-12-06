@@ -96,7 +96,12 @@ const SHEET_SYNC = (function () {
     return { rows, links };
   }
 
-  async function loadSheet(tab) {
+  const inflight = {};   // one download per tab even when many events ask at once (events pages)
+  function loadSheet(tab) {
+    if (!inflight[tab]) inflight[tab] = loadSheetNow(tab).finally(() => setTimeout(() => { delete inflight[tab]; }, CACHE_MS));
+    return inflight[tab];
+  }
+  async function loadSheetNow(tab) {
     const CACHE_KEY = "tc2-sheet-v3-" + tab;
     try {
       const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");

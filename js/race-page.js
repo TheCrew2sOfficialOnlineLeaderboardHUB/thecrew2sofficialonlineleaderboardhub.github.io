@@ -83,6 +83,14 @@
     return `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span><b>${level}</b> ${esc(p.car)}`;
   }
 
+  /* The record written into the panel picture's "WORLD RECORD:" line, styled like the game:
+     one value only (first unit for two-unit results), points end in "PTS". */
+  function panelRecord(t) {
+    t = String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
+    if (!t) return "";
+    return `<span class="rec-text${t.length > 15 ? " longer" : t.length > 12 ? " long" : ""}">${esc(t)}</span>`;
+  }
+
   function render(players) {
     const top = players[0];
     const rows = players.map((p, i) => `
@@ -115,7 +123,9 @@
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(D.unitLabel || "")}</span></div>
           ${rows}
         </div>
-        <img class="lb-card" src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">
+        ${race.image !== D.placeholder
+          ? `<div class="lb-card rec-card"><img src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">${panelRecord(top.time)}</div>`
+          : `<img class="lb-card" src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">`}
       </div>
     </div>`;
 
