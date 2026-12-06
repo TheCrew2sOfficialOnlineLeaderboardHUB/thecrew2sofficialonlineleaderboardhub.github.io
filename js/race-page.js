@@ -27,6 +27,14 @@
   const back = document.querySelector(".back-btn");
   const cameFromBosses = /\/bosses\.html(\?|#|$)/.test(document.referrer || "");
   if (back) back.href = cameFromBosses ? "bosses.html" : D.eventsPage;
+  // breadcrumb on the new layout: Home > (Bosses or the events page) > this race
+  const crumbs = document.getElementById("raceCrumbs");
+  if (crumbs) {
+    const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const mid = cameFromBosses ? ["Bosses", "bosses.html"] : [D.tab === "Skills" ? race.name.replace(/\s*\d+$/, "") + "s" : D.label + " Events", D.eventsPage];
+    if (D.boss && !cameFromBosses) mid[0] = { "street-race.html": "Street Racing", "offroad.html": "Offroad", "freestyle.html": "Freestyle", "pro-racing.html": "Pro Racing", "live-xtrem-events.html": "Live Xtrem" }[D.eventsPage] || D.label;
+    crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${mid[1]}">${esc2(mid[0])}</a><span>›</span>${esc2(race.name)}`;
+  }
   // discipline colour for the corners and the badge (Street yellow unless set)
   const root = document.documentElement.style;
   if (D.accent) root.setProperty("--accent", D.accent);

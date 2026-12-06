@@ -390,3 +390,28 @@ html:has(body.hn) { overflow-x: clip; }
 @media (max-width: 520px) { .dp-top { gap: 10px 14px; } .dp-top .crumbs { flex-basis: auto; flex: 1 1 200px; } }
 .crumbs a, .crumbs span { display: inline-block; }   /* lets long breadcrumbs wrap between steps */
 .dp-back { color: var(--db, var(--da, var(--dc, #ffdb19))) !important; }   /* --db: BACK colour (white on Live Xtrem, Bosses, Other Sheets, Credits) */
+/* dark pages (Other Sheets, Credits): glows + moving stripes behind the content */
+.dp-main > .bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.dp-main > .bg canvas { position: absolute; inset: 0; display: block; }
+.dp-main > .wrap, .dp-main > section, .dp-main > p, .dp-main > div:not(.bg) { position: relative; z-index: 1; }
+.dp-main.dark::before { display: none; }
+.dp-main .sheets-note { margin: 0 0 22px; }
+/* dark pages: lighter count boxes, slanted section headings, name underlines back */
+.dp-main.dark .dp-stats div { background: #262a2f; border-top: 3px solid #ffffff; }
+.dp-main.dark .cr-title { font: italic 700 clamp(30px, 3.4vw, 52px)/1 'Oswald', sans-serif; letter-spacing: .01em; margin: 26px 0 18px; display: flex; align-items: center; gap: 16px; text-align: left; }
+.dp-main.dark .cr-title::before { content: ""; width: 46px; height: 30px; flex: none; background: repeating-linear-gradient(90deg, #ffcf1a 0 6px, transparent 6px 10px, #fb841d 10px 16px, transparent 16px 20px, #fd2375 20px 26px, transparent 26px 30px, #29cbf2 30px 36px, transparent 36px); transform: skewX(-22deg); }
+.dp-main.dark .cr-title br { display: none; }
+.dp-main.dark .credits { align-items: center; }
+.hn .cr-name { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; font-family: 'Oswald', sans-serif; font-weight: 700; }
+.dp-main.dark .sheets-note { font: 600 18px 'Inter', sans-serif; text-align: center; color: #e8eaed; }
+.dp-main.dark .sheets-note a { color: #fff; text-decoration: underline; }
+@media (max-width: 520px) { .dp-main.dark .cr-title { font-size: 26px; } .dp-main.dark .cr-title::before { width: 30px; height: 20px; } }
+
+/* ===== Leaderboards: new top bar + footer, the game-style leaderboard unchanged ===== */
+.page-race.hn .stage.race-strip { background: #fff; margin: 0; padding: 0; min-height: 0; position: relative; z-index: 5; overflow: visible; }
+.page-race.hn .race-strip .dp-top { position: relative; z-index: 2; padding-top: 18px; padding-bottom: 18px; }
+.page-race.hn .race-strip .crumbs { color: #1d1f21; opacity: .8; }
+.page-race.hn .race-strip::before { width: calc(330 * var(--u)); }
+.page-race.hn .dp-back { color: var(--back, var(--accent, #ffd41b)) !important; position: static; transform: none; width: auto; height: auto; border: 0; font-size: 15px; }
+.page-race.hn .lb-wrap { background: #fff; }
+.page-race.hn footer.hn-foot { margin-top: 0; }
