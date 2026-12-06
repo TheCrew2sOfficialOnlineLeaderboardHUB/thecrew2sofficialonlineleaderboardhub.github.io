@@ -123,7 +123,7 @@
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(D.unitLabel || "")}</span></div>
           ${rows}
         </div>
-        ${race.image !== D.placeholder
+        ${race.image !== "images/race-placeholder.jpg" && (race.image !== D.placeholder || D.boss)
           ? `<div class="lb-card rec-card"><img src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">${panelRecord(top.time)}</div>`
           : `<img class="lb-card" src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">`}
       </div>

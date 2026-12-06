@@ -612,3 +612,8 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 }
 .rec-card .rec-text.long { font-size: 5.45cqw; letter-spacing: 0; }
 .rec-card .rec-text.longer { font-size: 5.05cqw; letter-spacing: 0; }
+/* boss tiles: one record line for the normal picture, one for the hover picture */
+.tile .rec-text { z-index: 2; transition: opacity .15s; }
+.tile .rec-text.on-hover { opacity: 0; }
+.tile:hover .rec-text.on-hover, .tile:focus-visible .rec-text.on-hover { opacity: 1; }
+.tile:hover .rec-text.on-base, .tile:focus-visible .rec-text.on-base { opacity: 0; }

@@ -1,0 +1,39 @@
+/* Boss race tiles (Street Racing, Offroad, Freestyle, Pro Racing and Bosses pages):
+   writes the live world record from The Big Sheet into the blank "WORLD RECORD:" line
+   of the boss panel, on the normal picture and on the hover picture. */
+(function () {
+  if (typeof SHEET_SYNC === "undefined" || typeof RACES === "undefined") return;
+  // Where the record line sits in each picture: top and height as a share of the picture's height
+  const LINE = {
+    "images/sr-keys-to-the-city.jpg":        [906, 48, 1129],
+    "images/sr-keys-to-the-city-select.jpg": [908, 47, 1151],
+    "images/boss-the-switch.jpg":            [906, 48, 1129],
+    "images/boss-the-switch-select.jpg":     [913, 49, 1158],
+    "images/boss-mutual-benefit.jpg":        [903, 48, 1125],
+    "images/boss-mutual-benefit-select.jpg": [911, 48, 1154],
+    "images/boss-beat-the-duke.jpg":         [907, 48, 1129],
+    "images/boss-beat-the-duke-select.jpg":  [905, 48, 1144]
+  };
+  const clean = t => String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
+  document.querySelectorAll('a.tile[href^="race.html?race="]').forEach(tile => {
+    const slug = new URL(tile.href, location.href).searchParams.get("race");
+    const race = RACES.find(r => r.slug === slug);
+    const D = race && DISCIPLINES[race.discipline];
+    if (!D || !D.boss || !race.sheetEvent) return;
+    SHEET_SYNC.getRecord(D.section, race.sheetEvent, D.tab || "Events").then(rec => {
+      const t = clean(rec && rec.time);
+      if (!t) return;
+      tile.classList.add("rec-card");
+      tile.querySelectorAll("img").forEach(img => {
+        const line = LINE[img.getAttribute("src").split("?")[0]];
+        if (!line) return;
+        const span = document.createElement("span");
+        span.className = "rec-text" + (t.length > 15 ? " longer" : t.length > 12 ? " long" : "") + (img.classList.contains("hover") ? " on-hover" : " on-base");
+        span.style.top = (line[0] / line[2] * 100) + "%";
+        span.style.height = (line[1] / line[2] * 100) + "%";
+        span.textContent = t;
+        tile.appendChild(span);
+      });
+    }).catch(() => {});
+  });
+})();
