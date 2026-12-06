@@ -17,6 +17,7 @@
     else if (k === "events") el.textContent = fmt(Object.values(FAM).reduce((n, f) => n + count(f.d), 0));
     else if (f) el.textContent = fmt(count([...f.d, ...f.s, f.b]));
   });
+  document.querySelectorAll("[data-disc]").forEach(el => el.textContent = count([el.dataset.disc]));
   document.querySelectorAll("[data-events]").forEach(el => el.textContent = count(FAM[el.dataset.events].d));
   document.querySelectorAll("[data-skills]").forEach(el => el.textContent = count(FAM[el.dataset.skills].s));
 })();
