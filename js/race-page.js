@@ -13,7 +13,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const slug = new URLSearchParams(location.search).get("race");
   const races = typeof RACES !== "undefined" ? RACES : [];
-  const race = races.find(r => r.slug === slug);
+  const race = races.find(r => r.slug === slug) || races.find(r => r.oldSlug === slug);   // old numbered links still work
+  if (race && race.slug !== slug) history.replaceState(null, "", "race.html?race=" + encodeURIComponent(race.slug) + location.hash);
   const box = document.getElementById("content");
 
   if (!race) {

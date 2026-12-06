@@ -709,3 +709,20 @@ const RACES = [
   { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 4", slug: "pro-racing-mad-skills-4", image: "images/pr-mad.jpg", sheetEvent: "Storm One" },
   { discipline: "pro-racing-mad-skills", name: "Pro Racing Mad Skill 5", slug: "pro-racing-mad-skills-5", image: "images/pr-mad.jpg", sheetEvent: "The Mega Jump" },
 ];
+
+/* ---------- Readable addresses ----------
+   Each leaderboard's address uses its event name, e.g. race.html?race=hypercar-<event-name>.
+   The old numbered address (hypercar-1) is kept as oldSlug, and those links still work (they redirect). */
+(function () {
+  const slugify = t => String(t).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const used = new Set();
+  for (const r of RACES) {
+    r.oldSlug = r.slug;
+    if (DISCIPLINES[r.discipline].boss && r.discipline !== "live-xtrem") { used.add(r.slug); continue; }  // bosses already use their names
+    const ev = slugify(r.sheetEvent);
+    let s = ev.startsWith(r.discipline) ? ev : r.discipline + "-" + ev;
+    for (let n = 2; used.has(s); n++) s = s.replace(/-\d+$/, "") + "-" + n;   // same event name twice in a discipline
+    used.add(s); r.slug = s;
+  }
+})();

@@ -4,9 +4,10 @@
 const FLAG = { LOOP: 2.4, COLS: 36, ROWS: 8, AMP: 0.045, WAVES: 1, OVERSCAN: 1.14 };
 const _flagShade = document.createElement("canvas");   // smooth light/shadow layer (one pixel per grid point, stretched with smoothing)
 const _flagSrc = new WeakMap();                         // the logo upscaled once, for smoother pieces
-function drawFlag(ctx, img, W, H, t, grid) {      // grid: pieces across and down (finer for the exported icon)
+function drawFlag(ctx, img, W, H, t, grid, env) {   // grid: pieces (finer for the icon); env: 0 = flat logo, 1 = full wave
   const COLS = grid || FLAG.COLS, ROWS = grid || FLAG.ROWS;   // folds run across, so few pieces are needed top to bottom
-  const S = Math.max(W, H) * FLAG.OVERSCAN;           // logo drawn a little bigger than the box so the waves never show an edge
+  if (env === undefined) env = 1;
+  const S = Math.max(W, H) * (1 + (FLAG.OVERSCAN - 1) * env);   // logo drawn a little bigger than the box so the waves never show an edge
   const x0 = (W - S) / 2, y0 = (H - S) / 2, cw = S / COLS, ch = S / ROWS, TAU = Math.PI * 2;
   let src = _flagSrc.get(img);
   if (!src) { src = document.createElement("canvas"); src.width = src.height = 1024; const g = src.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, 1024, 1024); _flagSrc.set(img, src); }
@@ -16,9 +17,9 @@ function drawFlag(ctx, img, W, H, t, grid) {      // grid: pieces across and dow
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
     const u = i / COLS, v = j / ROWS, reach = 0.55 + 0.45 * u;   // the wind side moves a bit more
     const ph = TAU * (u * FLAG.WAVES - t / FLAG.LOOP) + v * 1.1, k = j * n + i;
-    DX[k] = -0.022 * S * reach * (1 - Math.cos(ph));              // cloth pulls in as it folds
-    DY[k] = FLAG.AMP * S * reach * Math.sin(ph) + 0.012 * S * reach * Math.sin(2 * ph + 1.3);
-    SL[k] = Math.cos(ph) * reach;                                 // slope, for light and shadow
+    DX[k] = -0.022 * S * reach * (1 - Math.cos(ph)) * env;        // cloth pulls in as it folds
+    DY[k] = (FLAG.AMP * S * reach * Math.sin(ph) + 0.012 * S * reach * Math.sin(2 * ph + 1.3)) * env;
+    SL[k] = Math.cos(ph) * reach * env;                           // slope, for light and shadow
   }
   ctx.clearRect(0, 0, W, H);
   for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) {
