@@ -97,7 +97,7 @@ const menuBtn = document.getElementById("menuBtn");
           <button class="dz-head" aria-expanded="${inGroup(d)}" aria-controls="dz${i}"><span>${d.name.toUpperCase()}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="dz-body" id="dz${i}"><div>
             ${link(["Overview", d.url], "dz-main")}
-            <p class="dz-label">Events</p>${d.events.map(e => link(e)).join("")}
+            <p class="dz-label">Disciplines</p>${d.events.map(e => link(e)).join("")}
             <p class="dz-label"><a href="${d.skills}">Skills</a></p>${d.skillPages.map(e => link(e)).join("")}
             <p class="dz-label">Boss</p>${link(d.boss)}
           </div></div>
