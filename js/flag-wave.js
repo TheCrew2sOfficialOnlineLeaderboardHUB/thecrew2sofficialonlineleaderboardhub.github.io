@@ -39,6 +39,16 @@ function drawFlag(ctx, img, W, H, t, grid) {      // grid: pieces across and dow
   ctx.drawImage(_flagShade, x0 - cw / 2, y0 - ch / 2, S + cw, S + ch);
 }
 document.querySelectorAll(".flag-canvas").forEach(cv => {
+  if (typeof runWhenVisible === "function" && cv.dataset.hd) {
+    const hd = new Image();
+    hd.onload = () => { if (!flagGL(cv, hd)) canvasFlag(cv); };
+    hd.onerror = () => canvasFlag(cv);
+    hd.src = cv.dataset.hd;
+    return;
+  }
+  canvasFlag(cv);
+});
+function canvasFlag(cv) {
   const ctx = cv.getContext("2d"), img = new Image(), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W, H;
   img.src = cv.dataset.src;
@@ -55,4 +65,61 @@ document.querySelectorAll(".flag-canvas").forEach(cv => {
     else (function loop(t) { frame(t); requestAnimationFrame(loop); })(performance.now());
   }
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); frame(performance.now()); }, 150); });
-});
+}
+
+/* ---------- Sharper, faster version on the graphics card (WebGL) ----------
+   The logo is one smooth surface, bent by the same wave as above and lit by the folds,
+   drawn at the screen's full sharpness. Falls back to the canvas version if WebGL isn't available. */
+function flagGL(cv, src) {
+  const gl = cv.getContext("webgl", { premultipliedAlpha: false, antialias: true });
+  if (!gl) return false;
+  const VS = `attribute vec2 uv; uniform float t, loop, amp, waves; uniform vec2 box; uniform float S;
+    varying vec2 vUv; varying float vSl;
+    void main() {
+      float reach = 0.55 + 0.45 * uv.x, TAU = 6.2831853;
+      float ph = TAU * (uv.x * waves - t / loop) + uv.y * 1.1;
+      float dx = -0.022 * S * reach * (1.0 - cos(ph));
+      float dy = amp * S * reach * sin(ph) + 0.012 * S * reach * sin(2.0 * ph + 1.3);
+      vec2 p = (box - vec2(S)) * 0.5 + uv * S + vec2(dx, dy);
+      vUv = uv; vSl = cos(ph) * reach;
+      gl_Position = vec4(p.x / box.x * 2.0 - 1.0, 1.0 - p.y / box.y * 2.0, 0.0, 1.0);
+    }`;
+  const FS = `precision mediump float; uniform sampler2D tex; varying vec2 vUv; varying float vSl;
+    void main() {
+      vec3 c = texture2D(tex, vUv).rgb;
+      c = vSl > 0.0 ? mix(c, vec3(1.0), vSl * 0.16) : mix(c, vec3(0.0), -vSl * 0.32);
+      gl_FragColor = vec4(c, 1.0);
+    }`;
+  const sh = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return false;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+  gl.useProgram(prog);
+  const N = 64, uv = [], idx = [];                    // 64 x 64 smooth mesh (trivial for a graphics card)
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) uv.push(i / N, j / N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "uv"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  const U = n => gl.getUniformLocation(prog, n);
+  gl.uniform1f(U("loop"), FLAG.LOOP); gl.uniform1f(U("amp"), FLAG.AMP); gl.uniform1f(U("waves"), FLAG.WAVES);
+  let W = 0, H = 0;
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), box = cv.parentElement;
+    W = box.clientWidth; H = box.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px";
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U("box"), W, H); gl.uniform1f(U("S"), Math.max(W, H) * FLAG.OVERSCAN);
+  }
+  function frame(ms) { gl.uniform1f(U("t"), ms / 1000); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0); }
+  size(); frame(performance.now());
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still) runWhenVisible(cv.parentElement, 30, frame);
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); frame(performance.now()); }, 150); });
+  return true;
+}
