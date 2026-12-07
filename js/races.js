@@ -621,15 +621,15 @@ const RACES = [
   { discipline: "touring-car", name: "Touring Car 43", slug: "touring-car-43", image: "images/touring-car-serial-jumpers.jpg", sheetEvent: "Serial Jumpers" },
 
   // ----- Air Race (9) -----
-  { discipline: "air-race", name: "Air Race 1", slug: "air-race-1", image: "images/pr-air-race.jpg", sheetEvent: "Marina Del Ray" },
-  { discipline: "air-race", name: "Air Race 2", slug: "air-race-2", image: "images/pr-air-race.jpg", sheetEvent: "Black Mount" },
-  { discipline: "air-race", name: "Air Race 3", slug: "air-race-3", image: "images/pr-air-race.jpg", sheetEvent: "Rockies" },
-  { discipline: "air-race", name: "Air Race 4", slug: "air-race-4", image: "images/pr-air-race.jpg", sheetEvent: "Jersey City" },
-  { discipline: "air-race", name: "Air Race 5", slug: "air-race-5", image: "images/pr-air-race.jpg", sheetEvent: "The Delivery" },
-  { discipline: "air-race", name: "Air Race 6", slug: "air-race-6", image: "images/pr-air-race.jpg", sheetEvent: "Daytona" },
-  { discipline: "air-race", name: "Air Race 7", slug: "air-race-7", image: "images/pr-air-race.jpg", sheetEvent: "Navajo Trail" },
-  { discipline: "air-race", name: "Air Race 8", slug: "air-race-8", image: "images/pr-air-race.jpg", sheetEvent: "Arch Park Trail" },
-  { discipline: "air-race", name: "Air Race 9", slug: "air-race-9", image: "images/pr-air-race.jpg", sheetEvent: "Viva Flight Vegas" },
+  { discipline: "air-race", name: "Air Race 1", slug: "air-race-1", image: "images/air-race-marina-del-ray.jpg", sheetEvent: "Marina Del Ray" },
+  { discipline: "air-race", name: "Air Race 2", slug: "air-race-2", image: "images/air-race-black-mount.jpg", sheetEvent: "Black Mount" },
+  { discipline: "air-race", name: "Air Race 3", slug: "air-race-3", image: "images/air-race-rockies.jpg", sheetEvent: "Rockies" },
+  { discipline: "air-race", name: "Air Race 4", slug: "air-race-4", image: "images/air-race-jersey-city.jpg", sheetEvent: "Jersey City" },
+  { discipline: "air-race", name: "Air Race 5", slug: "air-race-5", image: "images/air-race-the-delivery.jpg", sheetEvent: "The Delivery" },
+  { discipline: "air-race", name: "Air Race 6", slug: "air-race-6", image: "images/air-race-daytona.jpg", sheetEvent: "Daytona" },
+  { discipline: "air-race", name: "Air Race 7", slug: "air-race-7", image: "images/air-race-navajo-trail.jpg", sheetEvent: "Navajo Trail" },
+  { discipline: "air-race", name: "Air Race 8", slug: "air-race-8", image: "images/air-race-arch-park-trail.jpg", sheetEvent: "Arch Park Trail" },
+  { discipline: "air-race", name: "Air Race 9", slug: "air-race-9", image: "images/air-race-viva-flight-vegas.jpg", sheetEvent: "Viva Flight Vegas" },
 
   // ----- Alpha GP (24) -----
   { discipline: "alpha-gp", name: "Alpha GP 1", slug: "alpha-gp-1", image: "images/pr-alpha-gp.jpg", sheetEvent: "Jersey City" },
