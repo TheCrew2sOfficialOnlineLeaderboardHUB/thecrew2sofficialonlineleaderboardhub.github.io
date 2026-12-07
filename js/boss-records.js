@@ -9,7 +9,11 @@
     "images/sr-keys-to-the-city-select.jpg": [908, 47, 1151],
     "images/boss-the-switch.jpg":            [906, 48, 1129],
     "images/boss-the-switch-select.jpg":     [913, 49, 1158],
+    "images/or-the-switch.jpg":              [906, 48, 1129],
+    "images/or-the-switch-select.jpg":       [913, 49, 1158],
     "images/boss-mutual-benefit.jpg":        [903, 48, 1125],
+    "images/fs-mutual-benefit.jpg":          [903, 48, 1125],
+    "images/fs-mutual-benefit-select.jpg":   [911, 48, 1154],
     "images/boss-mutual-benefit-select.jpg": [911, 48, 1154],
     "images/boss-beat-the-duke.jpg":         [907, 48, 1129],
     "images/boss-beat-the-duke-select.jpg":  [905, 48, 1144]
