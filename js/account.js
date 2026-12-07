@@ -125,6 +125,7 @@
         <div class="ac-cols">
           <section>
             <div id="claimsBox"></div>
+            <div id="tiesBox"></div>
             <div id="publicBox"></div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
@@ -146,9 +147,10 @@
         </div>`;
 
       if (typeof HUB_CLAIMS !== "undefined") {
-        HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user });
+        HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user, profile });
         HUB_CLAIMS.adminLink(page.querySelector("#adminBox"), { sb });
         HUB_CLAIMS.mountProfileEdit(page.querySelector("#publicBox"), { sb, user, profile });
+        HUB_CLAIMS.mountTies(page.querySelector("#tiesBox"), { sb, user });
       }
       const saved = page.querySelector(".ac-saved");
       let timer;

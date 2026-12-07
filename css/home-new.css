@@ -671,3 +671,16 @@ a.pf-btn{text-decoration:none;display:inline-flex;align-items:center}
 .pp-group h3 i{font:700 12px/1 'Montserrat',sans-serif;font-style:normal;background:#2b2f33;padding:3px 7px;margin-left:6px;vertical-align:middle}
 #profilePage{padding-bottom:40px}
 @media (max-width:600px){.pp-stats{gap:8px}.pp-stats div{padding:12px}.pp-stats b{font-size:30px}.pp-stats span{font-size:10px}}
+
+/* ===== Tied records ===== */
+.cl-form select{background:#121416;border:1px solid #3a3f44;color:#fff;font:500 15px/1.2 'Inter',sans-serif;padding:11px 12px;width:100%;box-sizing:border-box;text-transform:none;letter-spacing:0}
+.cl-form select:focus{outline:2px solid #5865f2;border-color:transparent}
+.cl-form select optgroup{color:#ffcf1a;background:#1b1e21}.cl-form select option{color:#fff;background:#121416}
+a.ti-name{text-decoration:none;font-size:19px}a.ti-name:hover{text-decoration:underline}
+#tiesBox{margin-top:8px}
+#adminPage .pf-h a{margin-left:18px}
+.cl-claim .cl-chip{font-size:13px;margin-left:6px;vertical-align:middle}
+.cl-main{font:700 11px/1 'Montserrat',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffcf1a;padding:5px 0}
+.cl-makemain{background:none;border:1px solid #ffcf1a;color:#ffcf1a;font:600 12px/1 'Inter',sans-serif;padding:6px 9px;cursor:pointer}
+.cl-makemain:hover{background:#ffcf1a;color:#121416}
+.cl-cap{margin:0;color:#ffcf1a;font-size:14px;font-weight:600}

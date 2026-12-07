@@ -191,7 +191,9 @@ const SHEET_SYNC = (function () {
       if (isHeader) { cols = { event: labels.findIndex(l => l === "event" || l === "skill"), owner: labels.indexOf("owner") }; continue; }
       if (!cols || !section || cols.owner < 0) continue;
       const event = (r[cols.event] || "").replace(/:\s*$/, "").trim(), name = (r[cols.owner] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
-      if (event && name && !/^too many ties$/i.test(name)) out.push({ name, section, event, tab, place: 1 });
+      // "Too many ties": nobody named. Kept as an open tie that verified players can request on the account page.
+      if (event && /^too many ties$/i.test(name)) out.push({ name: "", open: true, section, event, tab, place: 1 });
+      else if (event && name) out.push({ name, section, event, tab, place: 1 });
     }
     return out;
   }

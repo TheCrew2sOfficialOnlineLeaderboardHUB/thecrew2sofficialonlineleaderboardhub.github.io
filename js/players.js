@@ -27,10 +27,28 @@ const HUB_PLAYERS = (function () {
     })();
     return linkedP;
   }
-  const forget = () => { linkedP = null; try { sessionStorage.removeItem(CACHE); } catch (e) {} };
+  const forget = () => { linkedP = null; tiesP = null; allP = null; openP = null; try { sessionStorage.removeItem(CACHE); } catch (e) {} };
 
-  /* Every leaderboard entry, each with the race it belongs to (for links). */
-  let allP = null;
+  /* Approved tie requests: [{ race_slug, player_name, name_key, user_id }] */
+  let tiesP = null;
+  function approvedTies() {
+    if (tiesP) return tiesP;
+    tiesP = (async () => {
+      if (!cfg.url || !cfg.anonKey) return [];
+      try {
+        const res = await fetch(cfg.url + "/rest/v1/rpc/approved_ties", {
+          method: "POST", headers: { apikey: cfg.anonKey, "Content-Type": "application/json" }, body: "{}" });
+        return res.ok ? await res.json() : [];
+      } catch (e) { return []; }
+    })();
+    return tiesP;
+  }
+
+  /* Every leaderboard entry, each with the race it belongs to (for links).
+     Records marked "Too many ties" are kept apart in openTies(); approved tie requests for them are
+     added back as tied world records for that player (only while the sheet still says "Too many ties"). */
+  let allP = null, openP = null;
+  function openTies() { all(); return openP; }
   function all() {
     if (allP) return allP;
     const norm = s => String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -40,11 +58,21 @@ const HUB_PLAYERS = (function () {
       if (D && r.sheetEvent) byEvent.set([D.tab || "Events", norm(D.section), norm(r.sheetEvent)].join("|"), r);
     });
     // Ties are written "Player1/Player2" on the sheet: each player gets the record under their own name
-    allP = (typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([])).then(list => [].concat(...list.map(e => {
-      const race = byEvent.get([e.tab, norm(e.section), norm(e.event)].join("|")) || null;
-      const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
-      return names.map(n => ({ ...e, name: n, key: key(n), race, tie: names.length > 1 }));
-    })));
+    const raw = (typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([])).then(list => list.map(e =>
+      ({ ...e, race: byEvent.get([e.tab, norm(e.section), norm(e.event)].join("|")) || null })));
+    openP = raw.then(list => list.filter(e => e.open && e.race));
+    allP = Promise.all([raw, approvedTies()]).then(([list, ties]) => {
+      const named = [].concat(...list.filter(e => !e.open).map(e => {
+        const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
+        return names.map(n => ({ ...e, name: n, key: key(n), tie: names.length > 1 }));
+      }));
+      const open = new Map(list.filter(e => e.open && e.race).map(e => [e.race.slug, e]));
+      const tied = ties.filter(t => open.has(t.race_slug)).map(t => {
+        const e = open.get(t.race_slug);
+        return { ...e, open: false, name: t.player_name, key: t.name_key, tie: true };
+      });
+      return named.concat(tied);
+    });
     return allP;
   }
   const recordsFor = k => all().then(list => list.filter(e => e.key === k).sort((a, b) => a.place - b.place));
@@ -62,7 +90,8 @@ const HUB_PLAYERS = (function () {
     m.forEach(p => {
       if (!p.user_id) return;
       const a = by.get(p.user_id) || { user_id: p.user_id, discord_name: p.discord_name, avatar_url: p.avatar_url, names: [] };
-      a.names.push(p.player_name); by.set(p.user_id, a);
+      if (p.is_main) a.names.unshift(p.player_name); else a.names.push(p.player_name);   // main name first
+      by.set(p.user_id, a);
     });
     return [...by.values()];
   });
@@ -78,5 +107,5 @@ const HUB_PLAYERS = (function () {
     return rows[0] || null;
   }
 
-  return { key, linked, forget, all, recordsFor, names, accounts, profile, profileUrl };
+  return { key, linked, forget, all, openTies, recordsFor, names, accounts, profile, profileUrl };
 })();
