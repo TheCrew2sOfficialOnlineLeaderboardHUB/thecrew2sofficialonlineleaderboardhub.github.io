@@ -1,0 +1,29 @@
+name: Record watch
+# Every 10 minutes: check The Big Sheet for new world records and update the homepage list.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: record-watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/record-watch.js
+      - name: Save changes
+        run: |
+          git config user.name "record-watch"
+          git config user.email "record-watch@users.noreply.github.com"
+          git add data/records-state.json data/recent-records.json
+          if git diff --cached --quiet -- data/recent-records.json; then
+            echo "No new records"
+            git diff --cached --quiet || { git commit -m "Update record snapshot" -q && git push -q; }
+          else
+            git commit -m "New world records" -q && git push -q
+          fi
