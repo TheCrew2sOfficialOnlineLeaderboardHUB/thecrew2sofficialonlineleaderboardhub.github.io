@@ -4,12 +4,13 @@
 (function () {
   const cfg = typeof HUB_ACCOUNTS !== "undefined" ? HUB_ACCOUNTS : {};
   const page = document.getElementById("accountPage");
+  const adminPage = document.getElementById("adminPage");   // admin.html: claim review
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const resetToDefaults = () => { if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS, { reload: !page }); };
+  const resetToDefaults = () => { if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS, { reload: !page && !document.getElementById("adminPage") }); };
   if (!cfg.url || !cfg.anonKey) {
     resetToDefaults();      // no accounts: everyone sees the defaults (both units, animations on)
-    if (page) page.innerHTML = `<div class="ac-box"><h2>Accounts are coming soon</h2><p>Sign in with Discord isn't switched on yet.</p></div>`;
+    if (page || adminPage) (page || adminPage).innerHTML = `<div class="ac-box"><h2>Accounts are coming soon</h2><p>Sign in with Discord isn't switched on yet.</p></div>`;
     return;
   }
 
@@ -38,7 +39,7 @@
       const c = m.custom_claims || {};
       return {
         name: c.global_name || m.full_name || m.name || m.preferred_username || "Player",
-        handle: m.preferred_username || m.user_name || m.name || "",
+        handle: (m.preferred_username || m.user_name || m.name || "").replace(/#0$/, ""),
         avatar: m.avatar_url || m.picture || ""
       };
     }
@@ -87,12 +88,13 @@
       if (user) {
         try {
           profile = await loadProfile(user);
-          HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !refresh.done });   // the account's settings win
+          HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
         } catch (e) { console.warn("Account not loaded", e); }
       }
       if (!user) resetToDefaults();   // signed out: back to the defaults (both units)
       refresh.done = true;
       if (page) drawPage(user, profile);
+      if (adminPage && typeof HUB_CLAIMS !== "undefined") HUB_CLAIMS.mountAdmin(adminPage, { sb, user, signIn });
     }
     sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") refresh(); });
     refresh();
@@ -104,7 +106,7 @@
           <h2>Sign in with Discord</h2>
           <p>Create your Leaderboard HUB account in one click with your Discord account. No new password, and your settings follow you to every device.</p>
           <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button>
-          <p class="ac-small">We only keep your Discord name, avatar and your settings. <a href="privacy.html">Privacy</a></p></div>`;
+          <p class="ac-small">We only keep your Discord name, avatar, your settings and any leaderboard names you claim. <a href="privacy.html">Privacy</a></p></div>`;
         page.querySelector(".ac-discord").onclick = signIn;
         return;
       }
@@ -122,6 +124,7 @@
         </div>
         <div class="ac-cols">
           <section>
+            <div id="claimsBox"></div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
@@ -131,15 +134,20 @@
             </div>
           </section>
           <aside>
+            <div id="adminBox"></div>
             <div class="pf-h"><h2>Your account</h2></div>
             <div class="pf-box ac-info">
-              <p>Your account keeps your Discord name, avatar and the settings on this page. Nothing is posted to Discord.</p>
+              <p>Your account keeps your Discord name, avatar, the settings on this page and the leaderboard names you claim. Nothing is posted to Discord.</p>
               <p><a href="privacy.html">Privacy: what's stored and why</a></p>
               <button type="button" class="ac-delete" data-act="delete">Delete my account</button>
             </div>
           </aside>
         </div>`;
 
+      if (typeof HUB_CLAIMS !== "undefined") {
+        HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user });
+        HUB_CLAIMS.adminLink(page.querySelector("#adminBox"), { sb });
+      }
       const saved = page.querySelector(".ac-saved");
       let timer;
       async function save(next) {

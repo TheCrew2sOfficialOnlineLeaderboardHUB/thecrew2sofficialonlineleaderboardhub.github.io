@@ -586,3 +586,65 @@ html.still .d-speed i,html.still .live-dot,html.still .live-dot::after,html.stil
 .ac-actions button{font:700 13px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:13px 18px;border:0;cursor:pointer}
 .ac-cancel{background:#2b2f33;color:#fff}.ac-cancel:hover{background:#3a3f44}
 .ac-confirm{background:#e5484d;color:#fff}.ac-confirm:hover{background:#c93a3f}.ac-confirm:disabled{opacity:.6;cursor:default}
+
+/* ===== Claimed leaderboard names (account page) and claim review (admin.html) ===== */
+.cl-box{display:grid;gap:14px}
+.cl-intro{margin:0;color:#c9ced3;font-size:14px;line-height:1.5}
+.cl-tick,.lb-verified{color:#2fd36b}
+.cl-dim{color:#8a9096;font-size:14px;margin:0}
+.cl-list{display:grid;gap:10px}
+.cl-item{background:#24282c;border-left:4px solid #ffcf1a;padding:12px 14px;display:grid;gap:6px}
+.cl-item.s-approved,.cl-card.s-approved{border-left-color:#2fd36b}
+.cl-item.s-rejected,.cl-card.s-rejected{border-left-color:#e13b3b}
+.cl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cl-name{font:italic 700 22px/1 'Oswald',sans-serif;color:#fff;text-transform:none}
+.cl-st{font:700 11px/1 'Montserrat',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;background:#ffcf1a;color:#121416}
+.s-approved .cl-st{background:#2fd36b;color:#0e2a18}.s-rejected .cl-st{background:#e13b3b;color:#fff}
+.cl-remove{margin-left:auto;background:none;border:1px solid #3a3f44;color:#c9ced3;font:600 12px/1 'Inter',sans-serif;padding:7px 10px;cursor:pointer}
+.cl-remove:hover{border-color:#e13b3b;color:#fff}.cl-remove.sure{background:#e13b3b;border-color:#e13b3b;color:#fff}
+.cl-meta{color:#aeb4ba;font-size:13px}
+.cl-note{color:#fff;font-size:13px;background:#1b1e21;padding:8px 10px}
+.cl-warn{color:#ffb4b4;font-size:13px;font-weight:600}
+.cl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cl-rest{display:contents}.cl-rest[hidden]{display:none}
+.cl-chip{font:600 12px/1 'Inter',sans-serif;padding:6px 8px;background:#1b1e21;color:#dfe3e7;text-decoration:none;border:1px solid #33383d}
+.cl-chip.wr{border-color:#ffcf1a;color:#ffcf1a}
+a.cl-chip:hover{background:#2b2f33}
+.cl-more{font:700 12px/1 'Inter',sans-serif;padding:6px 8px;background:none;border:1px dashed #4a5056;color:#c9ced3;cursor:pointer}
+.cl-form{display:grid;gap:10px;border-top:1px solid #2b2f33;padding-top:14px}
+.cl-form label{display:grid;gap:6px;color:#fff;font:700 13px/1.2 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.cl-form label small{color:#8a9096;font-weight:600;text-transform:none;letter-spacing:0;margin-left:6px}
+.cl-form input,.cl-notein{background:#121416;border:1px solid #3a3f44;color:#fff;font:500 15px/1.2 'Inter',sans-serif;padding:11px 12px;width:100%;box-sizing:border-box;text-transform:none;letter-spacing:0}
+.cl-form input:focus,.cl-notein:focus{outline:2px solid #5865f2;border-color:transparent}
+.cl-hint{margin:-4px 0 0;font-size:13px;min-height:1em;color:#aeb4ba}
+.cl-hint.good{color:#2fd36b}.cl-hint.bad{color:#ff8a8a}
+.cl-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cl-msg{color:#c9ced3;font-size:13px;margin:0}
+.cl-admin{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#5865f2;color:#fff;text-decoration:none;padding:16px 18px;margin-bottom:18px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.cl-admin b{font:italic 700 22px/1 'Oswald',sans-serif;text-transform:uppercase}
+.cl-admin span{font:700 12px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;background:rgba(0,0,0,.25);padding:6px 9px}
+.cl-admin:hover{background:#4752c4}
+.pf-tag.a{background:#e13b3b}
+/* admin page */
+#adminPage{padding-bottom:40px}
+.cl-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.cl-filter button{font:700 13px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;background:#1b1e21;color:#c9ced3;border:1px solid #2b2f33;cursor:pointer}
+.cl-filter button i{font-style:normal;margin-left:6px;background:#2b2f33;padding:3px 7px;color:#fff}
+.cl-filter button.on{background:#ffcf1a;color:#121416;border-color:#ffcf1a}.cl-filter button.on i{background:#121416}
+.cl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.cl-card{background:#1b1e21;border-left:4px solid #ffcf1a;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.cl-who{display:flex;align-items:center;gap:12px}
+.cl-who img,.cl-who i{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e13b3b;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#fff;flex:none}
+.cl-who b{display:block;color:#fff;font-size:16px}.cl-who small{color:#8a9096;font-size:12px}
+.cl-who .cl-st{margin-left:auto}
+.cl-claim{color:#c9ced3;font-size:14px}.cl-claim b{font:italic 700 24px/1 'Oswald',sans-serif;color:#fff;margin-left:4px}
+.cl-proof{font-size:13px;color:#dfe3e7;word-break:break-word}
+.cl-proof span{display:block;color:#8a9096;font:700 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.cl-proof a{color:#8ea0ff}
+.cl-act{display:flex;gap:8px;flex-wrap:wrap}
+.cl-act .cl-notein{flex:1 1 100%;font-size:13px;padding:9px 10px}
+.cl-act button{font:700 13px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:11px 16px;border:0;cursor:pointer}
+.cl-ok{background:#2fd36b;color:#0e2a18}.cl-no{background:#e13b3b;color:#fff}.cl-back{background:#2b2f33;color:#fff}
+.cl-act button:disabled{opacity:.45;cursor:default}
+.cl-card .cl-msg{color:#ff8a8a}
+@media (max-width:600px){.cl-cards{grid-template-columns:1fr}.cl-name{font-size:19px}}

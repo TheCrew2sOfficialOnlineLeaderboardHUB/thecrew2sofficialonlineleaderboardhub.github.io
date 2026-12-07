@@ -177,6 +177,34 @@ const SHEET_SYNC = (function () {
     return findRecord(rows, sectionName, eventName, links);
   }
 
-  return { getRecord, getPlaces, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  /* Every name on the leaderboards: 1st places from The Big Sheet and places 2-10 from the places
+     sheet -> [{ name, section, event, tab, place }]. Used for claiming names on the account page. */
+  function listRecords(rows, tab) {
+    const out = [];
+    let section = "", cols = null;
+    for (const r of rows) {
+      const filled = r.filter(c => c.trim() !== "");
+      const labels = r.map(norm);
+      const isHeader = (labels.includes("event") || labels.includes("skill")) && labels.includes("owner");
+      const title = filled.find(c => /:\s*$/.test(c));
+      if (!isHeader && title && filled.length <= 2) { section = title.replace(/:\s*$/, "").trim(); continue; }
+      if (isHeader) { cols = { event: labels.findIndex(l => l === "event" || l === "skill"), owner: labels.indexOf("owner") }; continue; }
+      if (!cols || !section || cols.owner < 0) continue;
+      const event = (r[cols.event] || "").replace(/:\s*$/, "").trim(), name = (r[cols.owner] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
+      if (event && name && !/^too many ties$/i.test(name)) out.push({ name, section, event, tab, place: 1 });
+    }
+    return out;
+  }
+  async function getAllNames() {
+    const tabs = ["Events", "Skills"];
+    const big = await Promise.all(tabs.map(t => loadSheet(t).then(d => listRecords(d.rows, t)).catch(() => [])));
+    const places = PLACES_SHEET_ID ? await Promise.all(tabs.map(t => loadPlaces(t).then(rows => rows.map(r => {
+      const place = parseInt(r[2], 10), name = (r[3] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
+      return place >= 2 && place <= 10 && name ? { name, section: (r[0] || "").trim(), event: (r[1] || "").trim(), tab: t, place } : null;
+    }).filter(Boolean)).catch(() => []))) : [];
+    return [].concat(...big, ...places);
+  }
+
+  return { getRecord, getPlaces, getAllNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;

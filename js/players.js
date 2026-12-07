@@ -1,0 +1,58 @@
+/* Leaderboard names linked to Discord accounts (approved claims), plus helpers to find every
+   record held under a name. Works for signed-out visitors too: the linked list is public. */
+const HUB_PLAYERS = (function () {
+  const cfg = typeof HUB_ACCOUNTS !== "undefined" ? HUB_ACCOUNTS : {};
+  // same matching as the database and the record checker: lowercase letters and numbers only
+  const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const CACHE = "hub-linked-v1", CACHE_MS = 5 * 60 * 1000;
+
+  /* Map of name key -> { player_name, discord_name, avatar_url } */
+  let linkedP = null;
+  function linked() {
+    if (linkedP) return linkedP;
+    linkedP = (async () => {
+      if (!cfg.url || !cfg.anonKey) return new Map();
+      try {
+        const c = JSON.parse(sessionStorage.getItem(CACHE) || "null");
+        if (c && Date.now() - c.t < CACHE_MS) return new Map(c.list.map(p => [p.name_key, p]));
+      } catch (e) {}
+      try {
+        const res = await fetch(cfg.url + "/rest/v1/rpc/linked_players", {
+          method: "POST", headers: { apikey: cfg.anonKey, "Content-Type": "application/json" }, body: "{}" });
+        if (!res.ok) throw new Error("linked_players answered " + res.status);
+        const list = await res.json();
+        try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), list })); } catch (e) {}
+        return new Map(list.map(p => [p.name_key, p]));
+      } catch (e) { console.warn("Linked players not loaded", e); return new Map(); }
+    })();
+    return linkedP;
+  }
+  const forget = () => { linkedP = null; try { sessionStorage.removeItem(CACHE); } catch (e) {} };
+
+  /* Every leaderboard entry, each with the race it belongs to (for links). */
+  let allP = null;
+  function all() {
+    if (allP) return allP;
+    const norm = s => String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " ");
+    const byEvent = new Map();
+    (typeof RACES !== "undefined" ? RACES : []).forEach(r => {
+      const D = DISCIPLINES[r.discipline];
+      if (D && r.sheetEvent) byEvent.set([D.tab || "Events", norm(D.section), norm(r.sheetEvent)].join("|"), r);
+    });
+    allP = (typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([])).then(list => list.map(e => {
+      const race = byEvent.get([e.tab, norm(e.section), norm(e.event)].join("|"));
+      return { ...e, key: key(e.name), race: race || null };
+    }));
+    return allP;
+  }
+  const recordsFor = k => all().then(list => list.filter(e => e.key === k).sort((a, b) => a.place - b.place));
+
+  /* Names for the claim box: one entry per name, with how many places it holds */
+  const names = () => all().then(list => {
+    const m = new Map();
+    list.forEach(e => { const x = m.get(e.key) || { name: e.name, key: e.key, count: 0, wr: 0 }; x.count++; if (e.place === 1) x.wr++; m.set(e.key, x); });
+    return [...m.values()].sort((a, b) => b.wr - a.wr || b.count - a.count || a.name.localeCompare(b.name));
+  });
+
+  return { key, linked, forget, all, recordsFor, names };
+})();

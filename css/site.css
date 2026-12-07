@@ -637,3 +637,6 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 .drawer-me .av { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #e13b3b; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; }
 .drawer-close, .drawer-signin, .drawer-me { white-space: nowrap; flex: none; }
 .drawer-top { gap: 8px; }
+
+/* Verified player (claimed name approved): check mark after the name */
+.lb-verified { color: #2fd36b; font-weight: 700; font-size: .72em; margin-left: .3em; position: relative; top: -.1em; }

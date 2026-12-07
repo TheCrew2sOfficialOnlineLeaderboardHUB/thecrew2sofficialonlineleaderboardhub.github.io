@@ -118,15 +118,21 @@
     return `<span class="rec-text${t.length > 15 ? " longer" : t.length > 12 ? " long" : ""}">${esc(t)}</span>`;
   }
 
+  /* Names linked to a Discord account (approved claims): their avatar and a check mark */
+  let LINKS = new Map(), lastBoard = null;
+  const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.key(p.name)) : null;
+  const verifiedMark = l => l ? `<span class="lb-verified" title="Verified player${l.discord_name ? " · Discord: " + esc(l.discord_name) : ""}" aria-label="Verified player">✓</span>` : "";
+
   function render(players) {
+    lastBoard = players;
     const top = players[0];
-    const rows = players.map((p, i) => `
-      <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}">
-        <div class="lb-avatar"><img src="${esc(p.avatar || DEFAULT_AVATAR)}" alt=""></div>
+    const rows = players.map((p, i) => { const l = linkOf(p); return `
+      <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
+        <div class="lb-avatar"><img src="${esc((l && l.avatar_url) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && l.avatar_url ? ' referrerpolicy="no-referrer"' : ""}></div>
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
-            <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
+            <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}${verifiedMark(l)}</span>
             <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
@@ -134,7 +140,7 @@
         <div class="lb-cell lb-platform">${esc((p.platform || "").toUpperCase())}</div>
         <div class="lb-cell lb-summit">${esc((p.summit || "").toUpperCase())}</div>
         <div class="lb-time">${esc(unitsOf(p.time))}</div>
-      </div>`).join("");
+      </div>`; }).join("");
 
     box.innerHTML = `
     <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.name)} leaderboard">
@@ -165,6 +171,7 @@
 
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
+  if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.linked().then(m => { if (m.size) { LINKS = m; render(lastBoard); } });
   if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
     const tab = D.tab || "Events";
     // Places 2-10 from the places sheet (when set up) replace the ones saved in js/races.js
