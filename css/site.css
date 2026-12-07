@@ -492,7 +492,8 @@ footer .right .creator span { color: var(--red); }
 }
 
 /* 1st place with a video link: only the WATCH RUN button opens the run */
-.lb-player { flex: 0 1 auto; }
+/* fixed width = a 15-character name, so WATCH RUN sits in the same spot on every row */
+.lb-player { flex: 0 1 calc(29 * var(--s) * 10.6); width: calc(29 * var(--s) * 10.6); }
 /* WATCH RUN sits centered in the empty space between the car name and the Platform box */
 .lb-watch { flex: 1 0 auto; display: grid; place-items: center; padding: 0 calc(var(--cut) / 2) 0 0; }
 .lb-watch a {
