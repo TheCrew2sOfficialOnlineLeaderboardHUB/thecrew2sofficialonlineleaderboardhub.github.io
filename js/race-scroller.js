@@ -55,6 +55,24 @@
   window.addEventListener("resize", update);
   window.addEventListener("load", update);
 
+  /* ---------- remember where you left off ----------
+     Saved per page for this browser tab, so going to a leaderboard and pressing BACK
+     (or the browser's back) returns to the same spot in the list. */
+  const SCROLL_KEY = "scroll:" + location.pathname;
+  let saveTimer;
+  const save = () => { try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(viewport.scrollLeft))); } catch (e) {} };
+  viewport.addEventListener("scroll", () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 150); }, { passive: true });
+  window.addEventListener("pagehide", save);
+  track.addEventListener("pointerdown", e => { if (e.target.closest(".race-tile")) { clearTimeout(saveTimer); save(); } });
+  let saved = 0;
+  try { saved = parseInt(sessionStorage.getItem(SCROLL_KEY), 10) || 0; } catch (e) {}
+  if (saved > 0) {
+    const restore = () => { viewport.style.scrollBehavior = "auto"; viewport.scrollLeft = saved; viewport.style.scrollBehavior = ""; update(); };
+    restore();
+    requestAnimationFrame(restore);
+    window.addEventListener("load", restore, { once: true });
+  }
+
   // drag the handle, or press anywhere on the bar to jump there and keep dragging
   let dragging = false, grabOffset = 0;
   function scrollToPointer(clientX) {
