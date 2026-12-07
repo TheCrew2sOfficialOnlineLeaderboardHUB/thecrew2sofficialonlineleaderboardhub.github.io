@@ -39,10 +39,12 @@ const HUB_PLAYERS = (function () {
       const D = DISCIPLINES[r.discipline];
       if (D && r.sheetEvent) byEvent.set([D.tab || "Events", norm(D.section), norm(r.sheetEvent)].join("|"), r);
     });
-    allP = (typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([])).then(list => list.map(e => {
-      const race = byEvent.get([e.tab, norm(e.section), norm(e.event)].join("|"));
-      return { ...e, key: key(e.name), race: race || null };
-    }));
+    // Ties are written "Player1/Player2" on the sheet: each player gets the record under their own name
+    allP = (typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([])).then(list => [].concat(...list.map(e => {
+      const race = byEvent.get([e.tab, norm(e.section), norm(e.event)].join("|")) || null;
+      const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
+      return names.map(n => ({ ...e, name: n, key: key(n), race, tie: names.length > 1 }));
+    })));
     return allP;
   }
   const recordsFor = k => all().then(list => list.filter(e => e.key === k).sort((a, b) => a.place - b.place));

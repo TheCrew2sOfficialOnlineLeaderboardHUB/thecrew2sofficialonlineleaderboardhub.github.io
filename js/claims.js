@@ -21,7 +21,7 @@ const HUB_CLAIMS = (function () {
   function chips(recs, max) {
     const label = r => {
       const D = r.race && typeof DISCIPLINES !== "undefined" ? DISCIPLINES[r.race.discipline] : null;
-      return (r.race ? (r.race.sheetEvent || r.race.name) : r.event) + (D ? " · " + (D.boss ? "Boss" : D.label) : "") + (r.place > 1 ? ` (#${r.place})` : "");
+      return (r.race ? (r.race.sheetEvent || r.race.name) : r.event) + (D ? " · " + (D.boss ? "Boss" : D.label) : "") + (r.place > 1 ? ` (#${r.place})` : "") + (r.tie ? " (tie)" : "");
     };
     const one = r => r.race
       ? `<a class="cl-chip${r.place === 1 ? " wr" : ""}" href="race.html?race=${encodeURIComponent(r.race.slug)}">${esc(label(r))}</a>`
