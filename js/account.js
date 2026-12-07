@@ -199,6 +199,11 @@
         };
       }
       async function deleteAccount() {
+        // remove uploaded evidence files first (they're stored apart from the database rows)
+        try {
+          const { data: files } = await sb.storage.from("evidence").list(user.id, { limit: 1000 });
+          if (files && files.length) await sb.storage.from("evidence").remove(files.map(f => user.id + "/" + f.name));
+        } catch (e) {}
         const { error } = await sb.rpc("delete_my_account");
         if (error) return false;
         await sb.auth.signOut();

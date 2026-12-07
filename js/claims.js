@@ -33,8 +33,97 @@ const HUB_CLAIMS = (function () {
   function wireMore(root) {
     root.querySelectorAll("[data-more]").forEach(b => b.onclick = () => { b.nextElementSibling.hidden = false; b.remove(); });
   }
+  const proofList = p => String(p || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+  /* Evidence: one entry per line. Links and notes are plain text; uploaded files are
+     "file:<path in the evidence bucket>|<original file name>" and open through a short-lived link. */
+  const EV_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
+  const EV_MAX_MB = 50, EV_MAX_FILES = 10;
+  const isVideo = n => /\.(mp4|webm|mov)$/i.test(n || "");
+  const mb = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
+
+  function evidenceBox(host, { sb, user, required }) {
+    host.innerHTML = `
+      <div class="ti-proofs"></div>
+      <div class="ev-files"></div>
+      <div class="ev-actions">
+        <button type="button" class="ti-addproof ev-addlink">+ Add a link or note</button>
+        <label class="ti-addproof ev-addfile">+ Upload screenshots or videos
+          <input type="file" multiple accept="${EV_TYPES.join(",")}" hidden></label>
+      </div>
+      <small class="ev-hint">PNG, JPG, WEBP, GIF, MP4, WEBM or MOV · up to ${EV_MAX_MB} MB each · ${EV_MAX_FILES} files max. Only you and the site admin can open them, and they're deleted once approved.</small>
+      <p class="ev-err" aria-live="polite"></p>`;
+    const links = host.querySelector(".ti-proofs"), filesEl = host.querySelector(".ev-files"), err = host.querySelector(".ev-err");
+    const picker = host.querySelector("input[type=file]");
+    let files = [];
+    const addLink = (focus = true) => {
+      if (links.children.length >= 20) return;
+      links.insertAdjacentHTML("beforeend", `<div class="ti-proof"><input maxlength="300" placeholder="https://youtu.be/… or a short note"><button type="button" aria-label="Remove">✕</button></div>`);
+      const row = links.lastElementChild;
+      row.querySelector("button").onclick = () => { if (links.children.length > 1) row.remove(); else row.querySelector("input").value = ""; };
+      if (focus) row.querySelector("input").focus();
+    };
+    const drawFiles = () => {
+      filesEl.innerHTML = files.map((f, i) => `<div class="ev-file"><span>${isVideo(f.name) ? "🎬" : "🖼️"} ${esc(f.name)} <small>${mb(f.size)}</small></span><button type="button" data-i="${i}" aria-label="Remove file">✕</button></div>`).join("");
+      filesEl.querySelectorAll("button").forEach(b => b.onclick = () => { files.splice(+b.dataset.i, 1); drawFiles(); });
+    };
+    addLink(false);
+    host.querySelector(".ev-addlink").onclick = () => addLink();
+    picker.onchange = () => {
+      err.textContent = "";
+      for (const f of picker.files) {
+        if (!EV_TYPES.includes(f.type)) { err.textContent = `${f.name}: only screenshots (PNG, JPG, WEBP, GIF) and videos (MP4, WEBM, MOV).`; continue; }
+        if (f.size > EV_MAX_MB * 1048576) { err.textContent = `${f.name} is ${mb(f.size)}. The limit is ${EV_MAX_MB} MB. Upload it to YouTube and add the link instead.`; continue; }
+        if (files.length >= EV_MAX_FILES) { err.textContent = `Up to ${EV_MAX_FILES} files per request.`; break; }
+        files.push(f);
+      }
+      picker.value = ""; drawFiles();
+    };
+    return {
+      /* Uploads the files and returns every evidence line, or { error } */
+      async collect(progress) {
+        const lines = [...links.querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
+        if (required && !lines.length && !files.length) return { error: "Add at least one link, note or file as evidence." };
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          progress && progress(`Uploading ${files.length > 1 ? `${i + 1} of ${files.length}` : "file"}…`);
+          const safe = f.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60);
+          const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safe}`;
+          const { error } = await sb.storage.from("evidence").upload(path, f, { contentType: f.type, upsert: false });
+          if (error) return { error: `Couldn't upload ${f.name}. ${/size|large/i.test(error.message || "") ? "It's too big." : "Try again."}` };
+          lines.push(`file:${path}|${f.name.replace(/[|\n]/g, " ")}`);
+        }
+        const text = lines.join("\n");
+        if (text.length > 4000) return { error: "That's too much evidence text. Use fewer or shorter links." };
+        files = []; drawFiles();
+        return { lines, text };
+      },
+      reset() { links.innerHTML = ""; addLink(false); files = []; drawFiles(); err.textContent = ""; }
+    };
+  }
+
+  /* Uploaded files are deleted once the claim or tie is approved: they're only needed for checking */
+  const filePaths = proof => proofList(proof).map(p => /^file:([^|]+)/.exec(p)).filter(Boolean).map(m => m[1]);
+  async function removeFiles(sb, paths) {
+    if (!paths.length) return;
+    try { await sb.storage.from("evidence").remove([...new Set(paths)]); } catch (e) { console.warn("Evidence not removed", e); }
+  }
+
+  /* Replace file placeholders with real links (and thumbnails for screenshots) */
+  async function showFiles(root, sb) {
+    for (const el of root.querySelectorAll("[data-evfile]")) {
+      const { data } = await sb.storage.from("evidence").createSignedUrl(el.dataset.evfile, 3600);
+      if (!data || !data.signedUrl) { el.insertAdjacentHTML("beforeend", ` <small class="cl-dim">(deleted after approval)</small>`); continue; }
+      const url = esc(data.signedUrl), name = el.dataset.name;
+      el.outerHTML = isVideo(name)
+        ? `<a class="ev-open" href="${url}" target="_blank" rel="noopener">🎬 ${esc(name)}</a>`
+        : `<a class="ev-open ev-thumb" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${esc(name)}" loading="lazy"><span>${esc(name)}</span></a>`;
+    }
+  }
+
   function proofHtml(p) {
     if (!p) return `<span class="cl-dim">No proof given</span>`;
+    const f = /^file:([^|]+)\|?(.*)$/.exec(p.trim());
+    if (f) return `<span class="ev-pending" data-evfile="${esc(f[1])}" data-name="${esc(f[2] || f[1].split("/").pop())}">${isVideo(f[2] || f[1]) ? "🎬" : "🖼️"} ${esc(f[2] || "file")}</span>`;
     return /^https?:\/\/\S+$/i.test(p.trim())
       ? `<a href="${esc(p.trim())}" target="_blank" rel="noopener noreferrer nofollow">${esc(p.trim())}</a>`
       : esc(p);
@@ -61,13 +150,14 @@ const HUB_CLAIMS = (function () {
             <input name="name" list="clNames" maxlength="40" placeholder="Start typing your in-game name" required></label>
           <datalist id="clNames"></datalist>
           <p class="cl-hint" aria-live="polite"></p>
-          <label><span>Proof <small>optional</small></span>
-            <input name="proof" maxlength="500" placeholder="A link to one of your runs or a screenshot, or a short note"></label>
+          <div class="ti-pick-h"><span>Proof</span><small>optional · links, notes, screenshots or videos</small></div>
+          <div class="cl-evidence"></div>
           <div class="cl-row"><button type="submit" class="pf-btn">Send claim</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
       </div>`;
     const list = el.querySelector(".cl-list"), form = el.querySelector(".cl-form");
     const input = form.elements.name, hint = el.querySelector(".cl-hint"), msg = el.querySelector(".cl-msg");
+    const ev = evidenceBox(form.querySelector(".cl-evidence"), { sb, user, required: false });
     let known = null, linked = new Map(), mine = [];
 
     P.names().then(n => {
@@ -97,16 +187,18 @@ const HUB_CLAIMS = (function () {
     form.addEventListener("submit", async e => {
       e.preventDefault();
       msg.textContent = "";
-      const name = input.value.trim(), proof = form.elements.proof.value.trim();
+      const name = input.value.trim();
       if (!P.key(name)) { hint.textContent = "Type your in-game name first."; hint.className = "cl-hint bad"; return; }
       if (!check()) return;
       const exact = known && known.get(P.key(name));
-      const btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "Sending…";
-      const { error } = await sb.from("claims").insert({ user_id: user.id, player_name: exact ? exact.name : name, proof: proof || null });
+      const btn = form.querySelector("button[type=submit]"); btn.disabled = true; msg.textContent = "Sending…";
+      const got = await ev.collect(t => { msg.textContent = t; });
+      if (got.error) { btn.disabled = false; msg.textContent = got.error; return; }
+      const { error } = await sb.from("claims").insert({ user_id: user.id, player_name: exact ? exact.name : name, proof: got.text || null });
       btn.disabled = false;
       if (error) { msg.textContent = friendly(error); return; }
       msg.textContent = "Sent. You'll see the answer here.";
-      form.reset(); hint.textContent = "";
+      form.reset(); ev.reset(); hint.textContent = "";
       load();
     });
 
@@ -167,7 +259,7 @@ const HUB_CLAIMS = (function () {
     const n = list => (list.data || []).filter(x => x.status === "pending").length;
     const box = (href, title, k, one, many) => `<a class="cl-admin" href="${href}"><b>${title}</b><span>${k ? plural(k, one, many) : "None waiting"}</span></a>`;
     el.innerHTML = box("admin.html", "Review claims", n(c), "claim waiting", "claims waiting")
-      + (t.error ? "" : box("ties.html", "Review ties", n(t), "tie waiting", "ties waiting"));
+      + (t.error ? "" : box("ties.html", "Review ties", n(t), "tied record waiting", "tied records waiting"));
   }
 
   /* ================= Review pages (admin.html = names, ties.html = tied records) ================= */
@@ -203,6 +295,7 @@ const HUB_CLAIMS = (function () {
 
   function mountAdmin(el, { sb, user, signIn }, kind = el.dataset.kind || "claims") {
     const K = KINDS[kind];
+    if (user && kind === "ties") return mountTieAdmin(el, { sb });
     if (!user) {
       el.innerHTML = `<div class="ac-box ac-signin"><h2>Admin sign in</h2><p>Sign in with the admin Discord account to review requests.</p>
         <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button></div>`;
@@ -243,7 +336,7 @@ const HUB_CLAIMS = (function () {
               <span class="cl-st">${lab(c.status)}</span>
             </div>
             ${K.body(c, other)}
-            <div class="cl-proof"><span>${kind === "ties" ? "Evidence" : "Proof"}</span>${proofHtml(c.proof)}</div>
+            <div class="cl-proof"><span>${kind === "ties" ? "Evidence" : "Proof"}</span>${c.proof ? proofList(c.proof).map(p => `<div>${proofHtml(p)}</div>`).join("") : proofHtml("")}</div>
             ${c.admin_note ? `<div class="cl-note">Note: ${esc(c.admin_note)}</div>` : ""}
             <div class="cl-act">
               <input class="cl-notein" maxlength="300" placeholder="Note for the player (optional)">
@@ -254,20 +347,34 @@ const HUB_CLAIMS = (function () {
             </div>
             <p class="cl-msg" aria-live="polite"></p>
           </div>`; }).join("") : `<p class="cl-dim">Nothing here.</p>`}</div>`;
-      wireMore(el);
+      wireMore(el); showFiles(el, sb);
       el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
       el.querySelectorAll(".cl-act button").forEach(b => b.onclick = async () => {
         const card = b.closest(".cl-card");
         card.querySelectorAll("button").forEach(x => x.disabled = true);
         const { error } = await sb.rpc(K.decide, { [K.idArg]: +card.dataset.id, new_status: b.dataset.s, note: card.querySelector(".cl-notein").value || null });
         if (error) { card.querySelector(".cl-msg").textContent = friendly(error); card.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+        if (b.dataset.s === "approved") {
+          const row = rows.find(r => String(r.id) === card.dataset.id);
+          if (row) await removeFiles(sb, filePaths(row.proof));
+        }
         P.forget();
         load();
       });
     }
   }
 
-  /* ================= Tied records (account page) ================= */
+  /* ================= Tied records (account page) =================
+     One request can hold any number of "Too many ties" records and any number of evidence links.
+     Each record is a row in tie_claims; the rows of one request share a request_id. */
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+  const tieLabel = e => { const D = DISCIPLINES[e.race.discipline]; return `${e.race.sheetEvent || e.race.name} · ${D.boss ? "Boss" : D.section.replace(/s$/, "")}`; };
+  function groupRequests(rows) {
+    const m = new Map();
+    rows.forEach(t => { const k = t.request_id || "row-" + t.id; if (!m.has(k)) m.set(k, []); m.get(k).push(t); });
+    return [...m.values()];
+  }
+
   async function mountTies(el, { sb, user }) {
     const { data: claims } = await sb.from("claims").select("player_name,status").eq("status", "approved");
     const names = (claims || []).map(c => c.player_name);
@@ -275,20 +382,28 @@ const HUB_CLAIMS = (function () {
     el.innerHTML = `
       <div class="pf-h"><h2>Tied records</h2></div>
       <div class="pf-box cl-box">
-        <p class="cl-intro">Some records say "Too many ties" on The Big Sheet, like maxed speedtraps and Buoy Smashing. If you've tied one, send it here with evidence. Once it's approved it counts as a world record on your profile.</p>
+        <p class="cl-intro">Some records say "Too many ties" on The Big Sheet, like maxed speedtraps and Buoy Smashing. Tick every one you've tied, add your evidence, and send them together. Approved ties count as world records on your profile.</p>
         <div class="cl-list ti-list"><p class="cl-dim">Loading…</p></div>
         <form class="cl-form ti-form" autocomplete="off" novalidate>
-          <label><span>Tied record</span><select name="race" required><option value="">Loading records…</option></select></label>
-          ${names.length > 1 ? `<label><span>Your name for this record</span><select name="name">${names.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}
-          <label><span>Evidence</span><input name="proof" maxlength="500" required placeholder="A link to a video or screenshot of your run"></label>
-          <div class="cl-row"><button type="submit" class="pf-btn">Send tie request</button><span class="cl-msg" aria-live="polite"></span></div>
+          <div class="ti-pick-h"><span>Tied records</span><small class="ti-count">0 selected</small></div>
+          <div class="ti-pick"><p class="cl-dim">Loading records…</p></div>
+          ${names.length > 1 ? `<label><span>Your name for these records</span><select name="name">${names.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}
+          <div class="ti-pick-h"><span>Evidence</span><small>links, notes, screenshots or videos</small></div>
+          <div class="ti-evidence"></div>
+          <div class="cl-row"><button type="submit" class="pf-btn ti-send">Send tie request</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
       </div>`;
     const list = el.querySelector(".ti-list"), form = el.querySelector(".ti-form"), msg = form.querySelector(".cl-msg");
+    const pick = form.querySelector(".ti-pick"), countEl = form.querySelector(".ti-count");
+    const ev = evidenceBox(form.querySelector(".ti-evidence"), { sb, user, required: true });
     let open = [], mine = [];
 
-    function label(e) { const D = DISCIPLINES[e.race.discipline]; return `${e.race.sheetEvent || e.race.name} · ${D.boss ? "Boss" : D.section.replace(/s$/, "")}`; }
-    function fillSelect() {
+
+    const selected = () => [...pick.querySelectorAll("input[type=checkbox][data-slug]:checked")].map(c => c.dataset.slug);
+    const updateCount = () => { const n = selected().length; countEl.textContent = n + " selected"; form.querySelector(".ti-send").textContent = n > 1 ? `Send ${n} tied records` : "Send tie request"; };
+
+    function fillPick() {
+      const keep = new Set(selected());
       const taken = new Set(mine.filter(t => t.status !== "rejected").map(t => t.race_slug));
       const groups = new Map();
       open.filter(e => !taken.has(e.race.slug)).forEach(e => {
@@ -296,48 +411,156 @@ const HUB_CLAIMS = (function () {
         if (!groups.has(g)) groups.set(g, []);
         groups.get(g).push(e);
       });
-      form.elements.race.innerHTML = `<option value="">Choose a record…</option>` + [...groups].map(([g, list]) =>
-        `<optgroup label="${esc(g)}">${list.map(e => `<option value="${esc(e.race.slug)}">${esc(e.race.sheetEvent || e.race.name)}</option>`).join("")}</optgroup>`).join("");
-      if (!groups.size) form.elements.race.innerHTML = `<option value="">No tied records left to request</option>`;
+      if (!groups.size) { pick.innerHTML = `<p class="cl-dim">${open.length ? "You've sent every tied record already." : "No records say \"Too many ties\" right now."}</p>`; updateCount(); return; }
+      pick.innerHTML = [...groups].map(([g, items]) => `
+        <fieldset class="ti-group"><legend><label><input type="checkbox" data-all> ${esc(g)} <i>${items.length}</i></label></legend>
+          ${items.map(e => `<label class="ti-opt"><input type="checkbox" data-slug="${esc(e.race.slug)}"${keep.has(e.race.slug) ? " checked" : ""}>${esc(e.race.sheetEvent || e.race.name)}</label>`).join("")}
+        </fieldset>`).join("");
+      pick.querySelectorAll(".ti-group").forEach(g => {
+        const all = g.querySelector("[data-all]"), boxes = [...g.querySelectorAll("[data-slug]")];
+        const sync = () => { const n = boxes.filter(b => b.checked).length; all.checked = n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; };
+        all.onchange = () => { boxes.forEach(b => b.checked = all.checked); sync(); updateCount(); };
+        boxes.forEach(b => b.onchange = () => { sync(); updateCount(); });
+        sync();
+      });
+      updateCount();
     }
 
     async function load() {
       const { data, error } = await sb.from("tie_claims").select("*").order("created_at", { ascending: false });
       if (error) { list.innerHTML = `<p class="cl-dim">Tie requests aren't switched on yet.</p>`; form.hidden = true; return; }
       mine = data || [];
-      list.innerHTML = mine.length ? mine.map(t => `
-        <div class="cl-item s-${t.status}" data-id="${t.id}">
-          <div class="cl-top"><a class="cl-name ti-name" href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a><span class="cl-st">${t.status === "approved" ? "Counted" : STATUS[t.status]}</span>
-            <button type="button" class="cl-remove">${t.status === "pending" ? "Cancel" : "Remove"}</button></div>
-          <div class="cl-meta">As ${esc(t.player_name)} · ${t.status === "pending" ? "sent " + day(t.created_at) + " · waiting to be checked" : (t.status === "approved" ? "approved " : "rejected ") + day(t.decided_at)}</div>
-          ${t.admin_note ? `<div class="cl-note">${t.status === "rejected" ? "Reason: " : "Note: "}${esc(t.admin_note)}</div>` : ""}
-        </div>`).join("") : `<p class="cl-dim">No tie requests yet.</p>`;
-      list.querySelectorAll(".cl-remove").forEach(b => b.onclick = async () => {
+      const reqs = groupRequests(mine);
+      list.innerHTML = reqs.length ? reqs.map(rows => {
+        const first = rows[0], pending = rows.filter(t => t.status === "pending").length;
+        const notes = [...new Set(rows.map(t => t.admin_note).filter(Boolean))];
+        const shared = notes.length === 1 && rows.every(t => !t.admin_note || t.admin_note === notes[0]) ? notes[0] : null;   // one note for the whole request: show it once
+        const st = pending === rows.length ? "pending" : rows.every(t => t.status === "approved") ? "approved" : rows.every(t => t.status === "rejected") ? "rejected" : "mixed";
+        return `
+        <div class="cl-item ti-req s-${st}" data-req="${esc(first.request_id || "")}">
+          <div class="cl-top"><b class="cl-name">${rows.length === 1 ? "1 tied record" : rows.length + " tied records"}</b>
+            <span class="cl-st">${st === "mixed" ? "Checked" : st === "approved" ? "Counted" : STATUS[st]}</span>
+            ${pending ? `<button type="button" class="cl-remove" data-cancel>${pending === rows.length ? "Cancel request" : "Cancel waiting ones"}</button>` : ""}</div>
+          <div class="cl-meta">As ${esc(first.player_name)} · sent ${day(first.created_at)} · ${plural(proofList(first.proof).length, "piece of evidence", "pieces of evidence")}</div>
+          ${shared ? `<div class="cl-note">Note: ${esc(shared)}</div>` : ""}
+          <ul class="ti-rows">${rows.map(t => `
+            <li class="s-${t.status}" data-id="${t.id}"><a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
+              <span class="ti-st">${t.status === "approved" ? "Counted" : STATUS[t.status]}</span>
+              ${t.status !== "pending" ? `<button type="button" class="ti-x" title="Remove from your list">✕</button>` : ""}
+              ${t.admin_note && !shared ? `<div class="cl-note">${t.status === "rejected" ? "Reason: " : "Note: "}${esc(t.admin_note)}</div>` : ""}</li>`).join("")}</ul>
+        </div>`; }).join("") : `<p class="cl-dim">No tie requests yet.</p>`;
+      list.querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
         if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Click again to confirm"; b.classList.add("sure"); return; }
         b.disabled = true;
-        await sb.from("tie_claims").delete().eq("id", b.closest(".cl-item").dataset.id);
+        const ids = [...b.closest(".ti-req").querySelectorAll("li.s-pending")].map(li => li.dataset.id);
+        await sb.from("tie_claims").delete().in("id", ids);
         P.forget(); load();
       });
-      fillSelect();
+      list.querySelectorAll(".ti-x").forEach(b => b.onclick = async () => {
+        b.disabled = true;
+        await sb.from("tie_claims").delete().in("id", [b.closest("li").dataset.id]);
+        P.forget(); load();
+      });
+      fillPick();
     }
 
-    P.openTies().then(o => { open = (o || []).slice().sort((a, b) => label(a).localeCompare(label(b))); fillSelect(); });
+    P.openTies().then(o => { open = (o || []).slice().sort((a, b) => tieLabel(a).localeCompare(tieLabel(b))); fillPick(); });
     load();
 
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      const slug = form.elements.race.value, proof = form.elements.proof.value.trim();
+      const slugs = selected();
       const name = form.elements.name ? form.elements.name.value : names[0];
-      const rec = open.find(x => x.race.slug === slug);
-      if (!rec) { msg.textContent = "Choose the tied record first."; return; }
-      if (!proof) { msg.textContent = "Add a link to your evidence."; return; }
-      const btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "Sending…";
-      const { error } = await sb.from("tie_claims").insert({ user_id: user.id, player_name: name, race_slug: slug, race_label: label(rec), proof });
+      if (!slugs.length) { msg.textContent = "Tick at least one tied record."; return; }
+      const btn = form.querySelector(".ti-send"); btn.disabled = true; msg.textContent = "Sending…";
+      const got = await ev.collect(t => { msg.textContent = t; });
+      if (got.error) { btn.disabled = false; msg.textContent = got.error; return; }
+      const proof = got.text;
+      const request_id = uuid();
+      const rows = slugs.map(slug => { const rec = open.find(x => x.race.slug === slug); return { user_id: user.id, request_id, player_name: name, race_slug: slug, race_label: tieLabel(rec), proof }; });
+      msg.textContent = "Sending…";
+      const { error } = await sb.from("tie_claims").insert(rows);
       btn.disabled = false;
-      if (error) { msg.textContent = error.code === "23505" ? "You've already sent this one." : friendly(error); return; }
-      msg.textContent = "Sent. You'll see the answer here.";
-      form.reset(); load();
+      if (error) { msg.textContent = error.code === "23505" ? "One of those records was already sent. Refresh and try again." : friendly(error); return; }
+      msg.textContent = rows.length > 1 ? `Sent ${rows.length} tied records. You'll see the answers here.` : "Sent. You'll see the answer here.";
+      ev.reset();
+      load();
     });
+  }
+
+  /* ================= Tie review (ties.html) ================= */
+  function mountTieAdmin(el, { sb }) {
+    let filter = "pending", rows = [], open = new Set();
+    (async () => {
+      const { data: isAdmin, error } = await sb.rpc("is_admin");
+      if (error || !isAdmin) { el.innerHTML = `<div class="ac-box"><h2>Admins only</h2><p>This page is only for the site admin. <a href="account.html">Back to your account</a></p></div>`; return; }
+      open = new Set((await P.openTies().catch(() => [])).map(e => e.race.slug));
+      load();
+    })();
+    async function load() {
+      const { data, error } = await sb.rpc("admin_ties");
+      if (error) { el.innerHTML = `<div class="ac-box"><h2>Couldn't load tie requests</h2><p>${esc(friendly(error))}</p></div>`; return; }
+      rows = data || [];
+      draw();
+    }
+    function draw() {
+      const reqs = groupRequests(rows);
+      const has = (r, s) => s === "all" || r.some(t => t.status === s);
+      const lab = s => s === "approved" ? "Counted" : STATUS[s];
+      const shown = reqs.filter(r => has(r, filter));
+      el.innerHTML = `
+        <div class="pf-h"><h2>Tie review</h2><a href="admin.html">Claim review</a><a href="account.html">Your account</a></div>
+        <div class="cl-filter">${["pending", "approved", "rejected", "all"].map(s =>
+          `<button type="button" data-f="${s}" class="${filter === s ? "on" : ""}">${s === "all" ? "All" : lab(s)} <i>${s === "all" ? reqs.length : reqs.filter(r => has(r, s)).length}</i></button>`).join("")}</div>
+        <div class="cl-cards ti-cards">${shown.length ? shown.map(r => {
+          const c = r[0], pending = r.filter(t => t.status === "pending").length;
+          return `
+          <div class="cl-card ${pending ? "s-pending" : r.every(t => t.status === "approved") ? "s-approved" : "s-rejected"}" data-req="${esc(c.request_id || "row-" + c.id)}">
+            <div class="cl-who">
+              ${c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((c.discord_name || "?").slice(0, 2).toUpperCase())}</i>`}
+              <div><b>${esc(c.discord_name || "Unknown")}</b><small>${c.discord_handle ? "@" + esc(c.discord_handle) + " · " : ""}sent ${day(c.created_at)}</small></div>
+              <span class="cl-st">${pending ? plural(pending, "waiting", "waiting") : "Done"}</span>
+            </div>
+            <div class="cl-claim">${plural(r.length, "tied record", "tied records")} as <b>${esc(c.player_name)}</b></div>
+            <ul class="ti-rows ti-admin">${r.map(t => `
+              <li class="s-${t.status}" data-id="${t.id}">
+                <a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
+                ${open.has(t.race_slug) ? "" : `<em class="ti-gone" title="The Big Sheet no longer says Too many ties here">no longer tied</em>`}
+                <span class="ti-st">${lab(t.status)}</span>
+                <span class="ti-btns">
+                  ${t.status !== "approved" ? `<button type="button" class="ti-ok" data-s="approved" title="Approve">✓</button>` : ""}
+                  ${t.status !== "rejected" ? `<button type="button" class="ti-no" data-s="rejected" title="${t.status === "approved" ? "Remove" : "Reject"}">✕</button>` : ""}
+                </span></li>`).join("")}</ul>
+            <div class="cl-proof"><span>Evidence</span>${proofList(c.proof).map(p => `<div>${proofHtml(p)}</div>`).join("")}</div>
+            ${pending ? `<div class="cl-act">
+              <input class="cl-notein" maxlength="300" placeholder="Note for the player (optional)">
+              <button type="button" class="cl-ok" data-bulk="approved">Approve ${pending > 1 ? "all " + pending : ""}</button>
+              <button type="button" class="cl-no" data-bulk="rejected">Reject ${pending > 1 ? "all " + pending : ""}</button>
+            </div>` : `<div class="cl-act"><input class="cl-notein" maxlength="300" placeholder="Note for the player (optional)"></div>`}
+            <p class="cl-msg" aria-live="polite"></p>
+          </div>`; }).join("") : `<p class="cl-dim">Nothing here.</p>`}</div>`;
+      wireMore(el); showFiles(el, sb);
+      el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+      const decide = async (card, ids, status) => {
+        card.querySelectorAll("button").forEach(x => x.disabled = true);
+        const note = card.querySelector(".cl-notein").value || null;
+        for (const id of ids) {
+          const { error } = await sb.rpc("decide_tie", { tie_id: +id, new_status: status, note });
+          if (error) { card.querySelector(".cl-msg").textContent = friendly(error); card.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+        }
+        // The files are shared by every record in the request: delete them once none of its records
+        // is still waiting and at least one was approved.
+        const req = rows.filter(r => (r.request_id || "row-" + r.id) === card.dataset.req);
+        const after = req.map(r => ids.includes(String(r.id)) ? { ...r, status } : r);
+        if (!after.some(r => r.status === "pending") && after.some(r => r.status === "approved")) await removeFiles(sb, filePaths(req[0].proof));
+        P.forget(); load();
+      };
+      el.querySelectorAll("[data-bulk]").forEach(b => b.onclick = () => {
+        const card = b.closest(".cl-card");
+        decide(card, [...card.querySelectorAll("li.s-pending")].map(li => li.dataset.id), b.dataset.bulk);
+      });
+      el.querySelectorAll(".ti-btns button").forEach(b => b.onclick = () => decide(b.closest(".cl-card"), [b.closest("li").dataset.id], b.dataset.s));
+    }
   }
 
   /* ================= Public profile details (account page) ================= */

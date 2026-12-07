@@ -639,7 +639,7 @@ a.cl-chip:hover{background:#2b2f33}
 .cl-who .cl-st{margin-left:auto}
 .cl-claim{color:#c9ced3;font-size:14px}.cl-claim b{font:italic 700 24px/1 'Oswald',sans-serif;color:#fff;margin-left:4px}
 .cl-proof{font-size:13px;color:#dfe3e7;word-break:break-word}
-.cl-proof span{display:block;color:#8a9096;font:700 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.cl-proof>span{display:block;color:#8a9096;font:700 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .cl-proof a{color:#8ea0ff}
 .cl-act{display:flex;gap:8px;flex-wrap:wrap}
 .cl-act .cl-notein{flex:1 1 100%;font-size:13px;padding:9px 10px}
@@ -684,3 +684,60 @@ a.ti-name{text-decoration:none;font-size:19px}a.ti-name:hover{text-decoration:un
 .cl-makemain{background:none;border:1px solid #ffcf1a;color:#ffcf1a;font:600 12px/1 'Inter',sans-serif;padding:6px 9px;cursor:pointer}
 .cl-makemain:hover{background:#ffcf1a;color:#121416}
 .cl-cap{margin:0;color:#ffcf1a;font-size:14px;font-weight:600}
+
+/* ===== Tie requests with many records ===== */
+.ti-pick-h{display:flex;align-items:baseline;gap:10px;color:#fff;font:700 13px/1.2 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.ti-pick-h small{color:#8a9096;font-weight:600;text-transform:none;letter-spacing:0}
+.ti-count{color:#ffcf1a !important}
+.ti-pick{display:grid;gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+.ti-group{border:1px solid #2b2f33;background:#121416;margin:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.ti-group legend{padding:0 6px}
+.ti-group legend label{display:flex;align-items:center;gap:8px;font:italic 700 16px/1 'Oswald',sans-serif;color:#fff;text-transform:uppercase;letter-spacing:0;cursor:pointer}
+.ti-group legend i{font:700 11px/1 'Montserrat',sans-serif;font-style:normal;background:#2b2f33;padding:3px 6px}
+.cl-form .ti-opt{display:inline-flex;align-items:center;gap:7px;font:600 13px/1 'Inter',sans-serif;text-transform:none;letter-spacing:0;color:#dfe3e7;background:#1b1e21;border:1px solid #33383d;padding:7px 10px;cursor:pointer}
+.cl-form .ti-opt:has(input:checked){border-color:#ffcf1a;color:#ffcf1a}
+.ti-pick input[type=checkbox]{accent-color:#ffcf1a;width:15px;height:15px;margin:0}
+.ti-proofs{display:grid;gap:6px}
+.ti-proof{display:flex;gap:6px}
+.ti-proof input{flex:1}
+.ti-proof button{background:#2b2f33;border:0;color:#c9ced3;width:42px;cursor:pointer;font-size:14px}
+.ti-proof button:hover{background:#e13b3b;color:#fff}
+.ti-addproof{justify-self:start;background:none;border:1px dashed #4a5056;color:#c9ced3;font:600 13px/1 'Inter',sans-serif;padding:9px 12px;cursor:pointer}
+.ti-addproof:hover{border-color:#ffcf1a;color:#ffcf1a}
+.cl-item.s-mixed{border-left-color:#1fb5e8}.s-mixed .cl-st{background:#1fb5e8;color:#121416}
+.ti-rows{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.ti-rows li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1b1e21;padding:7px 10px;border-left:3px solid #ffcf1a;font-size:13px}
+.ti-rows li.s-approved{border-left-color:#2fd36b}.ti-rows li.s-rejected{border-left-color:#e13b3b}
+.ti-rows li a{color:#fff;font-weight:600;text-decoration:none}.ti-rows li a:hover{text-decoration:underline}
+.ti-rows li .cl-note{flex-basis:100%;padding:5px 8px}
+.ti-st{margin-left:auto;font:700 10px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#ffcf1a}
+li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
+.ti-x{background:none;border:0;color:#8a9096;cursor:pointer;font-size:12px;padding:2px 4px}.ti-x:hover{color:#fff}
+.ti-admin li{background:#24282c}
+.ti-gone{font-style:normal;font-size:11px;color:#ffb4b4}
+.ti-btns{display:flex;gap:4px}
+.ti-btns button{width:28px;height:26px;border:0;cursor:pointer;font-weight:700}
+.ti-ok{background:#2fd36b;color:#0e2a18}.ti-no{background:#e13b3b;color:#fff}
+.ti-btns button:disabled{opacity:.45}
+.cl-proof div+div{margin-top:4px}
+
+/* ===== Evidence uploads ===== */
+.ev-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cl-form .ev-addfile{display:inline-flex;align-items:center;font:600 13px/1 'Inter',sans-serif;text-transform:none;letter-spacing:0;color:#c9ced3;cursor:pointer}
+.cl-form .ev-addfile:hover{border-color:#ffcf1a;color:#ffcf1a}
+.cl-form .ev-addfile:focus-within{outline:2px solid #5865f2}
+.ev-files{display:grid;gap:6px}
+.ev-files:empty{display:none}
+.ev-file{display:flex;align-items:center;gap:8px;background:#121416;border:1px solid #3a3f44;padding:8px 10px;font-size:14px;color:#fff;min-width:0}
+.ev-file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-file small{color:#8a9096;margin-left:6px}
+.ev-file button{background:#2b2f33;border:0;color:#c9ced3;width:32px;height:28px;cursor:pointer}
+.ev-file button:hover{background:#e13b3b;color:#fff}
+.ev-hint{color:#8a9096;font-size:12px}
+.ev-err{margin:0;color:#ff8a8a;font-size:13px}.ev-err:empty{display:none}
+.cl-evidence,.ti-evidence{display:grid;gap:8px}
+.ev-open{color:#8ea0ff}
+.ev-thumb{display:inline-grid;gap:4px;max-width:220px;text-decoration:none;margin-top:4px}
+.ev-thumb img{width:220px;max-height:140px;object-fit:cover;border:1px solid #3a3f44;background:#121416}
+.ev-thumb span{font-size:12px;color:#8ea0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-pending{color:#aeb4ba}
