@@ -465,16 +465,16 @@ const RACES = [
   { discipline: "aerobatics", name: "Aerobatics 10", slug: "aerobatics-10", image: "images/aerobatics-keys.jpg", sheetEvent: "Keys" },
 
   // ----- Demolition Derby (10) -----
-  { discipline: "demolition-derby", name: "Demolition Derby 1", slug: "demolition-derby-1", image: "images/fs-demolition-derby.jpg", sheetEvent: "King Of Mayhem" },
-  { discipline: "demolition-derby", name: "Demolition Derby 2", slug: "demolition-derby-2", image: "images/fs-demolition-derby.jpg", sheetEvent: "Carnage" },
-  { discipline: "demolition-derby", name: "Demolition Derby 3", slug: "demolition-derby-3", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Eight" },
-  { discipline: "demolition-derby", name: "Demolition Derby 4", slug: "demolition-derby-4", image: "images/fs-demolition-derby.jpg", sheetEvent: "Bumper Chaos" },
-  { discipline: "demolition-derby", name: "Demolition Derby 5", slug: "demolition-derby-5", image: "images/fs-demolition-derby.jpg", sheetEvent: "Queen Of Mayhem" },
-  { discipline: "demolition-derby", name: "Demolition Derby 6", slug: "demolition-derby-6", image: "images/fs-demolition-derby.jpg", sheetEvent: "Aircraft Cemetery" },
-  { discipline: "demolition-derby", name: "Demolition Derby 7", slug: "demolition-derby-7", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Ring" },
-  { discipline: "demolition-derby", name: "Demolition Derby 8", slug: "demolition-derby-8", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Bull Fight" },
-  { discipline: "demolition-derby", name: "Demolition Derby 9", slug: "demolition-derby-9", image: "images/fs-demolition-derby.jpg", sheetEvent: "The Lake Fight" },
-  { discipline: "demolition-derby", name: "Demolition Derby 10", slug: "demolition-derby-10", image: "images/fs-demolition-derby.jpg", sheetEvent: "White Mountain Dirt Race" },
+  { discipline: "demolition-derby", name: "Demolition Derby 1", slug: "demolition-derby-1", image: "images/demolition-derby-king-of-mayhem.jpg", sheetEvent: "King Of Mayhem" },
+  { discipline: "demolition-derby", name: "Demolition Derby 2", slug: "demolition-derby-2", image: "images/demolition-derby-carnage.jpg", sheetEvent: "Carnage" },
+  { discipline: "demolition-derby", name: "Demolition Derby 3", slug: "demolition-derby-3", image: "images/demolition-derby-the-eight.jpg", sheetEvent: "The Eight" },
+  { discipline: "demolition-derby", name: "Demolition Derby 4", slug: "demolition-derby-4", image: "images/demolition-derby-bumper-chaos.jpg", sheetEvent: "Bumper Chaos" },
+  { discipline: "demolition-derby", name: "Demolition Derby 5", slug: "demolition-derby-5", image: "images/demolition-derby-queen-of-mayhem.jpg", sheetEvent: "Queen Of Mayhem" },
+  { discipline: "demolition-derby", name: "Demolition Derby 6", slug: "demolition-derby-6", image: "images/demolition-derby-aircraft-cemetery.jpg", sheetEvent: "Aircraft Cemetery" },
+  { discipline: "demolition-derby", name: "Demolition Derby 7", slug: "demolition-derby-7", image: "images/demolition-derby-the-ring.jpg", sheetEvent: "The Ring" },
+  { discipline: "demolition-derby", name: "Demolition Derby 8", slug: "demolition-derby-8", image: "images/demolition-derby-the-bull-fight.jpg", sheetEvent: "The Bull Fight" },
+  { discipline: "demolition-derby", name: "Demolition Derby 9", slug: "demolition-derby-9", image: "images/demolition-derby-the-lake-fight.jpg", sheetEvent: "The Lake Fight" },
+  { discipline: "demolition-derby", name: "Demolition Derby 10", slug: "demolition-derby-10", image: "images/demolition-derby-white-mountain-dirt-race.jpg", sheetEvent: "White Mountain Dirt Race" },
 
   // ----- Jetsprint (11) -----
   { discipline: "jetsprint", name: "Jetsprint 1", slug: "jetsprint-1", image: "images/fs-jetsprint.jpg", sheetEvent: "Maine Highlands Cave" },
