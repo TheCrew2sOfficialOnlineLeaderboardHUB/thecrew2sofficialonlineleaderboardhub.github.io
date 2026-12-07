@@ -1,0 +1,8642 @@
+{
+ "street-race-motor-trend-classic-challenge": {
+  "time": "01:16.761",
+  "holder": "Lakk3h",
+  "platform": "Xbox",
+  "car": "LP 5000 Quattrovalvole",
+  "link": "https://www.youtube.com/watch?v=4LTBDdaQvew",
+  "full": {
+   "time": "01:16.761",
+   "time2": "",
+   "car": "LP 5000 Quattrovalvole",
+   "carClass": "SR",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "street-race-the-sleeper": {
+  "time": "01:54.988",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/GFDMt_E017M?si=R-hayF7aYnVSl1iW",
+  "full": {
+   "time": "01:54.988",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-the-strip-south": {
+  "time": "01:17.905",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=a1PqxIsJkMw",
+  "full": {
+   "time": "01:17.905",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-once-upon-a-time-in-brooklyn": {
+  "time": "02:14.550",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Mustang Boss 429",
+  "link": "https://www.youtube.com/watch?v=z2lObp4K3G4",
+  "full": {
+   "time": "02:14.550",
+   "time2": "",
+   "car": "Mustang Boss 429",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-san-francisco-night-call": {
+  "time": "00:25.908",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "M8 Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:25.908",
+   "time2": "",
+   "car": "M8 Interception Unit",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-oceans-thieves": {
+  "time": "00:15.665",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "M8 Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:15.665",
+   "time2": "",
+   "car": "M8 Interception Unit",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-vegas-heist": {
+  "time": "00:27.318",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "M8 Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:27.318",
+   "time2": "",
+   "car": "M8 Interception Unit",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-masked-in-the-city": {
+  "time": "00:18.551",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "M8 Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:18.551",
+   "time2": "",
+   "car": "M8 Interception Unit",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-for-a-few-donuts-more": {
+  "time": "00:16.532",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "M8 Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:16.532",
+   "time2": "",
+   "car": "M8 Interception Unit",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-traffic-jam": {
+  "time": "247,776PTS",
+  "holder": "Babba3107",
+  "platform": "Playstation",
+  "car": "LP 570-4 Superleggera",
+  "link": "https://www.youtube.com/watch?v=_yXifJjhY5s",
+  "full": {
+   "time": "247,776PTS",
+   "time2": "",
+   "car": "LP 570-4 Superleggera",
+   "carClass": "SR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "street-race-dallas-rush": {
+  "time": "301,924PTS",
+  "holder": "Lakk3h",
+  "platform": "Xbox",
+  "car": "LP 570-4 Superleggera",
+  "link": "",
+  "full": {
+   "time": "301,924PTS",
+   "time2": "",
+   "car": "LP 570-4 Superleggera",
+   "carClass": "SR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "street-race-district-dash": {
+  "time": "218,928PTS",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Professional Edition",
+  "link": "",
+  "full": {
+   "time": "218,928PTS",
+   "time2": "",
+   "car": "Professional Edition",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-dominion-forsberg-3": {
+  "time": "02:00.756",
+  "holder": "Saiko_97",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/gxwQch-cDZM?is=hVyOFGsJluaA7puG",
+  "full": {
+   "time": "02:00.756",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-dominion-forsberg-7": {
+  "time": "02:17.710",
+  "holder": "Slip_Boy69",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "",
+  "full": {
+   "time": "02:17.710",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-harlem-west": {
+  "time": "01:29.334",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/EM5y-q1V3Wk?is=WBYJ_vVPxhxYxB5B",
+  "full": {
+   "time": "01:29.334",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-coconut-grove": {
+  "time": "01:53.623",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=iQr5B6QUwBA",
+  "full": {
+   "time": "01:53.623",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-detroit-interstate": {
+  "time": "01:41.814",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "LP 5000 Quattrovalvole",
+  "link": "",
+  "full": {
+   "time": "01:41.814",
+   "time2": "",
+   "car": "LP 5000 Quattrovalvole",
+   "carClass": "SR",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "street-race-oldies-but-goodies-challenge": {
+  "time": "01:55.570",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Camaro Z28",
+  "link": "",
+  "full": {
+   "time": "01:55.570",
+   "time2": "",
+   "car": "Camaro Z28",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-the-strange-case-of-1950": {
+  "time": "02:18.149",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "DMC-12 Rad Edition",
+  "link": "",
+  "full": {
+   "time": "02:18.149",
+   "time2": "",
+   "car": "DMC-12 Rad Edition",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-dominion-frozen-1": {
+  "time": "01:45.937",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "",
+  "full": {
+   "time": "01:45.937",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-dominion-frozen-6": {
+  "time": "02:17.554",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "",
+  "full": {
+   "time": "02:17.554",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-dominion-frozen-8": {
+  "time": "02:03.792",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=UF_rdO59LGs",
+  "full": {
+   "time": "02:03.792",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-harlem-east": {
+  "time": "01:53.317",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/uiywZ3bkx0k?si=Pyw8L1vmWyRHiOmI",
+  "full": {
+   "time": "01:53.317",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-the-strip-north": {
+  "time": "01:45.557",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/UrMNTL24Odo?si=60LGfbSZwGWcpJpc",
+  "full": {
+   "time": "01:45.557",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-downtown-la-south": {
+  "time": "01:15.875",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/mjTGydgTQE4?si=KDSW9VaUiFEhNn1o",
+  "full": {
+   "time": "01:15.875",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-harley-davidson-red-rock-run": {
+  "time": "08:28.107",
+  "holder": "smolcactus98",
+  "platform": "Playstation",
+  "car": "Street Glide",
+  "link": "https://www.youtube.com/watch?v=v_Wjf-xZNm4",
+  "full": {
+   "time": "08:28.107",
+   "time2": "",
+   "car": "Street Glide",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-motorflix-special-financial-district": {
+  "time": "02:37.845",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/cuy0hSgiBs4?si=DT-WdhK0Czoqr6jT",
+  "full": {
+   "time": "02:37.845",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-motorflix-special-miami-harbor": {
+  "time": "01:44.999",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=f6jrP-ZvUxo",
+  "full": {
+   "time": "01:44.999",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-motorflix-special-central": {
+  "time": "01:57.961",
+  "holder": "Fwink",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "01:57.961",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-motorflix-special-pikes-peak": {
+  "time": "01:59.730",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=CbJmnVOo3-Q&feature=youtu.be",
+  "full": {
+   "time": "01:59.730",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-motorflix-special-mississippi": {
+  "time": "02:21.334",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=LpR2NDJjpMk",
+  "full": {
+   "time": "02:21.334",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-motorflix-special-detroit": {
+  "time": "01:53.569",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=xsbimjYtQdE",
+  "full": {
+   "time": "01:53.569",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-motorflix-special-harlem": {
+  "time": "02:09.604",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=y15ATx5HTf4",
+  "full": {
+   "time": "02:09.604",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-motorflix-special-black-hills": {
+  "time": "02:02.846",
+  "holder": "Fwink",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=1n1Y1HqAxLc",
+  "full": {
+   "time": "02:02.846",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-motorflix-special-canyon": {
+  "time": "02:35.690",
+  "holder": "Fwink",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/LFyJ7-9a1eg?is=Y8qEbdv0kcsl6rM7",
+  "full": {
+   "time": "02:35.690",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-motorflix-special-strip": {
+  "time": "01:18.360",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=Eoxi0V1hzyI",
+  "full": {
+   "time": "01:18.360",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-motorflix-special-frisco": {
+  "time": "02:33.985",
+  "holder": "A_F1R2",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=hr1PTxNUsUw",
+  "full": {
+   "time": "02:33.985",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-flashback-forgotten-island": {
+  "time": "02:28.621",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=pHvtxy0C_-o",
+  "full": {
+   "time": "02:28.621",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-the-accident": {
+  "time": "01:18.037",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=5_2bOV6F_A0",
+  "full": {
+   "time": "01:18.037",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-the-strip-west": {
+  "time": "01:44.148",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/z5lPO8Ejn7w?is=367ij29xsYu_WcZH",
+  "full": {
+   "time": "01:44.148",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-downtown-detroit": {
+  "time": "01:53.302",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/_D7qsF1whxM?si=001VepPBCoc9IJ4T",
+  "full": {
+   "time": "01:53.302",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-central-woods-west": {
+  "time": "02:04.998",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=7VPDCmrRNV4",
+  "full": {
+   "time": "02:04.998",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-mother-road-66": {
+  "time": "02:06.345",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/Ifcc-Vbrfcw?si=5Dobwmf5m3abzKYo",
+  "full": {
+   "time": "02:06.345",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-the-florida-trip": {
+  "time": "02:54.502",
+  "holder": "Fwink",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:54.502",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-miami-ride": {
+  "time": "02:17.942",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "DMC-12 Rad Edition",
+  "link": "https://youtu.be/NLDyCnLv2z8?si=AyfP9vn1G63a-2lY",
+  "full": {
+   "time": "02:17.942",
+   "time2": "",
+   "car": "DMC-12 Rad Edition",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-flashback-sakura": {
+  "time": "01:34.998",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/9pzYoyTuTpY?si=t53xRWthssn05B1I",
+  "full": {
+   "time": "01:34.998",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-one-race-no-rules": {
+  "time": "03:30.425",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/VkTQaUVOqvc?si=N_-mW5dqpDALCJ24",
+  "full": {
+   "time": "03:30.425",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-winds-of-change": {
+  "time": "02:13.631",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/uiPi67FrASc?si=5n87koxAXgp8-pA_",
+  "full": {
+   "time": "02:13.631",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-bite-the-dust": {
+  "time": "03:27.858",
+  "holder": "EnvySolace",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/RhNSownNDCQ?si=BKmaxs5IX5HJUiyI",
+  "full": {
+   "time": "03:27.858",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-the-aftermath": {
+  "time": "03:21.025",
+  "holder": "Tawec.",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/Jpxkn48UFNE?is=hg0sPYePm3Va0Gp0",
+  "full": {
+   "time": "03:21.025",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-final-call": {
+  "time": "02:30.108",
+  "holder": "Fwink",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:30.108",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-financial-district-south": {
+  "time": "02:37.619",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/CfwBVWlJCJA?si=L2IqkMCrmVGShF-I",
+  "full": {
+   "time": "02:37.619",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-coral-gables": {
+  "time": "02:58.815",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=V6msakaHJLw",
+  "full": {
+   "time": "02:58.815",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-downtown-la-east": {
+  "time": "02:45.348",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/Q8hOGqwSayw?is=WV7WHKom-_EmDpDr",
+  "full": {
+   "time": "02:45.348",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-pikes-peak-mountains": {
+  "time": "01:59.472",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/qmfryxS7l_4?is=uMstRerULJRKZBzw",
+  "full": {
+   "time": "01:59.472",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-coastal-range-to-la": {
+  "time": "03:21.142",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/6IWxRmPIPWA?si=R7H-MiDSrMKe36tr",
+  "full": {
+   "time": "03:21.142",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-coastal-range-to-oil-fields": {
+  "time": "02:34.890",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/emxgB5GcFQ0?si=nlSQg7EGpgZf8xeO",
+  "full": {
+   "time": "02:34.890",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-sf-to-coastal-range": {
+  "time": "02:06.389",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:06.389",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-bay-area-to-central-valley": {
+  "time": "02:49.388",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/cfRUJ_zRZBg?is=53Q_d7TsvU3KrRQT",
+  "full": {
+   "time": "02:49.388",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-palm-gate-suburbs": {
+  "time": "01:54.536",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "http://www.youtube.com/watch?v=Sjk3ecEqcXY&feature=youtu.be",
+  "full": {
+   "time": "01:54.536",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-san-bernardino-mountains": {
+  "time": "02:32.922",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=RjdimC0VfrM",
+  "full": {
+   "time": "02:32.922",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-temecula-wineries": {
+  "time": "02:17.760",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/JhIk-_TuxdA?is=9mb4Qse0k9jZ5hz_",
+  "full": {
+   "time": "02:17.760",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-to-the-big-cow": {
+  "time": "02:26.161",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=awvqhwmXUMg",
+  "full": {
+   "time": "02:26.161",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-black-hills-east": {
+  "time": "02:10.594",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/IWnj1m8mhjg?si=IwE62A6uJWaVSi5s",
+  "full": {
+   "time": "02:10.594",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-black-hills-west": {
+  "time": "02:13.958",
+  "holder": "Jexziu",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=D6k1topluMg",
+  "full": {
+   "time": "02:13.958",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-west-florida-coast": {
+  "time": "02:13.688",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/-vB8oVQ5k1A?si=TH6O9HQZ91cpkMiW",
+  "full": {
+   "time": "02:13.688",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-along-the-mississippi": {
+  "time": "02:32.989",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:32.989",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-american-cars-in-the-midwest": {
+  "time": "02:27.007",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:27.007",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-everglades": {
+  "time": "02:45.468",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:45.468",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-coastal-range-to-los-padres": {
+  "time": "02:13.554",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:13.554",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-big-bend": {
+  "time": "01:51.134",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/iIHxKIhulH4?si=I_lEzBug7vd97HCU",
+  "full": {
+   "time": "01:51.134",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-big-bend-observatory": {
+  "time": "02:09.347",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/TArdRi9LBsQ?si=-rjdLj37Dx997ma0",
+  "full": {
+   "time": "02:09.347",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-st-george": {
+  "time": "02:31.216",
+  "holder": "Tawec.",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=vFqS_ZGa7Yc",
+  "full": {
+   "time": "02:31.216",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-canyon-by-night": {
+  "time": "02:43.679",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/06ufWQCRMOI?si=FeoG38las8Tl8Ns_",
+  "full": {
+   "time": "02:43.679",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-st-george-to-jackson-hole": {
+  "time": "01:51.627",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/oSFmSByhEds?si=InApL042R0aRteaS",
+  "full": {
+   "time": "01:51.627",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-central-woods-to-amarillo": {
+  "time": "02:26.895",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/KU07YJZaV5g?si=XVPWMIky_CsRhVQW",
+  "full": {
+   "time": "02:26.895",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-central-woods-south": {
+  "time": "02:04.102",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Porsche 959",
+  "link": "https://youtu.be/cTmyjsN1n38?si=FKsAM4E7uMG7cFdy",
+  "full": {
+   "time": "02:04.102",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-miami-harbor": {
+  "time": "01:47.433",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=gd2UlQkyEN4",
+  "full": {
+   "time": "01:47.433",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-harlem": {
+  "time": "02:11.322",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "",
+  "full": {
+   "time": "02:11.322",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-san-francisco-commute": {
+  "time": "02:34.419",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/aQGceGsVuk8?si=NyxirQaXVnCovnvK",
+  "full": {
+   "time": "02:34.419",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-the-cascades-scenic-tour": {
+  "time": "03:29.769",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "https://www.youtube.com/watch?v=-3MTPx2HnIY&t=20s",
+  "full": {
+   "time": "03:29.769",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-the-middle-of-nowhere": {
+  "time": "01:41.656",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=wlAFa5S7_zU",
+  "full": {
+   "time": "01:41.656",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-the-gates-of-chinatown": {
+  "time": "01:41.289",
+  "holder": "A_F1R2",
+  "platform": "Playstation",
+  "car": "Cosmo Sport",
+  "link": "",
+  "full": {
+   "time": "01:41.289",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-race-electric-city": {
+  "time": "03:02.929",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Kawasaki Ninja H2 LRE",
+  "link": "https://youtu.be/ICbdFifhjYQ?si=r06M9b7kvzOgESAF",
+  "full": {
+   "time": "03:02.929",
+   "time2": "",
+   "car": "Kawasaki Ninja H2 LRE",
+   "carClass": "SR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "street-race-scary-salem": {
+  "time": "03:57.905",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Kombi Ghost Hunt Ed",
+  "link": "https://youtu.be/HKIDojTqYas?si=DKU1-xsXJXO_eyVC",
+  "full": {
+   "time": "03:57.905",
+   "time2": "",
+   "car": "Kombi Ghost Hunt Ed",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-icy-xmas": {
+  "time": "02:28.351",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Porsche 959",
+  "link": "",
+  "full": {
+   "time": "02:28.351",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-race-year-of-the-tiger": {
+  "time": "03:03.386",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://youtu.be/7HApsJfT7L0?si=0eZyesKkXa34aiY6",
+  "full": {
+   "time": "03:03.386",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-first-track": {
+  "time": "887,507PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "Forsberg Racing Ed",
+  "link": "https://www.youtube.com/watch?v=hwTubTxPtEc",
+  "full": {
+   "time": "887,507PTS",
+   "time2": "",
+   "car": "Forsberg Racing Ed",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-second-track": {
+  "time": "887,320PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "Forsberg Racing Ed",
+  "link": "https://youtu.be/YDvThmii6_g?is=3a3_TUvuUifEbmuG",
+  "full": {
+   "time": "887,320PTS",
+   "time2": "",
+   "car": "Forsberg Racing Ed",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-dominion-forsberg-1": {
+  "time": "887,769PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "https://www.youtube.com/watch?v=gr8W4btfTb4",
+  "full": {
+   "time": "887,769PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-dominion-forsberg-6": {
+  "time": "888,779PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "888,779PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-the-charity-event": {
+  "time": "892,518PTS",
+  "holder": "Qi832",
+  "platform": "Playstation",
+  "car": "Skyline GT-R (R34)",
+  "link": "",
+  "full": {
+   "time": "892,518PTS",
+   "time2": "",
+   "car": "Skyline GT-R (R34)",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-airport-terminal-d": {
+  "time": "886,499PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "886,499PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-upper-east-side": {
+  "time": "890,494PTS",
+  "holder": "Qi832",
+  "platform": "Playstation",
+  "car": "Skyline GT-R (R34)",
+  "link": "",
+  "full": {
+   "time": "890,494PTS",
+   "time2": "",
+   "car": "Skyline GT-R (R34)",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-miami-race-track-skid": {
+  "time": "885,824PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "885,824PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-red-bull-drift-challenge-south": {
+  "time": "883,762PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Skyline GT-R (R34)",
+  "link": "",
+  "full": {
+   "time": "883,762PTS",
+   "time2": "",
+   "car": "Skyline GT-R (R34)",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-west-commercial": {
+  "time": "887,734PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "887,734PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-west-commercial-bushimura-event": {
+  "time": "879,652PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "879,652PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-la-harbor": {
+  "time": "887,060PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "887,060PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-steel-forge-plant": {
+  "time": "887,995PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "887,995PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-south-detroit": {
+  "time": "888,257PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "888,257PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drift-red-bull-drift-challenge-north": {
+  "time": "883,201PTS",
+  "holder": "Nekister.",
+  "platform": "PC",
+  "car": "Lancer Evolution X",
+  "link": "https://www.youtube.com/watch?v=NBGmxcj0zWc",
+  "full": {
+   "time": "883,201PTS",
+   "time2": "",
+   "car": "Lancer Evolution X",
+   "carClass": "DF",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "drift-airport-terminal-e": {
+  "time": "882,123PTS",
+  "holder": "chickensaladaf",
+  "platform": "Playstation",
+  "car": "Agera R",
+  "link": "",
+  "full": {
+   "time": "882,123PTS",
+   "time2": "",
+   "car": "Agera R",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "drag-race-tweak-and-shout": {
+  "time": "00:07.774",
+  "holder": "slndr-0",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:07.774",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-eastfield": {
+  "time": "00:11.899",
+  "holder": "slndr-0",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:11.899",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-death-valley": {
+  "time": "00:12.932",
+  "holder": "Specialx-Lw",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:12.932",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-south-beach": {
+  "time": "00:08.241",
+  "holder": "IRunOnDD",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:08.241",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-santa-monica": {
+  "time": "00:09.316",
+  "holder": "IRunOnDD",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:09.316",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-fdr-drive": {
+  "time": "00:08.995",
+  "holder": "slndr-0",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:08.995",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-bellflower": {
+  "time": "00:13.247",
+  "holder": "IRunOnDD",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:13.247",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "drag-race-salt-flats": {
+  "time": "00:10.528",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:10.528",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "drag-race-bonneville": {
+  "time": "00:11.345",
+  "holder": "xMN3ZL",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "00:11.345",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "hypercar-new-york": {
+  "time": "21:49.812",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "T.50",
+  "link": "https://youtu.be/J3WJJZtF1ck?si=VLNjN_b3chWXt3Y1",
+  "full": {
+   "time": "21:49.812",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-detroit": {
+  "time": "10:16.533",
+  "holder": "A_F1R2",
+  "platform": "Playstation",
+  "car": "Divine",
+  "link": "https://youtu.be/KLQDhqr-bME?si=eAeJfOyDBdRRVWVf",
+  "full": {
+   "time": "10:16.533",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-bronx": {
+  "time": "02:26.250",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://youtu.be/1XeD1QDnVj8?si=7Qh5PSWk7wAt8fQm",
+  "full": {
+   "time": "02:26.250",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-hollywood": {
+  "time": "01:56.895",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "",
+  "full": {
+   "time": "01:56.895",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-the-road-to-new-orleans": {
+  "time": "03:03.846",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=3etNqdt5lKE",
+  "full": {
+   "time": "03:03.846",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-motorflix-highway-pursuit": {
+  "time": "00:22.021",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Chiron Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:22.021",
+   "time2": "",
+   "car": "Chiron Interception Unit",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-motorflix-sights-on-sin-city": {
+  "time": "00:20.886",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Chiron Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:20.886",
+   "time2": "",
+   "car": "Chiron Interception Unit",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-motorflix-highspeed-takedown": {
+  "time": "00:11.406",
+  "holder": "Neo-_-Starz",
+  "platform": "Playstation",
+  "car": "Chiron Interception Unit",
+  "link": "",
+  "full": {
+   "time": "00:11.406",
+   "time2": "",
+   "car": "Chiron Interception Unit",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-hollywood-special": {
+  "time": "01:55.924",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "http://www.youtube.com/watch?si=j-iEAURlKl9SGrBc&v=ftRl3RiThdU&feature=youtu.be",
+  "full": {
+   "time": "01:55.924",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-flashback-pacific": {
+  "time": "02:13.620",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=ueYgIVb8BZk",
+  "full": {
+   "time": "02:13.620",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-one-shall-remain": {
+  "time": "02:55.898",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Divine",
+  "link": "https://www.youtube.com/watch?v=nBGsJ3Zc4G4",
+  "full": {
+   "time": "02:55.898",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-blizzard-warning": {
+  "time": "02:48.746",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Divine",
+  "link": "https://youtu.be/YYrtwGfBAUo?si=4_ZtJhKM7NN4b92c",
+  "full": {
+   "time": "02:48.746",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-mountain-gods": {
+  "time": "02:39.476",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=PiLGEoR7sxo",
+  "full": {
+   "time": "02:39.476",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-the-descent": {
+  "time": "02:43.717",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=5SxO9ja6LEM",
+  "full": {
+   "time": "02:43.717",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-the-black-hills-secret": {
+  "time": "01:59.859",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=60Z1ZNOhN1g",
+  "full": {
+   "time": "01:59.859",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-dominion-frozen-2": {
+  "time": "02:57.093",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Creators Tempesta",
+  "link": "",
+  "full": {
+   "time": "02:57.093",
+   "time2": "",
+   "car": "Creators Tempesta",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-dominion-frozen-4": {
+  "time": "02:17.477",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Creators Tempesta",
+  "link": "",
+  "full": {
+   "time": "02:17.477",
+   "time2": "",
+   "car": "Creators Tempesta",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-los-angeles": {
+  "time": "11:26.806",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=bQnSjPjgcmQ",
+  "full": {
+   "time": "11:26.806",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-latrells-car-part-1": {
+  "time": "05:14.836",
+  "holder": "Tim44ik",
+  "platform": "PC",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=YjVmo7BW-qI",
+  "full": {
+   "time": "05:14.836",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-latrells-car-part-2": {
+  "time": "02:33.612",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=g_kwMYmid4o",
+  "full": {
+   "time": "02:33.612",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-white-rocks-hills": {
+  "time": "02:22.345",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "T.50",
+  "link": "https://youtu.be/5eXhr3t-F9I?si=-D0vxt16vaC-WUM-",
+  "full": {
+   "time": "02:22.345",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hypercar-maine-highlands-east": {
+  "time": "02:33.273",
+  "holder": "Qi832",
+  "platform": "Playstation",
+  "car": "300+",
+  "link": "https://youtu.be/VfBR7GbA6c0?si=c_t-HcP6_Ukn3hP1",
+  "full": {
+   "time": "02:33.273",
+   "time2": "",
+   "car": "300+",
+   "carClass": "HC",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "hypercar-south-trip": {
+  "time": "03:01.495",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://www.youtube.com/watch?v=Bm0CjcAwf50",
+  "full": {
+   "time": "03:01.495",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "hypercar-big-land": {
+  "time": "02:09.800",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://youtu.be/0XBtfoXfWPk?si=qF4piFs2B_VD2T8j",
+  "full": {
+   "time": "02:09.800",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "hypercar-going-to-vegas": {
+  "time": "02:55.210",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://youtu.be/AZxR3-14v6E?is=yl5Z1dtTWbeH9nJU",
+  "full": {
+   "time": "02:55.210",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "hypercar-dallas": {
+  "time": "08:58.609",
+  "holder": "trstn-",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "",
+  "full": {
+   "time": "08:58.609",
+   "time2": "",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-financial-district": {
+  "time": "443.6",
+  "holder": "TENAZX-200-IQ",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "443.6 | 697.81",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-st-louis": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-las-vegas": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-temecula-wineries": {
+  "time": "445.1",
+  "holder": "Av1cted",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=cOESbB9CM_U",
+  "full": {
+   "time": "445.1 | 716.32",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "speedtrap-san-francisco": {
+  "time": "444.3",
+  "holder": "Qi832",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "444.3 | 715.03",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-orange-grove": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-barstow": {
+  "time": "440.8",
+  "holder": "MisterUnknownly",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "440.8 | 709.40",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-santa-fe": {
+  "time": "443.9",
+  "holder": "Czeslaw.TBU.PL",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "443.9 | 714.39",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-jersey-racing-track": {
+  "time": "447.0",
+  "holder": "Philip1879",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.0 | 719.38",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-glacier-park": {
+  "time": "395.3",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=x6nbJWn6vQs",
+  "full": {
+   "time": "395.3 | 636.2",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "speedtrap-midtown": {
+  "time": "447.2",
+  "holder": "Nathan_13_13",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.2 | 719.70",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-seaside": {
+  "time": "447.1",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.1 | 719.54",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-tower-area": {
+  "time": "446.3",
+  "holder": "Nuemerall",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "446.3 | 718.25",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-salt-lake-city": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-downtown-detroit": {
+  "time": "444.0",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "444.0 | 714.55",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-magnificent-mile": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-la-harbor": {
+  "time": "442.5",
+  "holder": "I-AKBARKATZ-I",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "442.5 | 712.13",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-central-plains": {
+  "time": "430.7",
+  "holder": "bartek-ucz",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "430.7 | 693.14",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-white-mountains": {
+  "time": "369.1",
+  "holder": "x7Q9P",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "369.1 | 594.02",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-central-valley": {
+  "time": "447.3",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-st-george": {
+  "time": "447.3",
+  "holder": "A_F1R2",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-big-land": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-downtown-miami": {
+  "time": "446.3",
+  "holder": "Txkara",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "446.3 | 718.25",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-coastal-coast": {
+  "time": "441.4",
+  "holder": "Patxrn",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "441.4 | 710.36",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-meteor-crater": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-jackson-hole-valley": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-plateau": {
+  "time": "440.6",
+  "holder": "Cryptic420",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "440.6 | 709.08",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-grand-canyon": {
+  "time": "442.0",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=5IBojTuf2JI",
+  "full": {
+   "time": "442.0 | 711.3",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-historic-district-dallas": {
+  "time": "445.8",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "445.8 | 717.45",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-little-eagle": {
+  "time": "404.0",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "404.0 | 650.17",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-south-beach-miami": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-lake-erie-shoreline": {
+  "time": "392.9",
+  "holder": "x7Q9P",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "392.9 | 632.31",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-new-york-bridge": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-stadium": {
+  "time": "447.1",
+  "holder": "Chemodan4ik.",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.1 | 719.54",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-padre-island": {
+  "time": "447.3",
+  "holder": "Cryptic420",
+  "platform": "PC",
+  "car": "Viper",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Viper",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-dallas-dam": {
+  "time": "444.2",
+  "holder": "GR-4eB",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "444.2 | 714.87",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "speedtrap-salt-flats": {
+  "time": "447.3",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "447.3 | 719.9",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-financial-district": {
+  "time": "48,036",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=UuSBAAoZpfs",
+  "full": {
+   "time": "48,036",
+   "time2": "43,924",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-jackson-hole-valley": {
+  "time": "136,993",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://youtu.be/LlZCtp9Ys4A?si=yVrTsxeZKAGqTJd4",
+  "full": {
+   "time": "136,993",
+   "time2": "125,266",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-downtown-la": {
+  "time": "127,519",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=-Mfs3NblKIs&t=9s",
+  "full": {
+   "time": "127,519",
+   "time2": "116,603",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-detroit": {
+  "time": "24,144",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=y4e-jet7E7Q",
+  "full": {
+   "time": "24,144",
+   "time2": "22,077",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-big-sur": {
+  "time": "36,042",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://youtu.be/r038tgAMWgI?si=0j6-7CbLCNfO9Jt2",
+  "full": {
+   "time": "36,042",
+   "time2": "32,957",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-escape-new-orleans": {
+  "time": "30,394",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=34i5m18sx-8",
+  "full": {
+   "time": "30,394",
+   "time2": "27,792",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-canyonlands": {
+  "time": "10,964",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=Y_tn6i2tjl8",
+  "full": {
+   "time": "10,964",
+   "time2": "10,025",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-escape-columbia-basin": {
+  "time": "17,862",
+  "holder": "Storm156",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=hdJxVlDNXCA&t=1s",
+  "full": {
+   "time": "17,862",
+   "time2": "16,333",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-roswell": {
+  "time": "12,545",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://youtu.be/e--aC2ZSTxg",
+  "full": {
+   "time": "12,545",
+   "time2": "11,471",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-golden-hills-race-track": {
+  "time": "26,112",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "26,112",
+   "time2": "23,877",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-keys": {
+  "time": "75,361",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://youtu.be/F3DKRfLWD2Y?si=9ywcQ82ihvSUwmLa",
+  "full": {
+   "time": "75,361",
+   "time2": "68,910",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-pikes-peak": {
+  "time": "174,157",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=4t340wWpDCE",
+  "full": {
+   "time": "174,157",
+   "time2": "159,249",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-stormdrain": {
+  "time": "190,104",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://youtu.be/AzWwj7Sujvk?si=HOkPniZ8jK8WSmcJ",
+  "full": {
+   "time": "190,104",
+   "time2": "173,831",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-uptown": {
+  "time": "185,756",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "185,756",
+   "time2": "169,855",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-escape-las-vegas": {
+  "time": "120,472",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=9OQC0SOB_O8",
+  "full": {
+   "time": "120,472",
+   "time2": "110,160",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "street-mad-skills-the-longest-jump": {
+  "time": "1,527PTS",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=BqnWG5vT8oo",
+  "full": {
+   "time": "1,527PTS",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-donut-jump": {
+  "time": "1,601PTS",
+  "holder": "EMCDUD_YT/Marcin90123",
+  "platform": "PC",
+  "car": "Ariel Atom",
+  "link": "https://youtu.be/St86vg3VWz0?si=rzCusw8RGoEnAbKj",
+  "full": {
+   "time": "1,601PTS",
+   "time2": "",
+   "car": "Ariel Atom",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-the-driving-test": {
+  "time": "10,070PTS",
+  "holder": "PascalKrs",
+  "platform": "Playstation",
+  "car": "LP 5000 Quattrovalvole",
+  "link": "",
+  "full": {
+   "time": "10,070PTS",
+   "time2": "",
+   "car": "LP 5000 Quattrovalvole",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-drift-and-smash": {
+  "time": "23,600PTS",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Lancer Flow Edition",
+  "link": "",
+  "full": {
+   "time": "23,600PTS",
+   "time2": "",
+   "car": "Lancer Flow Edition",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-the-perfect-spot": {
+  "time": "11,530PTS",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Tempesta",
+  "link": "",
+  "full": {
+   "time": "11,530PTS",
+   "time2": "",
+   "car": "Tempesta",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-the-leap": {
+  "time": "4,826PTS",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Divine/Tempesta/765LT",
+  "link": "https://youtu.be/MRxoEFNsR38?si=ml1r7Oit4WOzVkB1",
+  "full": {
+   "time": "4,826PTS",
+   "time2": "",
+   "car": "Divine/Tempesta/765LT",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-driftin-pool": {
+  "time": "17,064PTS",
+  "holder": "chrstnglvz-_",
+  "platform": "Playstation",
+  "car": "Lancer Evolution X",
+  "link": "",
+  "full": {
+   "time": "17,064PTS",
+   "time2": "",
+   "car": "Lancer Evolution X",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-maze-escape": {
+  "time": "5,000PTS",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Too many vehicles",
+  "link": "http://www.youtube.com/watch?v=djwzRR90kFI&t=59s",
+  "full": {
+   "time": "5,000PTS",
+   "time2": "",
+   "car": "Too many vehicles",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-smash-or-be-smashed": {
+  "time": "46,565PTS",
+  "holder": "Av1cted",
+  "platform": "Playstation",
+  "car": "LP 5000 Quattrovalvole",
+  "link": "",
+  "full": {
+   "time": "46,565PTS",
+   "time2": "",
+   "car": "LP 5000 Quattrovalvole",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "street-mad-skills-falling-tiles": {
+  "time": "2,303PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "M8 No Rules Ed",
+  "link": "https://youtu.be/vONHog1fFzo?is=1JNKlXAFznRGKE5H",
+  "full": {
+   "time": "2,303PTS",
+   "time2": "",
+   "car": "M8 No Rules Ed",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "the-keys-to-the-city": {
+  "time": "03:32.975",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "T.50/Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=C9L380kfLPY",
+  "full": {
+   "time": "03:32.975",
+   "time2": "",
+   "car": "T.50/Cosmo Sport",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "the-switch": {
+  "time": "04:24.535",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Group B/Hoodlum/Nighthawk",
+  "link": "https://www.youtube.com/watch?v=WLUbvpKmDgI",
+  "full": {
+   "time": "04:24.535",
+   "time2": "",
+   "car": "Group B/Hoodlum/Nighthawk",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "mutual-benefit": {
+  "time": "02:44.599",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Silverado 1500/Rocket",
+  "link": "",
+  "full": {
+   "time": "02:44.599",
+   "time2": "",
+   "car": "Silverado 1500/Rocket",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "beat-the-duke": {
+  "time": "03:58.632",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "FXX K/Demon/Mark II",
+  "link": "https://www.youtube.com/watch?v=OvYNeDJkLhU",
+  "full": {
+   "time": "03:58.632",
+   "time2": "",
+   "car": "FXX K/Demon/Mark II",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-2": {
+  "time": "03:24.981",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "959/Demon/1200 S",
+  "link": "",
+  "full": {
+   "time": "03:24.981",
+   "time2": "",
+   "car": "959/Demon/1200 S",
+   "carClass": "",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-3": {
+  "time": "03:39.763",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Rocket/Nighthawk/Panigale R",
+  "link": "https://www.youtube.com/watch?v=OGm1Hl9L0Co",
+  "full": {
+   "time": "03:39.763",
+   "time2": "",
+   "car": "Rocket/Nighthawk/Panigale R",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-4": {
+  "time": "04:01.666",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "959/Demon/Group B",
+  "link": "https://youtu.be/vvh6p7ydnWA?si=8gHisq8bQS_EXfbj",
+  "full": {
+   "time": "04:01.666",
+   "time2": "",
+   "car": "959/Demon/Group B",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-5": {
+  "time": "04:27.197",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "T.50/Mark II/Rocket",
+  "link": "https://youtu.be/HTwwXbFyOu4?si=0gYZlRcNrKJItwlZ",
+  "full": {
+   "time": "04:27.197",
+   "time2": "",
+   "car": "T.50/Mark II/Rocket",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-the-grand-finale": {
+  "time": "04:38.441",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Group B/T.50/Rocket/Mark II",
+  "link": "https://youtu.be/-dKawpH2jtM?si=YKro7zIR4LuEqwyn",
+  "full": {
+   "time": "04:38.441",
+   "time2": "",
+   "car": "Group B/T.50/Rocket/Mark II",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-september-spectacular": {
+  "time": "04:01.047",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Group B/T.50/Speedster",
+  "link": "https://youtu.be/e45hOliFvUA?si=MO5IZUJOsZveOUgb",
+  "full": {
+   "time": "04:01.047",
+   "time2": "",
+   "car": "Group B/T.50/Speedster",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-holiday-special": {
+  "time": "03:28.657",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Hoodlum/959/Demon",
+  "link": "https://youtu.be/nuZz5iYMrfg?si=MJfyBtZUULi4mrZi",
+  "full": {
+   "time": "03:28.657",
+   "time2": "",
+   "car": "Hoodlum/959/Demon",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-miami-surf-and-turf": {
+  "time": "03:08.632",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Demon/Beetle/T.50",
+  "link": "",
+  "full": {
+   "time": "03:08.632",
+   "time2": "",
+   "car": "Demon/Beetle/T.50",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "live-xtrem-series-road-to-oahu": {
+  "time": "6:13.966",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Group B/959/FXX K/T.50",
+  "link": "https://youtu.be/WNGPsMt8rQ8?si=8doPMbO53VsEMMYA",
+  "full": {
+   "time": "6:13.966",
+   "time2": "",
+   "car": "Group B/959/FXX K/T.50",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-mercedes-benz-x-class-event": {
+  "time": "02:00.729",
+  "holder": "Feather268",
+  "platform": "PC",
+  "car": "Mercedes-Benz X-Class",
+  "link": "https://www.youtube.com/watch?v=TXO4Tn1RZCg",
+  "full": {
+   "time": "02:00.729",
+   "time2": "",
+   "car": "Mercedes-Benz X-Class",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-high-speed-drifter": {
+  "time": "01:31.478",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "F-150 Enforcer Unit",
+  "link": "https://youtu.be/p5-dWOrmCvk?si=dWTMHh4CnJZaFUo3",
+  "full": {
+   "time": "01:31.478",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-motorflix-hunting-the-pack": {
+  "time": "00:16.817",
+  "holder": "ai1071-",
+  "platform": "Playstation",
+  "car": "HX Enforced Unit",
+  "link": "",
+  "full": {
+   "time": "00:16.817",
+   "time2": "",
+   "car": "HX Enforced Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-motorflix-misty-mountain-trial": {
+  "time": "00:12.186",
+  "holder": "viosarr",
+  "platform": "Playstation",
+  "car": "F-150 Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:12.186",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-motorflix-spike-run": {
+  "time": "00:15.286",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "F-150 Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:15.286",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-motorflix-space-center-safecracking": {
+  "time": "00:17.700",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "F-150 Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:17.700",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-salt-lake-city": {
+  "time": "01:50.047",
+  "holder": "Slndr-0",
+  "platform": "Playstation",
+  "car": "Beetle Hoodlum",
+  "link": "",
+  "full": {
+   "time": "01:50.047",
+   "time2": "",
+   "car": "Beetle Hoodlum",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-bayou": {
+  "time": "01:34.430",
+  "holder": "TrashBieber",
+  "platform": "Playstation",
+  "car": "Porsche 959 Raid",
+  "link": "",
+  "full": {
+   "time": "01:34.430",
+   "time2": "",
+   "car": "Porsche 959 Raid",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-midwest-golden-trail": {
+  "time": "01:58.237",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "F-150 Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "01:58.237",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-salem-woods": {
+  "time": "01:21.757",
+  "holder": "Netrex-",
+  "platform": "PC",
+  "car": "Beetle Hoodlum",
+  "link": "",
+  "full": {
+   "time": "01:21.757",
+   "time2": "",
+   "car": "Beetle Hoodlum",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-navajo-trail": {
+  "time": "01:48.515",
+  "holder": "ImZeiro",
+  "platform": "Playstation",
+  "car": "F-150 Enforcer Unit",
+  "link": "https://www.youtube.com/watch?v=ZD14nbHDrKo",
+  "full": {
+   "time": "01:48.515",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-stage-06-pikes-peak-to-st-louis": {
+  "time": "03:16.397",
+  "holder": "ETR Centenario",
+  "platform": "Xbox",
+  "car": "Volkswagen Beetle",
+  "link": "",
+  "full": {
+   "time": "03:16.397",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-stage-02-glacier-park-to-salt-lake": {
+  "time": "03:21.742",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Volkswagen Beetle",
+  "link": "",
+  "full": {
+   "time": "03:21.742",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-stage-05-las-vegas-to-golden-hills": {
+  "time": "03:37.327",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Volkswagen Beetle",
+  "link": "",
+  "full": {
+   "time": "03:37.327",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-northern-california": {
+  "time": "01:36.382",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Volkswagen Beetle",
+  "link": "https://www.youtube.com/watch?v=UGUgQC9QHf4",
+  "full": {
+   "time": "01:36.382",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-portfoliage": {
+  "time": "01:33.924",
+  "holder": "Feather268",
+  "platform": "PC",
+  "car": "Beetle Hoodlum",
+  "link": "https://www.youtube.com/watch?v=pscklKYsr-s",
+  "full": {
+   "time": "01:33.924",
+   "time2": "",
+   "car": "Beetle Hoodlum",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-yellow-stone": {
+  "time": "02:01.946",
+  "holder": "Feather268",
+  "platform": "PC",
+  "car": "F-150 Enforcer Unit",
+  "link": "https://www.youtube.com/watch?v=mBCNuPUtOM8&t=34s",
+  "full": {
+   "time": "02:01.946",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-roswell": {
+  "time": "03:26.850",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "F-150 Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "03:26.850",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-red-rock": {
+  "time": "1:49.365",
+  "holder": "Slndr-0",
+  "platform": "Playstation",
+  "car": "Beetle Hoodlum",
+  "link": "",
+  "full": {
+   "time": "1:49.365",
+   "time2": "",
+   "car": "Beetle Hoodlum",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-great-sand-dune": {
+  "time": "01:44.942",
+  "holder": "Feather268",
+  "platform": "PC",
+  "car": "Beetle Hoodlum",
+  "link": "",
+  "full": {
+   "time": "01:44.942",
+   "time2": "",
+   "car": "Beetle Hoodlum",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-raid-arch-park-trail": {
+  "time": "02:22.440",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "R/T Hemi MAD Ed.",
+  "link": "",
+  "full": {
+   "time": "02:22.440",
+   "time2": "",
+   "car": "R/T Hemi MAD Ed.",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-raid-they-are-coming": {
+  "time": "01:49.548",
+  "holder": "TrashBieber",
+  "platform": "Playstation",
+  "car": "F-150 Enforcer Unit",
+  "link": "https://www.youtube.com/watch?v=IteiPGs8h60",
+  "full": {
+   "time": "01:49.548",
+   "time2": "",
+   "car": "F-150 Enforcer Unit",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "motocross-colorado-river-banks": {
+  "time": "01:33.139",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "01:33.139",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-wolf-territory": {
+  "time": "01:25.281",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "01:25.281",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-rien-ne-va-plus": {
+  "time": "267,880PTS",
+  "holder": "KROZVEX",
+  "platform": "Playstation",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "267,880PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "motocross-motorflix-round-3": {
+  "time": "222,315PTS",
+  "holder": "District984",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "https://www.youtube.com/watch?v=RCxXLY6yTYU",
+  "full": {
+   "time": "222,315PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-motorflix-the-boneyard": {
+  "time": "257,820PTS",
+  "holder": "District984",
+  "platform": "Playstation",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "257,820PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-motorflix-round-8": {
+  "time": "233,940PTS",
+  "holder": "District984",
+  "platform": "Playstation",
+  "car": "YZ450F",
+  "link": "",
+  "full": {
+   "time": "233,940PTS",
+   "time2": "",
+   "car": "YZ450F",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-motorflix-round-9": {
+  "time": "243,985PTS",
+  "holder": "District984",
+  "platform": "Playstation",
+  "car": "YZ450F",
+  "link": "",
+  "full": {
+   "time": "243,985PTS",
+   "time2": "",
+   "car": "YZ450F",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-motorflix-round-6": {
+  "time": "213,355PTS",
+  "holder": "District984",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "https://youtu.be/qNBdwc9ZXs4?si=W8kts2RmD8LdrRX5",
+  "full": {
+   "time": "213,355PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-motorflix-round-10": {
+  "time": "232,925PTS",
+  "holder": "District984",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "https://youtu.be/3zwL6z_YLtI?si=SzrtuRCPigAnICDX",
+  "full": {
+   "time": "232,925PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-white-mountains": {
+  "time": "01:16.928",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "RM-Z450",
+  "link": "",
+  "full": {
+   "time": "01:16.928",
+   "time2": "",
+   "car": "RM-Z450",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-inglewood": {
+  "time": "02:15.106",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "02:15.106",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-mt-washington": {
+  "time": "01:33.914",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "01:33.914",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-endurfix-event": {
+  "time": "01:54.632",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "01:54.632",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-downhill-from-here": {
+  "time": "01:32.273",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "01:32.273",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "motocross-squadx-event": {
+  "time": "02:42.899",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "02:42.899",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-dominion-forsberg-4-the-monuments": {
+  "time": "02:17.826",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "02:17.826",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-dominion-forsberg-8-the-black-rift": {
+  "time": "02:06.496",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "02:06.496",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-cross-american-petrol-race": {
+  "time": "01:30.709",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=Pzn9snSMVLw",
+  "full": {
+   "time": "01:30.709",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-dallas": {
+  "time": "01:29.776",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:29.776",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-central-valley-endurfix-event": {
+  "time": "01:31.023",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:31.023",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-circle-pit": {
+  "time": "02:21.380",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Charger R/T Hemi",
+  "link": "https://youtu.be/9YjdeCQ5RfU?is=ZOvt5Vh4haxrSOrr",
+  "full": {
+   "time": "02:21.380",
+   "time2": "",
+   "car": "Charger R/T Hemi",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-bayou-break": {
+  "time": "00:09.807",
+  "holder": "sofast4u",
+  "platform": "Playstation",
+  "car": "Escalade Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:09.807",
+   "time2": "",
+   "car": "Escalade Enforcer Unit",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-old-barns-hideout": {
+  "time": "00:11.802",
+  "holder": "Zenin._.",
+  "platform": "PC",
+  "car": "Escalade Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:11.802",
+   "time2": "",
+   "car": "Escalade Enforcer Unit",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-southern-dash": {
+  "time": "00:15.024",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Escalade Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:15.024",
+   "time2": "",
+   "car": "Escalade Enforcer Unit",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-cornfield-hunt": {
+  "time": "00:15.118",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Escalade Enforcer Unit",
+  "link": "",
+  "full": {
+   "time": "00:15.118",
+   "time2": "",
+   "car": "Escalade Enforcer Unit",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-round-2": {
+  "time": "125,300PTS",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "911 GT3 RS",
+  "link": "",
+  "full": {
+   "time": "125,300PTS",
+   "time2": "",
+   "car": "911 GT3 RS",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-rein-ne-va-plus": {
+  "time": "130,375PTS",
+  "holder": "Hit_m-a_n-_-520",
+  "platform": "Playstation",
+  "car": "Lancer WRC05",
+  "link": "",
+  "full": {
+   "time": "130,375PTS",
+   "time2": "",
+   "car": "Lancer WRC05",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-round-1": {
+  "time": "130,140PTS",
+  "holder": "HST_Smakosz.PL",
+  "platform": "PC",
+  "car": "Tkachenko Ice Hunter",
+  "link": "",
+  "full": {
+   "time": "130,140PTS",
+   "time2": "",
+   "car": "Tkachenko Ice Hunter",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-round-7": {
+  "time": "115,680PTS",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "GT3 RS Limited Ed.",
+  "link": "",
+  "full": {
+   "time": "115,680PTS",
+   "time2": "",
+   "car": "GT3 RS Limited Ed.",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-the-boneyard-take-two": {
+  "time": "134,770PTS",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "GT3 RS Limited Ed.",
+  "link": "",
+  "full": {
+   "time": "134,770PTS",
+   "time2": "",
+   "car": "GT3 RS Limited Ed.",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-district-dash-take-two": {
+  "time": "141,105PTS",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "141,105PTS",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-stage-05-santa-fe-to-pikes-peak": {
+  "time": "03:53.090",
+  "holder": "District984",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "03:53.090",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "rally-cross-motorflix-stage-02-daytona-to-miami": {
+  "time": "03:44.054",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "03:44.054",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-cross-motorflix-stage-01-black-hills-to-yellowstone": {
+  "time": "03:23.756",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=GhRmLdSB1Bc",
+  "full": {
+   "time": "03:23.756",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-stage-06-golden-hills-to-los-angeles": {
+  "time": "04:24.009",
+  "holder": "Saiko_97",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=OA3ias2RbX0",
+  "full": {
+   "time": "04:24.009",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-special-dallas": {
+  "time": "01:29.092",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:29.092",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-special-yellowstone": {
+  "time": "02:54.891",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "02:54.891",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-motorflix-special-jackson": {
+  "time": "01:26.321",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:26.321",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-dominion-frozen-3-lakeside": {
+  "time": "02:11.875",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "02:11.875",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-dominion-frozen-7-five-kings-casino": {
+  "time": "02:36.884",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "02:36.884",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-cross-dallas-tiger-tonic-event": {
+  "time": "01:25.487",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:25.487",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-central-valley": {
+  "time": "01:05.345",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://youtu.be/67xGmvCjeOM?si=qYQgmzXJqLXgZx_S",
+  "full": {
+   "time": "01:05.345",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "rally-cross-dallas-squadx-event": {
+  "time": "01:32.478",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:32.478",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-flashback-pyramids": {
+  "time": "03:18.193",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "03:18.193",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-tiger-tonic-event": {
+  "time": "1:07.998",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=b39j3KkhDWg",
+  "full": {
+   "time": "1:07.998",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-ski-jump": {
+  "time": "01:50.017",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://youtu.be/WiZuGqanC_Y?is=jADG4JIzXbiUjkZw",
+  "full": {
+   "time": "01:50.017",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-ski-jump-valley": {
+  "time": "01:26.312",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=4iTGNTtcXBo",
+  "full": {
+   "time": "01:26.312",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-ghost-road": {
+  "time": "01:58.298",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:58.298",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "rally-cross-glacier-park-special-stage": {
+  "time": "02:23.582",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=PUwXVx0EJBk",
+  "full": {
+   "time": "02:23.582",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-down-to-yellowstone": {
+  "time": "02:52.973",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "02:52.973",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "rally-cross-temecula-wineries-special-stage": {
+  "time": "01:57.097",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "01:57.097",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "hovercraft-gator-rush-introduction": {
+  "time": "02:31.704",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:31.704",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-gold-rush": {
+  "time": "01:51.837",
+  "holder": "Ayskiip",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "01:51.837",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-lake-michigan": {
+  "time": "02:08.077",
+  "holder": "ozfh",
+  "platform": "PC",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:08.077",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-glacier-park-squadx-event": {
+  "time": "02:13.555",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:13.555",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-glacier-park-tiger-tonic-event": {
+  "time": "02:26.734",
+  "holder": "Ayskiip",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:26.734",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-lake-michigan-by-night": {
+  "time": "02:52.955",
+  "holder": "Ayskiip",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:52.955",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-gator-rush-main-event": {
+  "time": "02:33.173",
+  "holder": "OhAskip",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "https://youtu.be/NGPnMj4aRHM?is=IpCgWrzUgtS1wORR",
+  "full": {
+   "time": "02:33.173",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-glacier-park": {
+  "time": "02:28.260",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:28.260",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "hovercraft-bayou": {
+  "time": "02:48.528",
+  "holder": "ozfh",
+  "platform": "PC",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:48.528",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "hovercraft-lake-michigan-endurfix-event": {
+  "time": "02:37.710",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "Speedster",
+  "link": "",
+  "full": {
+   "time": "02:37.710",
+   "time2": "",
+   "car": "Speedster",
+   "carClass": "HT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-san-bernardino": {
+  "time": "41,676",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=U01RU9mdOXc",
+  "full": {
+   "time": "41,676",
+   "time2": "38,109",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-arch-park-trail": {
+  "time": "164,233",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=2y3VXSv0cuY&t=3s",
+  "full": {
+   "time": "164,233",
+   "time2": "150,175",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-grand-canyon": {
+  "time": "241,101",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=K0x9SKhzEE0",
+  "full": {
+   "time": "241,101",
+   "time2": "220,463",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-pikes-forest": {
+  "time": "17,381",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "17,381",
+   "time2": "15,893",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-tahoe-forest": {
+  "time": "34,586",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://www.youtube.com/live/HmWlX8aoxpQ?si=EwkYCOxlpzjnMHnN",
+  "full": {
+   "time": "34,586",
+   "time2": "31,625",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-big-bend": {
+  "time": "117,241",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=SJToCr7QiYA",
+  "full": {
+   "time": "117,241",
+   "time2": "107,205",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-new-mexico": {
+  "time": "91,986",
+  "holder": "EMCDUD_YT-ALT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "91,986",
+   "time2": "84,112",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-st-julian-peak": {
+  "time": "12,755",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://youtu.be/pFWk_sSEftY?si=Y_8TQ7f0uDVW7Zq7",
+  "full": {
+   "time": "12,755",
+   "time2": "11,663",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-great-basin": {
+  "time": "16,881",
+  "holder": "xRjhxX",
+  "platform": "Playstation",
+  "car": "Divine",
+  "link": "",
+  "full": {
+   "time": "16,881",
+   "time2": "15,436",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-red-rock": {
+  "time": "8,924",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "8,924",
+   "time2": "8,160",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-black-hills": {
+  "time": "100,479",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=URQmhOFvvD4&t=40s",
+  "full": {
+   "time": "100,479",
+   "time2": "91,878",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-waterfalls": {
+  "time": "20,494",
+  "holder": "EMCDUD_YT-ALT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=ynLp-jaDEIM",
+  "full": {
+   "time": "20,494",
+   "time2": "18,740",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-fergus-pass": {
+  "time": "55,945",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://youtu.be/FmNvsQE3cWo?si=e1vR7EHhUliG4Un0",
+  "full": {
+   "time": "55,945",
+   "time2": "51,156",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-central-woods": {
+  "time": "41576",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Divine",
+  "link": "https://youtu.be/JyYxeSl9bWY",
+  "full": {
+   "time": "41576",
+   "time2": "38,017",
+   "car": "Divine",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-salem-woods": {
+  "time": "141,984",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=NINY66q15kw&t=3s",
+  "full": {
+   "time": "141,984",
+   "time2": "129,830",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-pit-mines": {
+  "time": "57,129",
+  "holder": "EMCDUD_YT-ALT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=beCcMFw2Mbo",
+  "full": {
+   "time": "57,129",
+   "time2": "52,239",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-black-mount": {
+  "time": "100,106",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=4943vPZcxlQ",
+  "full": {
+   "time": "100,106",
+   "time2": "91,537",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-conifer-forest": {
+  "time": "52,573",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=rCz9Jxw_xeQ",
+  "full": {
+   "time": "52,573",
+   "time2": "48,073",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-sequoia-forest": {
+  "time": "170,785",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://youtu.be/hlJgNrZeRd0?si=BWi7J-5LdNuRxsKT",
+  "full": {
+   "time": "170,785",
+   "time2": "156,166",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-rockies": {
+  "time": "113,765",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "https://www.youtube.com/watch?v=ovObL_82Dq4",
+  "full": {
+   "time": "113,765",
+   "time2": "104,027",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-high-sierra": {
+  "time": "155,044",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "155,044",
+   "time2": "141,772",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-escape-west-rim": {
+  "time": "10,131",
+  "holder": "xRjhxX",
+  "platform": "Playstation",
+  "car": "Regera",
+  "link": "https://www.youtube.com/watch?v=So2cS7rJjrQ",
+  "full": {
+   "time": "10,131",
+   "time2": "9,264",
+   "car": "Regera",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-escape-navajo-trail": {
+  "time": "97,795",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Mark II",
+  "link": "https://www.youtube.com/watch?v=q6lltUA2f-4",
+  "full": {
+   "time": "97,795",
+   "time2": "89,424",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "offroad-slalom-bayonne": {
+  "time": "20,845PTS",
+  "holder": "Chalbaga",
+  "platform": "PC",
+  "car": "T.50",
+  "link": "",
+  "full": {
+   "time": "20,845PTS",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-temecula-wineries": {
+  "time": "25,906PTS",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Volkswagen Beetle",
+  "link": "https://www.youtube.com/watch?v=MNpw53DAD9k",
+  "full": {
+   "time": "25,906PTS",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-big-land": {
+  "time": "30,541PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://youtu.be/GdC2gN2-Oak?is=G0jaYI4h2lbGAx5B",
+  "full": {
+   "time": "30,541PTS",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-yosemite": {
+  "time": "27,631PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "765LT",
+  "link": "https://www.youtube.com/watch?v=vt8fmviC88I",
+  "full": {
+   "time": "27,631PTS",
+   "time2": "",
+   "car": "765LT",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-red-rock": {
+  "time": "23,316PTS",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "HX Concept",
+  "link": "",
+  "full": {
+   "time": "23,316PTS",
+   "time2": "",
+   "car": "HX Concept",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-miami-beach": {
+  "time": "23,438PTS",
+  "holder": "EBLghost/X.xZENx.X",
+  "platform": "PC",
+  "car": "Stingray/[RR] Beetle",
+  "link": "",
+  "full": {
+   "time": "23,438PTS",
+   "time2": "",
+   "car": "Stingray/[RR] Beetle",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-meteor-crater": {
+  "time": "21,906PTS",
+  "holder": "CRINGY_MEME/Chalbaga",
+  "platform": "",
+  "car": "HX Concept/[RR] Beetle",
+  "link": "https://youtu.be/DbVN8PsIyAE?is=G-88TY3yK-YOw69J",
+  "full": {
+   "time": "21,906PTS",
+   "time2": "",
+   "car": "HX Concept/[RR] Beetle",
+   "carClass": "RR",
+   "summit": "Yes/No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-seaside": {
+  "time": "26,238PTS",
+  "holder": "The_LegitGamer18",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "https://youtu.be/bJTcnoGhqBI?si=nTc4CDba7HRZiHTA",
+  "full": {
+   "time": "26,238PTS",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-space-industries": {
+  "time": "24,975PTS",
+  "holder": "Nore2-2",
+  "platform": "PC",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=9XDljxFOG54",
+  "full": {
+   "time": "24,975PTS",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-big-sur": {
+  "time": "24,874PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "765LT",
+  "link": "https://www.youtube.com/watch?v=Ipt1GYbooso",
+  "full": {
+   "time": "24,874PTS",
+   "time2": "",
+   "car": "765LT",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-highland-park": {
+  "time": "34,870PTS",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Mark II",
+  "link": "https://www.youtube.com/watch?v=Dq-_fMY7oRg",
+  "full": {
+   "time": "34,870PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-salt-lake-resorts": {
+  "time": "22,045PTS",
+  "holder": "CRINGY_MEME/Chalbaga",
+  "platform": "",
+  "car": "F-150 EU/[HC] Divine",
+  "link": "https://www.youtube.com/watch?v=is2eo2lMJ7I",
+  "full": {
+   "time": "22,045PTS",
+   "time2": "",
+   "car": "F-150 EU/[HC] Divine",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-great-plains": {
+  "time": "25,972PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "T.50",
+  "link": "https://www.youtube.com/watch?v=3STiKsh9IaM",
+  "full": {
+   "time": "25,972PTS",
+   "time2": "",
+   "car": "T.50",
+   "carClass": "HC",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-wind-power-plant": {
+  "time": "26,131PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "765LT",
+  "link": "https://www.youtube.com/watch?v=lQdtMPNaewc",
+  "full": {
+   "time": "26,131PTS",
+   "time2": "",
+   "car": "765LT",
+   "carClass": "HC",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-stormx-arena": {
+  "time": "19,160PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "765LT",
+  "link": "https://www.youtube.com/watch?v=D79GIvq2MeU",
+  "full": {
+   "time": "19,160PTS",
+   "time2": "",
+   "car": "765LT",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-everglades": {
+  "time": "24,677PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "HX Concept",
+  "link": "https://www.youtube.com/watch?v=Kw2TegSgNA4",
+  "full": {
+   "time": "24,677PTS",
+   "time2": "",
+   "car": "HX Concept",
+   "carClass": "RR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-bluegrass": {
+  "time": "23,539PTS",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Cosmo Sport",
+  "link": "https://www.youtube.com/watch?v=YSwyVDyPsDk",
+  "full": {
+   "time": "23,539PTS",
+   "time2": "",
+   "car": "Cosmo Sport",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-shasta-cascade": {
+  "time": "26,261PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "Volkswagen Beetle",
+  "link": "https://www.youtube.com/watch?v=tun3nYmbjD4",
+  "full": {
+   "time": "26,261PTS",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-slalom-death-valley": {
+  "time": "31,807PTS",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Volkswagen Beetle",
+  "link": "https://youtu.be/KsGs7VcZ5_E?is=R4H0zx_FXp9c_al_",
+  "full": {
+   "time": "31,807PTS",
+   "time2": "",
+   "car": "Volkswagen Beetle",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-the-precision-bridge": {
+  "time": "4,596PTS",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Nighthawk",
+  "link": "https://www.youtube.com/watch?v=eWq5FbEqKY4",
+  "full": {
+   "time": "4,596PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-the-monument-climb": {
+  "time": "9,851PTS",
+  "holder": "CRINGY_MEME",
+  "platform": "Playstation",
+  "car": "KX450F",
+  "link": "",
+  "full": {
+   "time": "9,851PTS",
+   "time2": "",
+   "car": "KX450F",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-the-roof-route": {
+  "time": "7,843PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Nighthawk",
+  "link": "https://youtu.be/Q1ftnjwqU6I?si=jr997sIUZSIOSovI",
+  "full": {
+   "time": "7,843PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-lumberjack-path": {
+  "time": "5,882PTS",
+  "holder": "Sakuya121212",
+  "platform": "PC",
+  "car": "KX450F",
+  "link": "https://www.youtube.com/watch?v=X6EPKXtmNWY",
+  "full": {
+   "time": "5,882PTS",
+   "time2": "",
+   "car": "KX450F",
+   "carClass": "RR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-across-the-harbor": {
+  "time": "17,485PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=qkkahA8oNrU",
+  "full": {
+   "time": "17,485PTS",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-waterslide-effect": {
+  "time": "5,852PTS",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "YZ450F",
+  "link": "",
+  "full": {
+   "time": "5,852PTS",
+   "time2": "",
+   "car": "YZ450F",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-the-krakens-lair": {
+  "time": "40,982PTS",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "https://www.youtube.com/watch?v=rty22PxHSeY",
+  "full": {
+   "time": "40,982PTS",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-on-the-edge": {
+  "time": "9,984PTS",
+  "holder": "slenzer2573",
+  "platform": "Playstation",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "9,984PTS",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-the-gnarliest-path": {
+  "time": "9,567PTS",
+  "holder": "slenzer2573",
+  "platform": "Playstation",
+  "car": "Nighthawk",
+  "link": "",
+  "full": {
+   "time": "9,567PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-smash-zone": {
+  "time": "12,103PTS",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "12,103PTS",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "offroad-mad-skills-no-way-back": {
+  "time": "19,803PTS",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "RX-7 Evo Group B",
+  "link": "",
+  "full": {
+   "time": "19,803PTS",
+   "time2": "",
+   "car": "RX-7 Evo Group B",
+   "carClass": "RX",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-lake-tahoe": {
+  "time": "36,528PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=PA61MVh_RqA",
+  "full": {
+   "time": "36,528PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-push-it-to-the-limit": {
+  "time": "38,167PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://youtu.be/pk1iaif3Jd4?is=8sT0v3g7itFbr0t9",
+  "full": {
+   "time": "38,167PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-provincetown": {
+  "time": "35,016PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=3iZLyPaQWKo",
+  "full": {
+   "time": "35,016PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-dakota-grasslands": {
+  "time": "40,200PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=V1dZciEyTh0",
+  "full": {
+   "time": "40,200PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-nation-mall": {
+  "time": "38,046PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=fkco_i788Fc",
+  "full": {
+   "time": "38,046PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-amarillo": {
+  "time": "35,277PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=LfWW8l2HBBs",
+  "full": {
+   "time": "35,277PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-golden-gate": {
+  "time": "38,161PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=q8TQ5pCJOCw",
+  "full": {
+   "time": "38,161PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-pikes-peak": {
+  "time": "34,495PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=4vJzQlN0kJ0&t=24m50s",
+  "full": {
+   "time": "34,495PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-great-basin": {
+  "time": "35,047PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=UDAYjCmgJbs",
+  "full": {
+   "time": "35,047PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-keys": {
+  "time": "40,111PTS",
+  "holder": "Bazooka_Finatic",
+  "platform": "Playstation",
+  "car": "SLICK 360HP",
+  "link": "https://www.youtube.com/watch?v=BQv53SAiag4",
+  "full": {
+   "time": "40,111PTS",
+   "time2": "",
+   "car": "SLICK 360HP",
+   "carClass": "",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-king-of-mayhem": {
+  "time": "386,083PTS",
+  "holder": "ZbSquishy",
+  "platform": "Playstation",
+  "car": "Charger R/T Hemi",
+  "link": "",
+  "full": {
+   "time": "386,083PTS",
+   "time2": "",
+   "car": "Charger R/T Hemi",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-carnage": {
+  "time": "365,103PTS",
+  "holder": "TSR_TomSoft",
+  "platform": "Playstation",
+  "car": "Frontiera",
+  "link": "",
+  "full": {
+   "time": "365,103PTS",
+   "time2": "",
+   "car": "Frontiera",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-the-eight": {
+  "time": "01:45.512",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "Frontiera",
+  "link": "",
+  "full": {
+   "time": "01:45.512",
+   "time2": "",
+   "car": "Frontiera",
+   "carClass": "DD",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "demolition-derby-bumper-chaos": {
+  "time": "325,635PTS",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Charcoal",
+  "link": "",
+  "full": {
+   "time": "325,635PTS",
+   "time2": "",
+   "car": "Charcoal",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-queen-of-mayhem": {
+  "time": "343,871PTS",
+  "holder": "Czeslaw.TBU",
+  "platform": "PC",
+  "car": "Bulk",
+  "link": "",
+  "full": {
+   "time": "343,871PTS",
+   "time2": "",
+   "car": "Bulk",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-aircraft-cemetery": {
+  "time": "01:53.604",
+  "holder": "slenzer2573",
+  "platform": "Playstation",
+  "car": "Frontiera",
+  "link": "",
+  "full": {
+   "time": "01:53.604",
+   "time2": "",
+   "car": "Frontiera",
+   "carClass": "DD",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "demolition-derby-the-ring": {
+  "time": "01:45.376",
+  "holder": "chrstnglvz-_",
+  "platform": "Playstation",
+  "car": "Frontiera",
+  "link": "https://youtu.be/bIffsheSv7c?is=Kzdq8zKoX4J2f9_m",
+  "full": {
+   "time": "01:45.376",
+   "time2": "",
+   "car": "Frontiera",
+   "carClass": "DD",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "demolition-derby-the-bull-fight": {
+  "time": "359,554PTS",
+  "holder": "slenzer2574",
+  "platform": "Playstation",
+  "car": "Bulk",
+  "link": "",
+  "full": {
+   "time": "359,554PTS",
+   "time2": "",
+   "car": "Bulk",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-the-lake-fight": {
+  "time": "323,573PTS",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "Bulk",
+  "link": "",
+  "full": {
+   "time": "323,573PTS",
+   "time2": "",
+   "car": "Bulk",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "demolition-derby-white-mountain-dirt-race": {
+  "time": "01:54.787",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Firenze",
+  "link": "",
+  "full": {
+   "time": "01:54.787",
+   "time2": "",
+   "car": "Firenze",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-maine-highlands-cave": {
+  "time": "01:10.837",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:10.837",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-las-vegas-waterway": {
+  "time": "01:18.980",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:18.980",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-crown-of-maine": {
+  "time": "01:18.979",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:18.979",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-colorado-river-banks": {
+  "time": "01:05.245",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:05.245",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-dakota-grasslands": {
+  "time": "01:25.821",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:25.821",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-the-swamp": {
+  "time": "01:28.149",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:28.149",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-everglades": {
+  "time": "02:35.827",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "02:35.827",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "jetsprint-maine-highlands": {
+  "time": "01:25.554",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:25.554",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-dakota-stormx-event": {
+  "time": "02:11.470",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "https://www.youtube.com/watch?v=MRhJoXk8Kvg",
+  "full": {
+   "time": "02:11.470",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-hoodlum-event": {
+  "time": "01:17.362",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "01:17.362",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "jetsprint-go-against-the-flow": {
+  "time": "02:11.200",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "02:11.200",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-dallas": {
+  "time": "65,853PTS",
+  "holder": "Nekister.",
+  "platform": "PC",
+  "car": "F-150 SVT Raptor",
+  "link": "https://www.youtube.com/watch?v=-XceyM0gSbA",
+  "full": {
+   "time": "65,853PTS",
+   "time2": "",
+   "car": "F-150 SVT Raptor",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "monster-truck-stormx-arena": {
+  "time": "65,953PTS",
+  "holder": "slenzer-",
+  "platform": "Playstation",
+  "car": "F-150 SVT Raptor",
+  "link": "",
+  "full": {
+   "time": "65,953PTS",
+   "time2": "",
+   "car": "F-150 SVT Raptor",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-dakota-grasslands-dirt-race": {
+  "time": "02:14.758",
+  "holder": "Nekister.",
+  "platform": "PC",
+  "car": "Hup One",
+  "link": "",
+  "full": {
+   "time": "02:14.758",
+   "time2": "",
+   "car": "Hup One",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-motorflix-round-05": {
+  "time": "201,615PTS",
+  "holder": "Khalid_13_",
+  "platform": "Playstation",
+  "car": "Mustang GT",
+  "link": "",
+  "full": {
+   "time": "201,615PTS",
+   "time2": "",
+   "car": "Mustang GT",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-motorflix-round-04": {
+  "time": "174,040PTS",
+  "holder": "Slenzer-",
+  "platform": "Playstation",
+  "car": "Mustang GT",
+  "link": "",
+  "full": {
+   "time": "174,040PTS",
+   "time2": "",
+   "car": "Mustang GT",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-olympic-park": {
+  "time": "74,649PTS",
+  "holder": "d3gr33z",
+  "platform": "PC",
+  "car": "370Z (Z34)",
+  "link": "https://youtu.be/SKNRARvNLGo?is=T7Off5tOw7ufYeqH",
+  "full": {
+   "time": "74,649PTS",
+   "time2": "",
+   "car": "370Z (Z34)",
+   "carClass": "MT",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "monster-truck-wreck-and-havoc": {
+  "time": "01:30.983",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "HuP One",
+  "link": "https://youtu.be/vLnqyNrxnnk?si=WOHsZCtrVeKo_bPw",
+  "full": {
+   "time": "01:30.983",
+   "time2": "",
+   "car": "HuP One",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-wide-wide-west": {
+  "time": "02:16.174",
+  "holder": "ImZeiro",
+  "platform": "Playstation",
+  "car": "Kombi High School Ed.",
+  "link": "",
+  "full": {
+   "time": "02:16.174",
+   "time2": "",
+   "car": "Kombi High School Ed.",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "monster-truck-newport": {
+  "time": "78,599PTS",
+  "holder": "Nekister.",
+  "platform": "PC",
+  "car": "F-150 SVT Raptor",
+  "link": "",
+  "full": {
+   "time": "78,599PTS",
+   "time2": "",
+   "car": "F-150 SVT Raptor",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "monster-truck-death-valley": {
+  "time": "82,176PTS",
+  "holder": "Nekister.",
+  "platform": "PC",
+  "car": "370Z (Z34)",
+  "link": "https://www.youtube.com/watch?v=vFLQlq-GH18",
+  "full": {
+   "time": "82,176PTS",
+   "time2": "",
+   "car": "370Z (Z34)",
+   "carClass": "MT",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "aerobatics-skill-navajo-trail": {
+  "time": "36,949PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/cUGCNfbNMKM?is=djuQNgWsW9hippMx",
+  "full": {
+   "time": "36,949PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-dallas": {
+  "time": "31,153PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/y3bD0EmtqU0?is=8vdAhZSjDiQlwNl0",
+  "full": {
+   "time": "31,153PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-lake-mead": {
+  "time": "33,468PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/8eW1BlPIMUg?is=AZKJ5Cyyl-qleLOm",
+  "full": {
+   "time": "33,468PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-pacific-coast": {
+  "time": "45,833PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/3kq7mwbkoOc",
+  "full": {
+   "time": "45,833PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-las-vegas": {
+  "time": "36,535PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=InY7t57scZM",
+  "full": {
+   "time": "36,535PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-badlands": {
+  "time": "37,338PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=qNR9U-gKBnE",
+  "full": {
+   "time": "37,338PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-chicago": {
+  "time": "31,047PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=KAuVQ2HQcbw",
+  "full": {
+   "time": "31,047PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-central-park": {
+  "time": "31,160PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=eUcGXvFCJA0",
+  "full": {
+   "time": "31,160PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-miami": {
+  "time": "37,442PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/8ZOnUg-7Qz0",
+  "full": {
+   "time": "37,442PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-seattle": {
+  "time": "33,636PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/Nw1dRwUuPgY?si=SQ5NFGorxc5Y5Npz",
+  "full": {
+   "time": "33,636PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-red-rock": {
+  "time": "33,879PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/-DqJQYjyh8w",
+  "full": {
+   "time": "33,879PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-big-bend": {
+  "time": "38,866PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=uqg7bgoqqtU",
+  "full": {
+   "time": "38,866PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-washington": {
+  "time": "28,011PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=gHlxGK-lug0",
+  "full": {
+   "time": "28,011PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-los-angeles": {
+  "time": "33,599PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=2RsOTr7GaRw",
+  "full": {
+   "time": "33,599PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-bay-area": {
+  "time": "37,047PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/5wYMLlYPo2U?is=_1wwngUNqWXEgwg-",
+  "full": {
+   "time": "37,047PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-pikes-peak": {
+  "time": "27,835PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/T2mkmgDk1Zo?si=nAC4QZTlmHyr8ROE",
+  "full": {
+   "time": "27,835PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-west-rim": {
+  "time": "43,434PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/r6O3pn3hHHs",
+  "full": {
+   "time": "43,434PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-pit-mines": {
+  "time": "31,020PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/bKHcKWFID6A?is=csgW7B32SD_DoYK9",
+  "full": {
+   "time": "31,020PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-great-plains": {
+  "time": "38,548PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/xfaELlh1VIo",
+  "full": {
+   "time": "38,548PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "aerobatics-skill-st-julian-peak": {
+  "time": "36,389PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/mKqdUyTzgQM?is=PliPN5MmY-QXUGnh",
+  "full": {
+   "time": "36,389PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-bayou": {
+  "time": "38,389PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=iijqWpA7DwQ",
+  "full": {
+   "time": "38,389PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-chicago": {
+  "time": "71,624PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=R5VttymrLsU",
+  "full": {
+   "time": "71,624PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-great-lakes": {
+  "time": "73,647PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=-GRrBlTmno0",
+  "full": {
+   "time": "73,647PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-glacier-park": {
+  "time": "87,808PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=NlV1WSINyHI",
+  "full": {
+   "time": "87,808PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-salt-lake": {
+  "time": "79,427PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=dufpXfJREiM",
+  "full": {
+   "time": "79,427PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-mississippi": {
+  "time": "50,527PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=_4O3LdOjUKs",
+  "full": {
+   "time": "50,527PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-dairyland": {
+  "time": "51,972PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=okL0yE3flOo",
+  "full": {
+   "time": "51,972PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-leak-mead": {
+  "time": "45,614PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=fQSFR6Px2CU",
+  "full": {
+   "time": "45,614PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-east-river": {
+  "time": "33,187PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://youtu.be/Aa1q17B5ZOg?si=IDzw0YYTGrZaPwX8",
+  "full": {
+   "time": "33,187PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-port-isabel": {
+  "time": "75,092PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=dP3HCTCbarQ",
+  "full": {
+   "time": "75,092PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-seattle": {
+  "time": "75,959PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=TYaARdGxnbY",
+  "full": {
+   "time": "75,959PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "buoy-smashing-grand-canyon": {
+  "time": "59,486PTS (Maximum Points)",
+  "holder": "Too many ties",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=DKVWfKlPai4",
+  "full": {
+   "time": "59,486PTS (Maximum Points)",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-arch-park-trail": {
+  "time": "54,021PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/Cwp8VAWIMEE",
+  "full": {
+   "time": "54,021PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-northern-rockies": {
+  "time": "42,252PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/ZMNUKCLXeTU",
+  "full": {
+   "time": "42,252PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-yosemite": {
+  "time": "69,599PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=rXlx2ffr8ro",
+  "full": {
+   "time": "69,599PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-old-louisiana": {
+  "time": "68,531PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=n8GQGIRWj8U",
+  "full": {
+   "time": "68,531PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-st-julian-peak": {
+  "time": "46,820PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=MWPkWWswcII",
+  "full": {
+   "time": "46,820PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-the-cascades": {
+  "time": "68,928PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=A13lPIIEkRU",
+  "full": {
+   "time": "68,928PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-colorado-river": {
+  "time": "80,665PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=0mJeVi_0Sgo",
+  "full": {
+   "time": "80,665PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-colorado-river-banks": {
+  "time": "70,428PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=l2lzMXoj9iM",
+  "full": {
+   "time": "70,428PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-jackson-hole": {
+  "time": "66,756PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=BqgFFjXlBck",
+  "full": {
+   "time": "66,756PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-chicago": {
+  "time": "58,283PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=ijaDUGOg7vg",
+  "full": {
+   "time": "58,283PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-los-padres": {
+  "time": "76,687PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=QP2S-mbyeNo",
+  "full": {
+   "time": "76,687PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-brooklyn": {
+  "time": "38,135PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=fdyggCF_4jA",
+  "full": {
+   "time": "38,135PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-glacier-park": {
+  "time": "54,833PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=3RbeDOSZF9k",
+  "full": {
+   "time": "54,833PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-white-mountains": {
+  "time": "48,537PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://youtu.be/7GoiTzvRlVc",
+  "full": {
+   "time": "48,537PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-grand-canyon": {
+  "time": "65,926PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=4bf2bXZqrrA",
+  "full": {
+   "time": "65,926PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-kings-canyon": {
+  "time": "84,732PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=AkcZ5boUNfE",
+  "full": {
+   "time": "84,732PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "low-altitude-new-mexico": {
+  "time": "54,605PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "https://www.youtube.com/watch?v=kHS5pZBnFvI",
+  "full": {
+   "time": "54,605PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "freestyle-mad-skills-the-catfish-slalom": {
+  "time": "19,639PTS",
+  "holder": "Pimjy",
+  "platform": "Xbox",
+  "car": "Proto Rocket",
+  "link": "",
+  "full": {
+   "time": "19,639PTS",
+   "time2": "",
+   "car": "Proto Rocket",
+   "carClass": "JS",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "freestyle-mad-skills-plane-dance": {
+  "time": "41,283PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Rocket HR III",
+  "link": "https://youtu.be/_Ch_65-_hAQ?is=ZmV0EP07k5agxbpv",
+  "full": {
+   "time": "41,283PTS",
+   "time2": "",
+   "car": "Rocket HR III",
+   "carClass": "AB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "freestyle-mad-skills-its-a-trap": {
+  "time": "13,803PTS",
+  "holder": "I-AKBARKATZ-I",
+  "platform": "Playstation",
+  "car": "Charcoal",
+  "link": "",
+  "full": {
+   "time": "13,803PTS",
+   "time2": "",
+   "car": "Charcoal",
+   "carClass": "DD",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "freestyle-mad-skills-fly-and-smash": {
+  "time": "11,928PTS",
+  "holder": "IX-BOBOCH-XI",
+  "platform": "Playstation",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "11,928PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-uber-dam": {
+  "time": "01:10.157",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=z68qOJY87QM",
+  "full": {
+   "time": "01:10.157",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-pacific-coast": {
+  "time": "01:18.779",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:18.779",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "power-boat-east-river-straight": {
+  "time": "01:41.488",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:41.488",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-mississippi": {
+  "time": "01:33.355",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=IGbRpzfmt3w",
+  "full": {
+   "time": "01:33.355",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "power-boat-key-west": {
+  "time": "01:16.075",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:16.075",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-lake-mead": {
+  "time": "01:17.395",
+  "holder": "yalmutlaq",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:17.395",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-pacific-coast-everyzon-event": {
+  "time": "01:29.274",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:29.274",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-not-so-quiet-on-the-eastern-front": {
+  "time": "01:21.582",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:21.582",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-mississippi-everyzon-event": {
+  "time": "01:42.239",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:42.239",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-bar-harbor": {
+  "time": "01:15.440",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:15.440",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "power-boat-key-west-chaebung-event": {
+  "time": "01:34.162",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "01:34.162",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-dominion-forsberg-2-eagle-falls": {
+  "time": "02:24.817",
+  "holder": "Too many ties",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "",
+  "full": {
+   "time": "02:24.817",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-dominion-forsberg-5-the-monuments": {
+  "time": "02:44.048",
+  "holder": "GIRL-BEBE_REXHA",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "",
+  "full": {
+   "time": "02:44.048",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-dominion-forsberg-9-black-rift": {
+  "time": "02:27.269",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "https://www.youtube.com/watch?v=wH_qmrv9tV4",
+  "full": {
+   "time": "02:27.269",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-jersey-race-track": {
+  "time": "02:16.576",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "02:16.576",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-golden-hills-race-track": {
+  "time": "02:20.984",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50s",
+  "link": "https://www.youtube.com/watch?v=7IXWDkOrho4",
+  "full": {
+   "time": "02:20.984",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-golden-hills-everyzon-track": {
+  "time": "02:09.538",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50s",
+  "link": "https://youtu.be/SnbWuAWM5p4?si=Vg20rMapreqwYKZw",
+  "full": {
+   "time": "02:09.538",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-traffic-jam-take-two": {
+  "time": "211,928PTS",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Old-Timer Edition",
+  "link": "",
+  "full": {
+   "time": "211,928PTS",
+   "time2": "",
+   "car": "Old-Timer Edition",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-dallas-rush-take-two": {
+  "time": "235,492PTS",
+  "holder": "Marcin90123",
+  "platform": "PC",
+  "car": "Old-Timer Edition",
+  "link": "",
+  "full": {
+   "time": "235,492PTS",
+   "time2": "",
+   "car": "Old-Timer Edition",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-dominion-frozen-5-eagle-falls": {
+  "time": "01:58.658",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "01:58.658",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-dominion-frozen-9-black-rift": {
+  "time": "02:40.162",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://www.youtube.com/watch?v=pOSy4lH0B7k",
+  "full": {
+   "time": "02:40.162",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-going-back-to-my-roots": {
+  "time": "01:48.930",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Uhlenhaut Coupe (W196)",
+  "link": "https://youtu.be/wQy602B2vS4?si=9BDQcP1qcvJhPL1X",
+  "full": {
+   "time": "01:48.930",
+   "time2": "",
+   "car": "Uhlenhaut Coupe (W196)",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-the-giants-race-track": {
+  "time": "02:22.634",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "https://youtu.be/rViRHyiFcrU?si=fYKVDYNEDA6YmlBM",
+  "full": {
+   "time": "02:22.634",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-the-giants-chaebung-cup": {
+  "time": "02:46.617",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "https://www.youtube.com/watch?v=di8oyfeVqCE",
+  "full": {
+   "time": "02:46.617",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-motorflix-stage-01-new-york-to-daytona": {
+  "time": "04:41.775",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://youtu.be/MC1VeDfHAno?is=sFQeY4MFBgwZA6Eu",
+  "full": {
+   "time": "04:41.775",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-motorflix-stage-04-dallas-to-santa-fe": {
+  "time": "03:23.204",
+  "holder": "trstn-",
+  "platform": "PC",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "03:23.204",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-motorflix-stage-08-san-francisco-to-seattle": {
+  "time": "03:08.919",
+  "holder": "Saiko_97",
+  "platform": "PC",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "03:08.919",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-motorflix-stage-04-st-george-to-las-vegas": {
+  "time": "04:24.429",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://www.youtube.com/watch?v=XgdTddqu0zc",
+  "full": {
+   "time": "04:24.429",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-motorflix-special-golden-hills": {
+  "time": "02:15.914",
+  "holder": "CarBonX07",
+  "platform": "PC",
+  "car": "S7R",
+  "link": "https://www.youtube.com/watch?v=c-JaGTv7vac",
+  "full": {
+   "time": "02:15.914",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-motorflix-stage-07-st-louis-to-detroit": {
+  "time": "03:16.992",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://www.youtube.com/watch?v=ulwpv9gBOV0",
+  "full": {
+   "time": "03:16.992",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-flashback-freaky-night": {
+  "time": "02:35.140",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "",
+  "full": {
+   "time": "02:35.140",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-miami-race-track": {
+  "time": "02:34.974",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "FXX K",
+  "link": "https://www.youtube.com/watch?v=d_XwOv-Scx4",
+  "full": {
+   "time": "02:34.974",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-jersey-chaebung-cup": {
+  "time": "03:05.594",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "T.50s",
+  "link": "https://www.youtube.com/watch?v=NJBTZEI7M4w&t=71s",
+  "full": {
+   "time": "03:05.594",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "touring-car-jersey-everyzon-track": {
+  "time": "01:54.617",
+  "holder": "SmolCactus98",
+  "platform": "Playstation",
+  "car": "GSX-RR",
+  "link": "https://youtu.be/3Zc_PvbXZMw?si=IWmFr7J0um8RuuV5",
+  "full": {
+   "time": "01:54.617",
+   "time2": "",
+   "car": "GSX-RR",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-new-york": {
+  "time": "02:46.748",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://youtu.be/SQZcNQgo-Y4?si=Tm0a-Myr39QuQ4ko",
+  "full": {
+   "time": "02:46.748",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-new-york-endurance": {
+  "time": "08:16.456",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "08:16.456",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-las-vegas": {
+  "time": "02:32.856",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://youtu.be/FoqL1Sk5JIY?si=Z_0Ai6eQsJXKUHuD",
+  "full": {
+   "time": "02:32.856",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-las-vegas-endurance": {
+  "time": "08:27.375",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "08:27.375",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-seattle": {
+  "time": "02:12.239",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50s",
+  "link": "https://youtu.be/omdsjW0q2aM?is=ArvAr_qZiFHuaLN3",
+  "full": {
+   "time": "02:12.239",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-seattle-endurance": {
+  "time": "08:00.117",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50s",
+  "link": "",
+  "full": {
+   "time": "08:00.117",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-san-francisco": {
+  "time": "03:55.835",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "03:55.835",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-san-francisco-endurance": {
+  "time": "09:09.080",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "09:09.080",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-miami": {
+  "time": "02:25.650",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://www.youtube.com/watch?v=d_QzFXxkaC4",
+  "full": {
+   "time": "02:25.650",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-miami-endurance": {
+  "time": "08:08.134",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "08:08.134",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-los-angeles": {
+  "time": "02:38.136",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "02:38.136",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-los-angeles-endurance": {
+  "time": "08:43.382",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "08:43.382",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-washington": {
+  "time": "02:20.529",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "https://youtu.be/nfYYpCGrOEs?si=qy5c8qHpLuxVPP8y",
+  "full": {
+   "time": "02:20.529",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-washington-endurance": {
+  "time": "07:47.636",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "07:47.636",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-chicago": {
+  "time": "03:48.066",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "03:48.066",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-usst-cities-chicago-endurance": {
+  "time": "08:54.171",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "S7R",
+  "link": "",
+  "full": {
+   "time": "08:54.171",
+   "time2": "",
+   "car": "S7R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-golden-hills-chaebung-cup": {
+  "time": "02:19.762",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50s",
+  "link": "https://www.youtube.com/watch?v=J-mOp-RLO7I",
+  "full": {
+   "time": "02:19.762",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-the-giants-everyzon-track": {
+  "time": "02:45.989",
+  "holder": "SmoothCactus98",
+  "platform": "Playstation",
+  "car": "Panigale R",
+  "link": "https://youtu.be/qK-vqNIwej8?si=i3rnRKayQi65LIns",
+  "full": {
+   "time": "02:45.989",
+   "time2": "",
+   "car": "Panigale R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-miami-everyzon-track": {
+  "time": "02:07.838",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "T.50s",
+  "link": "https://www.youtube.com/watch?v=QXFPHXpZ1dg",
+  "full": {
+   "time": "02:07.838",
+   "time2": "",
+   "car": "T.50s",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "touring-car-serial-jumpers": {
+  "time": "02:13.570",
+  "holder": "WheelModeAbuser",
+  "platform": "PC",
+  "car": "935 2.0 Coupé \"Baby\"",
+  "link": "https://www.youtube.com/watch?v=CY1z4ptlSfA",
+  "full": {
+   "time": "02:13.570",
+   "time2": "",
+   "car": "935 2.0 Coupé \"Baby\"",
+   "carClass": "TC",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "air-race-marina-del-ray": {
+  "time": "01:10.319",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "01:10.319",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "air-race-black-mount": {
+  "time": "01:03.166",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "01:03.166",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "air-race-rockies": {
+  "time": "01:17.666",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "01:17.666",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "air-race-jersey-city": {
+  "time": "00:49.550",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "00:49.550",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "air-race-the-delivery": {
+  "time": "02:31.341",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "540 V3 / [A] Mark II",
+  "link": "",
+  "full": {
+   "time": "02:31.341",
+   "time2": "",
+   "car": "540 V3 / [A] Mark II",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "air-race-daytona": {
+  "time": "00:56.509",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "00:56.509",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "air-race-navajo-trail": {
+  "time": "00:59.845",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "00:59.845",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "air-race-arch-park-trail": {
+  "time": "01:18.900",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "01:18.900",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "air-race-viva-flight-vegas": {
+  "time": "00:53.800",
+  "holder": "Netrex-.-",
+  "platform": "PC",
+  "car": "Zivko Edge 540 V3",
+  "link": "",
+  "full": {
+   "time": "00:53.800",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AR",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "alpha-gp-jersey-city": {
+  "time": "01:33.830",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/LOlHgnWvWWs?si=Mc1f7_idxf8puu5A",
+  "full": {
+   "time": "01:33.830",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-golden-hills-race-track": {
+  "time": "02:15.909",
+  "holder": "Jexziu.",
+  "platform": "PC",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/pFUHS3W9OGA?si=N94mSSjQ6cw7P_va",
+  "full": {
+   "time": "02:15.909",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-a-tour-with-alexis-california": {
+  "time": "01:46.295",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://www.youtube.com/watch?v=cJXE2cdqyeQ",
+  "full": {
+   "time": "01:46.295",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-a-tour-with-alexis-golden-hills": {
+  "time": "03:17.572",
+  "holder": "KROZVEX",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "03:17.572",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "alpha-gp-miami-beach": {
+  "time": "03:40.722",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://www.youtube.com/watch?v=sBBZGLNCZw4",
+  "full": {
+   "time": "03:40.722",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-motorflix-stage-03-east-miami-to-dallas": {
+  "time": "03:52.417",
+  "holder": "Faked-I",
+  "platform": "Playstation",
+  "car": "Glow Motorsport",
+  "link": "https://www.tiktok.com/@faked..617/video/7684785296935849238?_r=1&_t=ZN-99gOnsU9kDW",
+  "full": {
+   "time": "03:52.417",
+   "time2": "",
+   "car": "Glow Motorsport",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "alpha-gp-motorflix-stage-08-east-detroit-to-new-york": {
+  "time": "04:16.538",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/mJXCNLXKLLg?is=Uwvdtko1ilxEIr5W",
+  "full": {
+   "time": "04:16.538",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "Yes",
+   "assisted": true
+  }
+ },
+ "alpha-gp-motorflix-stage-03-west-salt-lake-to-st-george": {
+  "time": "03:55.479",
+  "holder": "Tawec.",
+  "platform": "PC",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "03:55.479",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "alpha-gp-motorflix-stage-07-west-los-angeles-to-san-francisco": {
+  "time": "03:32.951",
+  "holder": "Tawec.",
+  "platform": "PC",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "03:32.951",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": true
+  }
+ },
+ "alpha-gp-usst-next-future-of-speed": {
+  "time": "02:54.441",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://www.youtube.com/watch?v=2WNWmyucAIw",
+  "full": {
+   "time": "02:54.441",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-future-of-speed-endurance": {
+  "time": "08:37.267",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "08:37.267",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-vertigo": {
+  "time": "02:42.580",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Glow Motorsport",
+  "link": "https://www.youtube.com/watch?v=KeKy2GwZtQ4",
+  "full": {
+   "time": "02:42.580",
+   "time2": "",
+   "car": "Glow Motorsport",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-vertigo-endurance": {
+  "time": "08:00.852",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Glow Motorsport",
+  "link": "",
+  "full": {
+   "time": "08:00.852",
+   "time2": "",
+   "car": "Glow Motorsport",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-into-the-deep": {
+  "time": "03:51.048",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Glow Motorsport",
+  "link": "https://www.youtube.com/watch?v=2WNWmyucAIw",
+  "full": {
+   "time": "03:51.048",
+   "time2": "",
+   "car": "Glow Motorsport",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-into-the-deep-endurance": {
+  "time": "07:36.668",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Glow Motorsport",
+  "link": "",
+  "full": {
+   "time": "07:36.668",
+   "time2": "",
+   "car": "Glow Motorsport",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-the-great-equalizer": {
+  "time": "02:58.281",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://www.youtube.com/watch?v=2WNWmyucAIw",
+  "full": {
+   "time": "02:58.281",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-the-great-equalizer-endurance": {
+  "time": "08:45.375",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "08:45.375",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-firesky": {
+  "time": "03:49.500",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://www.youtube.com/watch?v=2WNWmyucAIw",
+  "full": {
+   "time": "03:49.500",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-usst-next-firesky-endurance": {
+  "time": "08:49.854",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "08:49.854",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-miami-race-track": {
+  "time": "02:32.531",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/cJXE2cdqyeQ?is=Dy6Jl-Bmh3zpEDbV",
+  "full": {
+   "time": "02:32.531",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-the-giants": {
+  "time": "02:09.890",
+  "holder": "Jexziu.",
+  "platform": "PC",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/5g_hHiC-LBs?is=4vke9Xl4tu_g1lbZ",
+  "full": {
+   "time": "02:09.890",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-golden-hills-chaebung-cup": {
+  "time": "02:38.939",
+  "holder": "Jexziu",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "",
+  "full": {
+   "time": "02:38.939",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-a-tour-with-alexis-florida": {
+  "time": "02:11.251",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/bcparimhX6w?is=tE1jTrhymFjUbs_E",
+  "full": {
+   "time": "02:11.251",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "alpha-gp-flashback-city-track": {
+  "time": "02:09.903",
+  "holder": "Jexziu.",
+  "platform": "PC",
+  "car": "Alpha Mark II",
+  "link": "https://youtu.be/JU2FqzwfzKg?is=QmW4ZzacQ0LOYcfd",
+  "full": {
+   "time": "02:09.903",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-space-industries": {
+  "time": "5,907",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "5,907",
+   "time2": "5,401",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-texas-panhandle": {
+  "time": "6,949",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=XBR_1uWoCyg",
+  "full": {
+   "time": "6,949",
+   "time2": "6,354",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-joshua-tree-land": {
+  "time": "9,790",
+  "holder": "yalmutlaq",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=FoFtZjscqkQ",
+  "full": {
+   "time": "9,790",
+   "time2": "8,952",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-hill-country": {
+  "time": "5,534",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "https://youtu.be/vegkvR5e_xk?is=7cufXyNKtQTjbTgk",
+  "full": {
+   "time": "5,534",
+   "time2": "5,060",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-colorado-river": {
+  "time": "8,127",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "8,127",
+   "time2": "7,431",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-orange-grove": {
+  "time": "10,451",
+  "holder": "yalmutlaq",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "10,451",
+   "time2": "9,556",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-lake-mead": {
+  "time": "7,220",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "7,220",
+   "time2": "6,602",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-las-vegas-hotels": {
+  "time": "7,902",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "7,902",
+   "time2": "7,226",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-maine-highlands": {
+  "time": "5,748",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=P0u_6dlrmwI",
+  "full": {
+   "time": "5,748",
+   "time2": "5,256",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-coal-state": {
+  "time": "8,228",
+  "holder": "xNcvi-",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "8,228",
+   "time2": "7,524",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-kings-canyon": {
+  "time": "7,096",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=HJj96YsuU_Q",
+  "full": {
+   "time": "7,096",
+   "time2": "6,489",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-saint-mary": {
+  "time": "12,456",
+  "holder": "yalmutlaq",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=HLPprvj5yUE",
+  "full": {
+   "time": "12,456",
+   "time2": "11,390",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-lake-tahoe": {
+  "time": "5,445",
+  "holder": "yalmutlaq",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=XYStr4QLVe8",
+  "full": {
+   "time": "5,445",
+   "time2": "4,979",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-lower-peninsula": {
+  "time": "5,598",
+  "holder": "i-3b6o",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "5,598",
+   "time2": "5,119",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-bayou": {
+  "time": "15,886",
+  "holder": "yalmutlaq",
+  "platform": "Playstation",
+  "car": "Demon",
+  "link": "",
+  "full": {
+   "time": "15,886",
+   "time2": "14,526",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "pro-racing-escape-in-the-woods": {
+  "time": "9,432",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Vector",
+  "link": "https://youtu.be/TDrHLHPzmDo?si=D-sL5KRvaEZJDIIU",
+  "full": {
+   "time": "9,432",
+   "time2": "8,625",
+   "car": "Vector",
+   "carClass": "PB",
+   "summit": "Yes",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-san-francisco": {
+  "time": "34,732PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/MT1XNTRD9yY?si=ki_f4I62FxfDmtU1",
+  "full": {
+   "time": "34,732PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-miami-harbor": {
+  "time": "21,998PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/9lJzDdPX4Z8?is=cBWvGpa-tvudttnO",
+  "full": {
+   "time": "21,998PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-maine-highlands": {
+  "time": "19,157PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/pNiN7G1shb0?is=RSXus2qttkSnx57B",
+  "full": {
+   "time": "19,157PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-ny-airport": {
+  "time": "29,330PTS",
+  "holder": "Babba-",
+  "platform": "PC",
+  "car": "Mark II",
+  "link": "https://www.youtube.com/watch?v=Dq-_fMY7oRg",
+  "full": {
+   "time": "29,330PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-golden-hills-desert": {
+  "time": "29,293PTS",
+  "holder": "Flicction",
+  "platform": "PC",
+  "car": "Mark II",
+  "link": "https://youtu.be/-r5NljYiM2Y?si=36Ko9fjjHNhtqB6m",
+  "full": {
+   "time": "29,293PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-palm-coast": {
+  "time": "29,113PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/WyPBFnYB5EI?is=Kd4uTiABSDgR-oqG",
+  "full": {
+   "time": "29,113PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-lake-mead": {
+  "time": "33,217PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/KFUqEi50yCs?si=G4JxE0YddKy1_d9l",
+  "full": {
+   "time": "33,217PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-glacier-park": {
+  "time": "30,486PTS",
+  "holder": "EMCDUD_YT/yalmutlaq",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/DMGQVtRZ0iw?is=LkOe9u_ecmXTi95p",
+  "full": {
+   "time": "30,486PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-manhattan": {
+  "time": "20,871PTS",
+  "holder": "Tgbee--",
+  "platform": "Playstation",
+  "car": "Mark II",
+  "link": "https://youtu.be/MEmqtpwXmKw?si=Y1wPuCjr6g-CSAtf",
+  "full": {
+   "time": "20,871PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-keys": {
+  "time": "31,888PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=c28myJsd_Os",
+  "full": {
+   "time": "31,888PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-grand-canyon": {
+  "time": "24,900PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/7Psg8LlN3WM?is=fju3HQsosGHDFJE9",
+  "full": {
+   "time": "24,900PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-miami-race-track": {
+  "time": "33,570PTS",
+  "holder": "Tgbee--",
+  "platform": "Playstation",
+  "car": "Mark II",
+  "link": "https://www.youtube.com/watch?v=QkmakouOj90",
+  "full": {
+   "time": "33,570PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-mississippi": {
+  "time": "34,841PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/M6iKZKH8P58?si=PfRlXHulaL3aqxX1",
+  "full": {
+   "time": "34,841PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-black-hills": {
+  "time": "20,562PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=Lt95YIIb2gA",
+  "full": {
+   "time": "20,562PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-port-isabel": {
+  "time": "24,952PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=Ke_kG9HUKfQ",
+  "full": {
+   "time": "24,952PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-la-harbor": {
+  "time": "36,122PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/1weo2E9_ORM?is=4DfZXFWAdes_jJsm",
+  "full": {
+   "time": "36,122PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-the-giants": {
+  "time": "25,059PTS",
+  "holder": "Tgbee--",
+  "platform": "Playstation",
+  "car": "Mark II",
+  "link": "https://youtu.be/yRAm96M5lWY?si=ALKSD0jrjj790e1H",
+  "full": {
+   "time": "25,059PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-miami-airport": {
+  "time": "23,672PTS",
+  "holder": "Tgbee--",
+  "platform": "Playstation",
+  "car": "Mark II",
+  "link": "https://www.youtube.com/watch?v=K4CK1cXsMgc",
+  "full": {
+   "time": "23,672PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-newport": {
+  "time": "19,074PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://youtu.be/8t0vE8miGnc?is=7Qm0-U9kQHZMnJts",
+  "full": {
+   "time": "19,074PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-la-river": {
+  "time": "26,406PTS",
+  "holder": "INTEX97",
+  "platform": "Playstation",
+  "car": "Stingray",
+  "link": "",
+  "full": {
+   "time": "26,406PTS",
+   "time2": "",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-north-bay": {
+  "time": "40,101PTS",
+  "holder": "EMCDUD_YT/yalmutlaq",
+  "platform": "",
+  "car": "Demon",
+  "link": "http://lt95yiib2ga/",
+  "full": {
+   "time": "40,101PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-little-eagle": {
+  "time": "39,321PTS",
+  "holder": "Tgbee--",
+  "platform": "Playstation",
+  "car": "Mark II",
+  "link": "https://youtu.be/fCAqovXUF4U?si=xfvMa-WYGfUon9Xb",
+  "full": {
+   "time": "39,321PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-acadia": {
+  "time": "20,632PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=Lt95YIIb2gA",
+  "full": {
+   "time": "20,632PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-salt-flats": {
+  "time": "26,345PTS",
+  "holder": "xRjhxX",
+  "platform": "Playstation",
+  "car": "Creators Tempesta",
+  "link": "",
+  "full": {
+   "time": "26,345PTS",
+   "time2": "",
+   "car": "Creators Tempesta",
+   "carClass": "HC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-slalom-chicago": {
+  "time": "43,064PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=A_l-y6VPHiI",
+  "full": {
+   "time": "43,064PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-mad-skills-double-trouble-jump": {
+  "time": "5,826PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "FXX K",
+  "link": "https://www.youtube.com/watch?v=VKKuzcmMY9A",
+  "full": {
+   "time": "5,826PTS",
+   "time2": "",
+   "car": "FXX K",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-mad-skills-the-rush": {
+  "time": "10,172PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Panigale R",
+  "link": "https://www.youtube.com/watch?v=fxuqVyNpLI4",
+  "full": {
+   "time": "10,172PTS",
+   "time2": "",
+   "car": "Panigale R",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-mad-skills-power-boat-evolution": {
+  "time": "22,506PTS",
+  "holder": "EMCDUD_YT/yalmutlaq",
+  "platform": "",
+  "car": "Demon",
+  "link": "https://www.youtube.com/watch?v=Lt95YIIb2gA",
+  "full": {
+   "time": "22,506PTS",
+   "time2": "",
+   "car": "Demon",
+   "carClass": "PB",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-mad-skills-storm-one": {
+  "time": "16,749PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "Mark II",
+  "link": "https://youtu.be/MVG_xngAq4I?si=WAhS-5dz_CziT_my",
+  "full": {
+   "time": "16,749PTS",
+   "time2": "",
+   "car": "Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false
+  }
+ },
+ "pro-racing-mad-skills-the-mega-jump": {
+  "time": "4,766PTS",
+  "holder": "EMCDUD_YT",
+  "platform": "PC",
+  "car": "CCGT",
+  "link": "https://www.youtube.com/watch?v=q6lVvBprhjw",
+  "full": {
+   "time": "4,766PTS",
+   "time2": "",
+   "car": "CCGT",
+   "carClass": "TC",
+   "summit": "No",
+   "assisted": false
+  }
+ }
+}
