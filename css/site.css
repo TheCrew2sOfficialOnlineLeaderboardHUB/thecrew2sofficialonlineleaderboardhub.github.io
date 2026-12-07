@@ -613,6 +613,7 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 }
 .rec-card .rec-text.long { font-size: 5.45cqw; letter-spacing: 0; }
 .rec-card .rec-text.longer { font-size: 5.05cqw; letter-spacing: 0; }
+.rec-card .rec-text.longest { font-size: 4.15cqw; letter-spacing: -.01em; }
 /* boss tiles: one record line for the normal picture, one for the hover picture */
 .tile .rec-text { z-index: 2; transition: opacity .15s; }
 .tile .rec-text.on-hover { opacity: 0; }

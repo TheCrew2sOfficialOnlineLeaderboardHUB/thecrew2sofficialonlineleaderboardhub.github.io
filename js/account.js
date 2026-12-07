@@ -1,0 +1,188 @@
+/* Accounts: Sign in with Discord (through Supabase), the account chip in the top bar,
+   and the account page (account.html): profile card, settings, sign out, delete account.
+   Needs js/account-config.js filled in; until then nothing here shows. */
+(function () {
+  const cfg = typeof HUB_ACCOUNTS !== "undefined" ? HUB_ACCOUNTS : {};
+  const page = document.getElementById("accountPage");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const resetToDefaults = () => { if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS, { reload: !page }); };
+  if (!cfg.url || !cfg.anonKey) {
+    resetToDefaults();      // no accounts: everyone sees the defaults (both units, animations on)
+    if (page) page.innerHTML = `<div class="ac-box"><h2>Accounts are coming soon</h2><p>Sign in with Discord isn't switched on yet.</p></div>`;
+    return;
+  }
+
+  // Load the Supabase library only on sites with accounts switched on
+  const lib = document.createElement("script");
+  lib.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  lib.onload = start;
+  lib.onerror = () => { if (page) page.innerHTML = `<div class="ac-box"><h2>Couldn't load accounts</h2><p>Check your connection and refresh the page.</p></div>`; };
+  document.head.appendChild(lib);
+
+  function start() {
+    const sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
+      auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+    });
+    const signIn = () => sb.auth.signInWithOAuth({ provider: "discord",
+      options: { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html" } });
+
+    /* ---------- top bar: Sign in button or the avatar chip ---------- */
+    const bar = document.querySelector(".hn-top .wrap");
+    const slot = document.createElement("div");
+    slot.className = "hn-acct";
+    if (bar) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
+
+    function who(user) {
+      const m = (user && user.user_metadata) || {};
+      const c = m.custom_claims || {};
+      return {
+        name: c.global_name || m.full_name || m.name || m.preferred_username || "Player",
+        handle: m.preferred_username || m.user_name || m.name || "",
+        avatar: m.avatar_url || m.picture || ""
+      };
+    }
+    const avatarHtml = (u, cls) => u.avatar
+      ? `<img class="${cls}" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`
+      : `<i class="${cls}">${esc(u.name.slice(0, 2).toUpperCase())}</i>`;
+
+    function drawBar(user) {
+      if (!user) { slot.innerHTML = `<button type="button" class="hn-signin"><img src="images/discord.png" alt="">Sign in</button>`;
+        slot.querySelector("button").onclick = signIn; return; }
+      const u = who(user);
+      slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.name)}</span></a>`;
+    }
+
+    /* ---------- profile row: created on first sign-in, holds the settings ---------- */
+    async function loadProfile(user) {
+      const u = who(user);
+      let { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        ({ data, error } = await sb.from("profiles").insert({ id: user.id, discord_name: u.name, discord_handle: u.handle,
+          avatar_url: u.avatar, settings: HUB_SETTINGS.get() }).select().single());
+        if (error) throw error;
+      } else if (data.discord_name !== u.name || data.avatar_url !== u.avatar || data.discord_handle !== u.handle) {
+        sb.from("profiles").update({ discord_name: u.name, discord_handle: u.handle, avatar_url: u.avatar }).eq("id", user.id).then(() => {});
+      }
+      return data;
+    }
+
+    async function refresh() {
+      const { data: { session } } = await sb.auth.getSession();
+      const user = session && session.user;
+      drawBar(user);
+      let profile = null;
+      if (user) {
+        try {
+          profile = await loadProfile(user);
+          HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !refresh.done });   // the account's settings win
+        } catch (e) { console.warn("Account not loaded", e); }
+      }
+      if (!user) resetToDefaults();   // signed out: back to the defaults (both units)
+      refresh.done = true;
+      if (page) drawPage(user, profile);
+    }
+    sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") refresh(); });
+    refresh();
+
+    /* ---------- account page ---------- */
+    function drawPage(user, profile) {
+      if (!user) {
+        page.innerHTML = `<div class="ac-box ac-signin">
+          <h2>Sign in with Discord</h2>
+          <p>Create your Leaderboard HUB account in one click with your Discord account. No new password, and your settings follow you to every device.</p>
+          <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button>
+          <p class="ac-small">We only keep your Discord name, avatar and your settings. <a href="privacy.html">Privacy</a></p></div>`;
+        page.querySelector(".ac-discord").onclick = signIn;
+        return;
+      }
+      const u = who(user);
+      const since = new Date((profile && profile.created_at) || user.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+      const s = HUB_SETTINGS.get();
+      const seg = (key, opts) => `<div class="pf-seg" data-key="${key}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${s[key] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
+      page.innerHTML = `
+        <div class="pf-card">
+          <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.name.slice(0, 2).toUpperCase())}</div>
+          <div><h1 class="pf-name">${esc(u.name)}</h1>
+            <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · Member since ${esc(since)}</div>
+            <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div></div>
+          <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
+        </div>
+        <div class="ac-cols">
+          <section>
+            <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
+            <div class="pf-box">
+              <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
+              <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
+              <div class="pf-set"><span>Homepage animations<small>Moving stripes, flag, Live Xtrem lines and video</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Homepage animations"></button></div>
+              <div class="pf-set"><span>Favourite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro"]])}</div>
+            </div>
+          </section>
+          <aside>
+            <div class="pf-h"><h2>Your account</h2></div>
+            <div class="pf-box ac-info">
+              <p>Your account keeps your Discord name, avatar and the settings on this page. Nothing is posted to Discord.</p>
+              <p><a href="privacy.html">Privacy: what's stored and why</a></p>
+              <button type="button" class="ac-delete" data-act="delete">Delete my account</button>
+            </div>
+          </aside>
+        </div>`;
+
+      const saved = page.querySelector(".ac-saved");
+      let timer;
+      async function save(next) {
+        HUB_SETTINGS.set(next);
+        saved.textContent = "Saving…";
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+          const { error } = await sb.from("profiles").update({ settings: HUB_SETTINGS.get(), updated_at: new Date().toISOString() }).eq("id", user.id);
+          saved.textContent = error ? "Couldn't save. Try again." : "Saved";
+        }, 400);
+      }
+      page.querySelectorAll(".pf-seg").forEach(g => g.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        save({ ...HUB_SETTINGS.get(), [g.dataset.key]: b.dataset.v });
+      }));
+      const tg = page.querySelector(".pf-tg");
+      tg.addEventListener("click", () => {
+        const on = !tg.classList.contains("on");
+        tg.classList.toggle("on", on); tg.setAttribute("aria-pressed", on);
+        save({ ...HUB_SETTINGS.get(), anim: on });
+      });
+      page.querySelector('[data-act="out"]').onclick = async () => { await sb.auth.signOut(); HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS); location.reload(); };
+      page.querySelector('[data-act="delete"]').onclick = () => openDelete();
+      function openDelete() {
+        const m = document.createElement("div");
+        m.className = "ac-modal";
+        m.innerHTML = `<div class="ac-dialog" role="dialog" aria-modal="true" aria-labelledby="acDelTitle">
+            <h2 id="acDelTitle">Are you sure?</h2>
+            <p>This deletes your Leaderboard HUB account, your profile and all your settings for good. You can sign in again later to make a new account.</p>
+            <p class="ac-err" aria-live="polite"></p>
+            <div class="ac-actions"><button type="button" class="ac-cancel">Cancel</button><button type="button" class="ac-confirm">Delete my account</button></div>
+          </div>`;
+        document.body.appendChild(m);
+        const close = () => { m.remove(); document.removeEventListener("keydown", key); };
+        const key = e => { if (e.key === "Escape") close(); };
+        document.addEventListener("keydown", key);
+        m.addEventListener("click", e => { if (e.target === m) close(); });
+        m.querySelector(".ac-cancel").onclick = close;
+        m.querySelector(".ac-cancel").focus();
+        m.querySelector(".ac-confirm").onclick = async e => {
+          e.target.disabled = true; e.target.textContent = "Deleting…";
+          const ok = await deleteAccount();
+          if (!ok) { m.querySelector(".ac-err").textContent = "Couldn't delete your account. Try again."; e.target.disabled = false; e.target.textContent = "Delete my account"; }
+        };
+      }
+      async function deleteAccount() {
+        const { error } = await sb.rpc("delete_my_account");
+        if (error) return false;
+        await sb.auth.signOut();
+        try { localStorage.removeItem("hub-settings"); } catch (e) {}
+        location.href = "index.html";
+        return true;
+      }
+    }
+  }
+})();

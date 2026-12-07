@@ -27,11 +27,13 @@
       if (r.image === D.placeholder || !r.sheetEvent) return;
       SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events").then(rec => {
         let t = rec && rec.time ? String(rec.time) : "";
-        t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
+        const u = typeof HUB_SETTINGS !== "undefined" && rec ? HUB_SETTINGS.panel(rec.time, rec.time2, D.format) : null;   // speedtraps / escapes: chosen units
+        if (u !== null) t = u;
+        else t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
         if (!t) return;
-        if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
+        if (u === null && /^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
         const span = document.createElement("span");
-        span.className = "rec-text" + (t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
+        span.className = "rec-text" + (t.length > 17 ? " longest" : t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
         span.textContent = t;
         tiles[i].appendChild(span);
       }).catch(() => {});

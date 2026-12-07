@@ -58,6 +58,10 @@
     return v;
   }
 
+  /* Units chosen in account settings (Both / MPH / KM/H, Both / YD / M) */
+  const unitsOf = t => typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.units(t, D.format) : t;
+  const unitLabelOf = l => typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.unitLabel(l, D.format) : l;
+
   /* Put the sheet's record holder in 1st place. */
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
@@ -105,7 +109,9 @@
 
   /* The record written into the panel picture's "WORLD RECORD:" line, styled like the game:
      one value only (first unit for two-unit results), points end in "PTS". */
-  function panelRecord(t) {
+  function panelRecord(t, t2) {
+    const u = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.panel(t, t2, D.format) : null;   // speedtraps / escapes: chosen units
+    if (u !== null) return u ? `<span class="rec-text${u.length > 17 ? " longest" : u.length > 15 ? " longer" : u.length > 12 ? " long" : ""}">${esc(u)}</span>` : "";
     t = String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
     if (!t) return "";
     if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
@@ -127,7 +133,7 @@
         </div>
         <div class="lb-cell lb-platform">${esc((p.platform || "").toUpperCase())}</div>
         <div class="lb-cell lb-summit">${esc((p.summit || "").toUpperCase())}</div>
-        <div class="lb-time">${esc(p.time)}</div>
+        <div class="lb-time">${esc(unitsOf(p.time))}</div>
       </div>`).join("");
 
     box.innerHTML = `
@@ -138,10 +144,10 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${D.unitLabel ? `<span class="lb-rec-unit">${esc(D.unitLabel)}</span>` : ""}${esc(top.time)}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${D.unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(D.unitLabel))}</span>` : ""}${esc(unitsOf(top.time))}</span></div>
         </div>
         <div class="lb-list">
-          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(D.unitLabel || "")}</span></div>
+          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(D.unitLabel || ""))}</span></div>
           ${rows}
         </div>
         ${race.image !== "images/race-placeholder.jpg" && (race.image !== D.placeholder || D.boss)

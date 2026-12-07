@@ -4,6 +4,7 @@
 /* Runs draw(t) on animation frames, but only while `el` is on screen and the tab is visible,
    and no more often than `fps` times a second. Saves a lot of work on slower computers and phones. */
 function runWhenVisible(el, fps, draw) {
+  if (window.HUB_STILL) { requestAnimationFrame(t => draw(t)); return; }   // animations off in account settings: one still frame
   let onScreen = true, raf = 0, last = 0;
   const step = 1000 / fps;
   function loop(t) {
