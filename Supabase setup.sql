@@ -12,6 +12,12 @@ create table if not exists public.profiles (
   updated_at     timestamptz not null default now()
 );
 
+-- Let signed-in players reach the table through the Data API (needed when "Grant API access to
+-- new tables automatically" was left off when the project was created). Signed-out visitors get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+revoke all on public.profiles from anon;
+
 -- Row Level Security: each player can only see and change their own row. Nobody else can read it.
 alter table public.profiles enable row level security;
 
