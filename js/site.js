@@ -127,13 +127,27 @@ const all = PAGES.flatMap(p => [p, ...(p.sub || [])]).concat(EXTRA_SEARCH, RACE_
 const input = document.getElementById("search");
 const results = document.getElementById("results");
 let active = -1;
+// Verified players (accounts with an approved leaderboard name) can be searched by Discord or in-game name
+let PLAYER_SEARCH = [];
+if (input) input.addEventListener("focus", () => {
+  if (typeof HUB_PLAYERS === "undefined") return;   // players.js loads after this file
+  HUB_PLAYERS.accounts().then(list => {
+    PLAYER_SEARCH = list.map(a => ({ name: `${a.discord_name || a.names[0]} · Player`, find: [a.discord_name, ...a.names].join(" ").toLowerCase(),
+      url: HUB_PLAYERS.profileUrl(a.user_id), player: a }));
+    if (input.value.trim()) render();
+  });
+}, { once: true });
+const escS = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function render() {
   const q = input.value.trim().toLowerCase();
   if (!q) { results.classList.remove("open"); return; }
-  const hits = all.filter(p => p.name.toLowerCase().includes(q)).slice(0, 8);
+  const players = PLAYER_SEARCH.filter(p => p.find.includes(q)).slice(0, 4);
+  const hits = players.concat(all.filter(p => p.name.toLowerCase().includes(q)).slice(0, 8 - players.length));
   active = hits.length ? 0 : -1;
   results.innerHTML = hits.length
-    ? hits.map((p, i) => `<a class="display${i === 0 ? " active" : ""}" href="${p.url}"${p.url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${p.name}</a>`).join("")
+    ? hits.map((p, i) => p.player
+        ? `<a class="display sr-player${i === 0 ? " active" : ""}" href="${p.url}">${p.player.avatar_url ? `<img src="${escS(p.player.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ""}<span>${escS(p.player.discord_name || p.player.names[0])}<small>✓ ${escS(p.player.names.join(" · "))}</small></span></a>`
+        : `<a class="display${i === 0 ? " active" : ""}" href="${p.url}"${p.url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${p.name}</a>`).join("")
     : `<div class="empty">No results</div>`;
   results.classList.add("open");
 }

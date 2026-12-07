@@ -640,3 +640,11 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 
 /* Verified player (claimed name approved): check mark after the name */
 .lb-verified { color: #2fd36b; font-weight: 700; font-size: .72em; margin-left: .3em; position: relative; top: -.1em; }
+
+/* Verified players in search, and verified names on leaderboards linking to profiles */
+.results a.sr-player { display: flex; align-items: center; gap: 10px; }
+.results a.sr-player img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
+.results a.sr-player span { display: grid; min-width: 0; }
+.results a.sr-player small { font: 600 12px/1.3 'Inter', sans-serif; color: #1a8a45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-name a.lb-profile { color: inherit; text-decoration: none; }
+.lb-name a.lb-profile:hover { text-decoration: underline; text-underline-offset: .12em; }

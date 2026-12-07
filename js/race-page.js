@@ -132,7 +132,7 @@
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
-            <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}${verifiedMark(l)}</span>
+            <span class="lb-name">${p.name ? (l && l.user_id ? `<a class="lb-profile" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile">${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}</span>
             <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}

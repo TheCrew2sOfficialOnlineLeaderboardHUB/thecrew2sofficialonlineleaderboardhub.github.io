@@ -21,7 +21,7 @@ const HUB_CLAIMS = (function () {
   function chips(recs, max) {
     const label = r => {
       const D = r.race && typeof DISCIPLINES !== "undefined" ? DISCIPLINES[r.race.discipline] : null;
-      return (r.race ? (r.race.sheetEvent || r.race.name) : r.event) + (D ? " · " + (D.boss ? "Boss" : D.label) : "") + (r.place > 1 ? ` (#${r.place})` : "") + (r.tie ? " (tie)" : "");
+      return (r.race ? (r.race.sheetEvent || r.race.name) : r.event) + (D ? " · " + (D.boss ? "Boss" : D.section.replace(/s$/, "")) : "") + (r.place > 1 ? ` (#${r.place})` : "") + (r.tie ? " (tie)" : "");
     };
     const one = r => r.race
       ? `<a class="cl-chip${r.place === 1 ? " wr" : ""}" href="race.html?race=${encodeURIComponent(r.race.slug)}">${esc(label(r))}</a>`
@@ -222,5 +222,41 @@ const HUB_CLAIMS = (function () {
     }
   }
 
-  return { mountAccount, adminLink, mountAdmin };
+  /* ================= Public profile details (account page) ================= */
+  const YT = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/[^\s<>"]{1,150}$/i;
+  const TW = /^https:\/\/(www\.|m\.)?twitch\.tv\/[A-Za-z0-9_]{1,25}\/?$/i;
+  async function mountProfileEdit(el, { sb, user, profile }) {
+    const p = profile || {};
+    const { data: ok } = await sb.from("claims").select("id").eq("status", "approved").limit(1);
+    const isPublic = !!(ok && ok.length);
+    el.innerHTML = `
+      <div class="pf-h"><h2>Public profile</h2>${isPublic ? `<a href="${P.profileUrl(user.id)}">View your profile →</a>` : ""}</div>
+      <div class="pf-box cl-box">
+        <p class="cl-intro">${isPublic
+          ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favourite discipline and the details below."
+          : "Your profile becomes public once one of your leaderboard names is verified. Until then nobody else can see it."}</p>
+        <form class="cl-form pp-form" autocomplete="off" novalidate>
+          <label><span>Bio <small>optional · up to 300 characters</small></span>
+            <textarea name="bio" maxlength="300" rows="3" placeholder="A line or two about you and your runs">${esc(p.bio || "")}</textarea></label>
+          <label><span>YouTube <small>optional</small></span>
+            <input name="youtube" maxlength="180" value="${esc(p.youtube || "")}" placeholder="https://www.youtube.com/@yourchannel"></label>
+          <label><span>Twitch <small>optional</small></span>
+            <input name="twitch" maxlength="60" value="${esc(p.twitch || "")}" placeholder="https://www.twitch.tv/yourname"></label>
+          <div class="cl-row"><button type="submit" class="pf-btn">Save profile</button><span class="cl-msg" aria-live="polite"></span></div>
+        </form>
+      </div>`;
+    const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const bio = f.elements.bio.value.trim(), yt = f.elements.youtube.value.trim(), tw = f.elements.twitch.value.trim();
+      if (yt && !YT.test(yt)) { msg.textContent = "YouTube needs a full youtube.com link, starting with https://"; return; }
+      if (tw && !TW.test(tw)) { msg.textContent = "Twitch needs a link like https://www.twitch.tv/yourname"; return; }
+      const btn = f.querySelector("button"); btn.disabled = true; msg.textContent = "Saving…";
+      const { error } = await sb.from("profiles").update({ bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() }).eq("id", user.id);
+      btn.disabled = false;
+      msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
+    });
+  }
+
+  return { mountAccount, adminLink, mountAdmin, mountProfileEdit };
 })();

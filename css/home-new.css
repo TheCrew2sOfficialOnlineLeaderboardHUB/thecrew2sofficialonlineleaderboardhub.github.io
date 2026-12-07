@@ -648,3 +648,26 @@ a.cl-chip:hover{background:#2b2f33}
 .cl-act button:disabled{opacity:.45;cursor:default}
 .cl-card .cl-msg{color:#ff8a8a}
 @media (max-width:600px){.cl-cards{grid-template-columns:1fr}.cl-name{font-size:19px}}
+
+/* ===== Public profile (profile.html) and its editor on the account page ===== */
+.cl-form textarea{background:#121416;border:1px solid #3a3f44;color:#fff;font:500 15px/1.4 'Inter',sans-serif;padding:11px 12px;width:100%;box-sizing:border-box;resize:vertical;text-transform:none;letter-spacing:0}
+.cl-form textarea:focus{outline:2px solid #5865f2;border-color:transparent}
+#publicBox{margin-top:8px}
+#publicBox .pf-h a,#profilePage .pf-h a{color:#ffcf1a;font:700 13px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em;text-decoration:none}
+.pf-tag.fav{background:#2b2f33;color:#fff}
+.pf-tag.fav.st{background:var(--st,#ffcf1a);color:#121416}.pf-tag.fav.of{background:var(--or,#f7851f);color:#121416}
+.pf-tag.fav.fs{background:var(--fs,#e6246e)}.pf-tag.fav.pr{background:var(--pr,#1fb5e8);color:#121416}
+.pp-bio{margin:12px 0 0;color:#dfe3e7;font-size:16px;line-height:1.5;max-width:60ch;white-space:pre-line}
+a.pf-btn{text-decoration:none;display:inline-flex;align-items:center}
+.pf-btn.pp-yt{background:#ff0033;color:#fff}.pf-btn.pp-tw{background:#9146ff;color:#fff}
+.pp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 8px}
+.pp-stats div{background:#1b1e21;border-top:4px solid #ffcf1a;padding:16px 18px;display:grid;gap:6px}
+.pp-stats div:nth-child(2){border-color:#e6246e}.pp-stats div:nth-child(3){border-color:#1fb5e8}
+.pp-stats b{font:italic 700 44px/1 'Oswald',sans-serif;color:#fff}
+.pp-stats span{font:700 12px/1 'Montserrat',sans-serif;color:#aeb4ba;text-transform:uppercase;letter-spacing:.06em}
+.pp-count{color:#aeb4ba;font:700 13px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.pp-names{display:grid;gap:16px}
+.pp-group h3{margin:0 0 8px;font:italic 700 20px/1 'Oswald',sans-serif;color:#fff;text-transform:uppercase}
+.pp-group h3 i{font:700 12px/1 'Montserrat',sans-serif;font-style:normal;background:#2b2f33;padding:3px 7px;margin-left:6px;vertical-align:middle}
+#profilePage{padding-bottom:40px}
+@media (max-width:600px){.pp-stats{gap:8px}.pp-stats div{padding:12px}.pp-stats b{font-size:30px}.pp-stats span{font-size:10px}}

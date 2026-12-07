@@ -56,5 +56,27 @@ const HUB_PLAYERS = (function () {
     return [...m.values()].sort((a, b) => b.wr - a.wr || b.count - a.count || a.name.localeCompare(b.name));
   });
 
-  return { key, linked, forget, all, recordsFor, names };
+  /* Verified accounts for search: [{ user_id, discord_name, avatar_url, names: [...] }] */
+  const accounts = () => linked().then(m => {
+    const by = new Map();
+    m.forEach(p => {
+      if (!p.user_id) return;
+      const a = by.get(p.user_id) || { user_id: p.user_id, discord_name: p.discord_name, avatar_url: p.avatar_url, names: [] };
+      a.names.push(p.player_name); by.set(p.user_id, a);
+    });
+    return [...by.values()];
+  });
+  const profileUrl = id => "profile.html?id=" + encodeURIComponent(id);
+
+  /* One public profile, or null if it doesn't exist / isn't verified */
+  async function profile(id) {
+    if (!cfg.url || !cfg.anonKey || !/^[0-9a-f-]{36}$/i.test(id || "")) return null;
+    const res = await fetch(cfg.url + "/rest/v1/rpc/public_profile", {
+      method: "POST", headers: { apikey: cfg.anonKey, "Content-Type": "application/json" }, body: JSON.stringify({ pid: id }) });
+    if (!res.ok) throw new Error("public_profile answered " + res.status);
+    const rows = await res.json();
+    return rows[0] || null;
+  }
+
+  return { key, linked, forget, all, recordsFor, names, accounts, profile, profileUrl };
 })();

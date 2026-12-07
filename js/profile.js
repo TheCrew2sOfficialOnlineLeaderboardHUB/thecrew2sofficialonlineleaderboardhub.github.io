@@ -1,0 +1,60 @@
+/* Public player profile (profile.html?id=...). Only verified players (an approved leaderboard
+   name) have one; the database refuses anyone else. */
+(function () {
+  const el = document.getElementById("profilePage");
+  if (!el) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const P = HUB_PLAYERS;
+  const FAV = { "street-race": ["Street Racing", "st"], offroad: ["Offroad", "of"], freestyle: ["Freestyle", "fs"], "pro-racing": ["Pro Racing", "pr"] };
+  const id = new URLSearchParams(location.search).get("id");
+  const notFound = () => { el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
+
+  P.profile(id).then(async p => {
+    if (!p) return notFound();
+    document.title = `${p.discord_name || "Player"} | The Crew 2's Official Online Leaderboard HUB`;
+    const crumb = document.querySelector(".crumbs .here"); if (crumb) crumb.textContent = p.discord_name || "Player";
+    const since = new Date(p.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    const fav = FAV[p.fav];
+    const recs = await Promise.all((p.names || []).map(n => P.recordsFor(P.key(n)).catch(() => [])));
+    const flat = [].concat(...recs);
+    const wr = flat.filter(r => r.place === 1).length, other = flat.length - wr;
+    const disc = new Set(flat.filter(r => r.race).map(r => DISCIPLINES[r.race.discipline].boss ? "boss" : r.race.discipline)).size;
+    const order = Object.keys(DISCIPLINES);
+
+    function groups(list) {
+      const g = new Map();
+      list.slice().sort((a, b) => a.place - b.place).forEach(r => {
+        const D = r.race ? DISCIPLINES[r.race.discipline] : null;
+        const k = !D ? "zz" : D.boss ? "boss" : r.race.discipline;
+        if (!g.has(k)) g.set(k, { label: !D ? "Other" : D.boss ? "Bosses" : D.section, at: !D ? 999 : D.boss ? 998 : order.indexOf(r.race.discipline), items: [] });
+        g.get(k).items.push(r);
+      });
+      return [...g.values()].sort((a, b) => a.at - b.at).map(x => `
+        <div class="pp-group"><h3>${esc(x.label)} <i>${x.items.length}</i></h3><div class="cl-chips">${x.items.map(r => {
+          const text = (r.race ? (r.race.sheetEvent || r.race.name) : r.event) + (r.place > 1 ? ` · #${r.place}` : "") + (r.tie ? " (tie)" : "");
+          return r.race ? `<a class="cl-chip${r.place === 1 ? " wr" : ""}" href="race.html?race=${encodeURIComponent(r.race.slug)}">${esc(text)}</a>` : `<span class="cl-chip">${esc(text)}</span>`;
+        }).join("")}</div></div>`).join("");
+    }
+
+    el.innerHTML = `
+      <div class="pf-card">
+        <div class="pf-av">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
+        <div><h1 class="pf-name">${esc(p.discord_name || p.names[0])}</h1>
+          <div class="pf-sub">Member since ${esc(since)}</div>
+          <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favourite: ${fav[0]}</span>` : ""}</div>
+          ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>
+        <div class="pf-btns">
+          ${p.youtube ? `<a class="pf-btn pp-yt" href="${esc(p.youtube)}" target="_blank" rel="noopener noreferrer nofollow">YouTube</a>` : ""}
+          ${p.twitch ? `<a class="pf-btn pp-tw" href="${esc(p.twitch)}" target="_blank" rel="noopener noreferrer nofollow">Twitch</a>` : ""}
+        </div>
+      </div>
+      <div class="pp-stats">
+        <div><b>${wr}</b><span>World records</span></div>
+        <div><b>${other}</b><span>Other top 10 places</span></div>
+        <div><b>${disc}</b><span>Disciplines</span></div>
+      </div>
+      ${(p.names || []).map((n, i) => `
+        <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${recs[i].length ? esc([recs[i].filter(r => r.place === 1).length + " WR", recs[i].filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
+        <div class="pf-box pp-names">${recs[i].length ? groups(recs[i]) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
+  }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });
+})();

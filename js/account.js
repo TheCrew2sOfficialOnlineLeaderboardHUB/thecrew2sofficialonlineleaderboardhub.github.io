@@ -125,6 +125,7 @@
         <div class="ac-cols">
           <section>
             <div id="claimsBox"></div>
+            <div id="publicBox"></div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
@@ -137,7 +138,7 @@
             <div id="adminBox"></div>
             <div class="pf-h"><h2>Your account</h2></div>
             <div class="pf-box ac-info">
-              <p>Your account keeps your Discord name, avatar, the settings on this page and the leaderboard names you claim. Nothing is posted to Discord.</p>
+              <p>Your account keeps your Discord name, avatar, the settings on this page, your public profile details and the leaderboard names you claim. Nothing is posted to Discord.</p>
               <p><a href="privacy.html">Privacy: what's stored and why</a></p>
               <button type="button" class="ac-delete" data-act="delete">Delete my account</button>
             </div>
@@ -147,6 +148,7 @@
       if (typeof HUB_CLAIMS !== "undefined") {
         HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user });
         HUB_CLAIMS.adminLink(page.querySelector("#adminBox"), { sb });
+        HUB_CLAIMS.mountProfileEdit(page.querySelector("#publicBox"), { sb, user, profile });
       }
       const saved = page.querySelector(".ac-saved");
       let timer;
