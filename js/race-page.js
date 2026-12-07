@@ -73,6 +73,22 @@
     return [first, ...rest.slice(0, PLACES - 1)];
   }
 
+  /* The previous record holder becomes 2nd and everyone else moves down one place. A player listed
+     twice keeps their best (first) entry; the current record holder is never listed below 1st.
+     When every result is a race time, the places are put in time order as well. */
+  function withFormerHolders(board, former, live) {
+    const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const holder = live && live.name ? key(live.name) : "";
+    const seen = new Set(), list = [];
+    const add = p => { const k = key(p.name); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
+    former.forEach(f => add({ ...EMPTY, ...f, time: formatResult(f.time, f.time2) }));
+    board.slice(1).forEach(add);
+    const secs = t => { const m = String(t || "").match(/^(\d+):(\d+(?:\.\d+)?)$/); return m ? +m[1] * 60 + +m[2] : NaN; };
+    if (list.length > 1 && list.every(p => !isNaN(secs(p.time)))) list.sort((a, b) => secs(a.time) - secs(b.time));
+    while (list.length < PLACES - 1) list.push({ ...EMPTY });
+    return [board[0] || { ...EMPTY }, ...list.slice(0, PLACES - 1)];
+  }
+
   /* Badge + level + vehicle. Skill pages with badgeFromCar use the vehicle's class and its level;
      rows without their own class (empty rows 2-10) use the record car's (1st place). */
   function carLine(p, recordClass) {
@@ -150,10 +166,14 @@
       .catch(err => { console.warn("Places 2-10 not loaded; using saved ones.", err); return null; });
     const liveP = SHEET_SYNC.getRecord(D.section, race.sheetEvent, tab)
       .catch(err => { console.warn("Live record not loaded; showing saved leaderboard.", err); return null; });
-    Promise.all([liveP, placesP]).then(([live, places]) => {
+    // Players who lost this record (saved by the record checker), newest first: they go straight under 1st
+    const formerP = fetch("data/former-holders.json?t=" + Math.floor(Date.now() / 300e3), { cache: "no-cache" })
+      .then(r => r.ok ? r.json() : {}).then(d => (d && d[race.slug]) || []).catch(() => []);
+    Promise.all([liveP, placesP, formerP]).then(([live, places, former]) => {
       let board = saved;
       if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
-      if (live || places) render(live ? withLiveRecord(board, live) : board);
+      if (former.length) board = withFormerHolders(board, former, live);
+      if (live || places || former.length) render(live ? withLiveRecord(board, live) : board);
     });
   }
 })();

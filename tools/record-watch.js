@@ -7,6 +7,7 @@ const ROOT = path.join(__dirname, "..");
 const SITE = "https://thecrew2sofficialonlineleaderboardhub.github.io/";
 const STATE = path.join(ROOT, "data/records-state.json");
 const RECENT = path.join(ROOT, "data/recent-records.json");
+const FORMER = path.join(ROOT, "data/former-holders.json");   // per event: players who lost the record, newest first (shown as 2nd, 3rd...)
 const KEEP = 25;            // newest records kept: the homepage scrolls through all of them
 const MAX_CHANGES = 25;     // more at once means the sheet was reorganised: re-baseline instead of logging
 
@@ -33,7 +34,10 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
     try { rec = await SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events"); } catch (e) {}
     const time = rec && rec.time ? rec.time.split("|")[0].trim() : "";
     if (time) filled++;
-    now[r.slug] = { time, holder: rec ? rec.name : "", platform: rec ? rec.platform : "", car: rec ? rec.car : "", link: rec ? rec.link || "" : "" };
+    now[r.slug] = { time, holder: rec ? rec.name : "", platform: rec ? rec.platform : "", car: rec ? rec.car : "",
+      link: rec ? rec.link || "" : "",
+      // kept so a dethroned holder can be shown in 2nd exactly as they were listed in 1st
+      full: rec ? { time: rec.time, time2: rec.time2 || "", car: rec.car, carClass: rec.carClass || "", summit: rec.summit || "", assisted: !!rec.assisted } : null };
   }
   if (filled < RACES.length * 0.5) { console.log(`Only ${filled} records read: sheet unreachable, nothing changed.`); return; }
 
@@ -51,6 +55,8 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
   };
   const old = read(STATE, null);
   const recent = read(RECENT, { records: [] });
+  const former = read(FORMER, {});
+  let formerChanged = false;
   const changes = [];
   if (old) for (const [slug, cur] of Object.entries(now)) {
     const was = old[slug];
@@ -61,14 +67,25 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
   if (!old) console.log("First run: saved the current records as the starting point.");
   else if (changes.length > MAX_CHANGES) console.log(`${changes.length} changes at once: treated as a sheet reorganisation, starting point updated.`);
   else if (changes.length) {
-    recent.records = [...changes, ...recent.records].slice(0, KEEP);
+    recent.records = [...changes.map(({ full, ...c }) => c), ...recent.records].slice(0, KEEP);
+    // A different player took the record: the old holder becomes 2nd (and anyone dethroned before moves down)
+    for (const c of changes) {
+      const was = old[c.slug];
+      if (!was || !was.time || ownerKey(was.holder) === ownerKey(c.holder)) continue;
+      const f = was.full || { time: was.time };
+      const entry = { name: was.holder, platform: was.platform || "", time: f.time || was.time, time2: f.time2 || "",
+        car: f.car || was.car || "", carClass: f.carClass || "", summit: f.summit || "", assisted: !!f.assisted,
+        link: /^https?:\/\//i.test(was.link || "") ? was.link : "", until: c.at };
+      const list = (former[c.slug] || []).filter(p => ownerKey(p.name) !== ownerKey(entry.name) && ownerKey(p.name) !== ownerKey(c.holder));
+      former[c.slug] = [entry, ...list].slice(0, 9);
+      formerChanged = true;
+    }
     console.log("New records:", changes.map(c => `${c.slug} ${c.time} ${c.holder}`).join("; "));
   } else console.log("No new records.");
   fs.mkdirSync(path.dirname(STATE), { recursive: true });
-  // the snapshot keeps only owner and result, so edits to links or vehicles don't create a commit (and a site rebuild)
-  const snap = {};
-  for (const [k, v] of Object.entries(now)) snap[k] = { time: v.time, holder: v.holder };
-  const snapText = JSON.stringify(snap, null, 1);
+  // the snapshot keeps the full 1st-place row, so a dethroned holder keeps their video, vehicle and ᯓ➤
+  const snapText = JSON.stringify(now, null, 1);
   if (!fs.existsSync(STATE) || fs.readFileSync(STATE, "utf8") !== snapText) fs.writeFileSync(STATE, snapText);
+  if (formerChanged || !fs.existsSync(FORMER)) fs.writeFileSync(FORMER, JSON.stringify(former, null, 1));
   if (changes.length && changes.length <= MAX_CHANGES || !fs.existsSync(RECENT)) fs.writeFileSync(RECENT, JSON.stringify(recent, null, 1));
 })().then(() => process.exit(0), e => { console.error(e); process.exit(1); });
