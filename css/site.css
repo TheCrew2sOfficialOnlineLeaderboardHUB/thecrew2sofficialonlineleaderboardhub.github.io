@@ -628,3 +628,12 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
   font: 700 calc(19 * var(--s))/1.2 "Noto Sans Batak", "Segoe UI Historic", "Segoe UI Symbol", sans-serif; letter-spacing: .02em; cursor: help;
   clip-path: polygon(calc(5 * var(--s)) 0, 100% 0, calc(100% - calc(5 * var(--s))) 100%, 0 100%); }
 .lb-assist i { font-style: normal; font-size: 1.35em; line-height: 0; position: relative; top: .08em; margin-right: .05em; }
+/* gear menu: Sign in / Account next to CLOSE */
+.drawer-acct { margin-left: auto; margin-right: 10px; display: flex; }
+.drawer-signin, .drawer-me { display: flex; align-items: center; gap: 8px; border: 3px solid #141010; color: #fff; font: 700 16px 'Oswald', sans-serif; padding: 3px 12px; cursor: pointer; letter-spacing: .03em; text-decoration: none; }
+.drawer-signin { background: #5865f2; } .drawer-signin:hover { background: #4752c4; }
+.drawer-signin img { width: 20px; height: 20px; }
+.drawer-me { background: #423737; padding: 2px 12px 2px 3px; } .drawer-me:hover { background: #2c2424; }
+.drawer-me .av { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #e13b3b; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; }
+.drawer-close, .drawer-signin, .drawer-me { white-space: nowrap; flex: none; }
+.drawer-top { gap: 8px; }

@@ -89,7 +89,7 @@ const menuBtn = document.getElementById("menuBtn");
   const inGroup = d => [d.url, d.skills, d.boss[1], ...d.events.map(e => e[1]), ...d.skillPages.map(e => e[1])].includes(here);
   menu.innerHTML = `
     <div class="drawer" role="dialog" aria-label="Site menu">
-      <div class="drawer-top"><span class="drawer-title">MENU</span><button class="drawer-close" id="menuClose">CLOSE ✕</button></div>
+      <div class="drawer-top"><span class="drawer-title">MENU</span><span class="drawer-acct"></span><button class="drawer-close" id="menuClose">CLOSE ✕</button></div>
       ${link(["HOME", "index.html"], "drawer-home")}
       ${MENU.map((d, i) => `
         <div class="dz${inGroup(d) ? " open" : ""}" style="--c:${d.color}">
