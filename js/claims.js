@@ -351,7 +351,7 @@ const HUB_CLAIMS = (function () {
       <div class="pf-h"><h2>Public profile</h2>${isPublic ? `<a href="${P.profileUrl(user.id)}">View your profile →</a>` : ""}</div>
       <div class="pf-box cl-box">
         <p class="cl-intro">${isPublic
-          ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favourite discipline and the details below."
+          ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favorite discipline and the details below."
           : "Your profile becomes public once one of your leaderboard names is verified. Until then nobody else can see it."}</p>
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Bio <small>optional · up to 300 characters</small></span>

@@ -16,7 +16,7 @@ const HUB_SETTINGS = (function () {
   }
   apply();
 
-  function favFirst() {                                  // favourite discipline first on the homepage
+  function favFirst() {                                  // favorite discipline first on the homepage
     const cards = document.querySelector(".d-cards");
     if (!cards || !s.fav) return;
     const card = cards.querySelector(`a[href^="${s.fav}"]`);

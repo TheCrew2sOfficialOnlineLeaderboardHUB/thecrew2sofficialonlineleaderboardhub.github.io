@@ -18,7 +18,11 @@
     const recs = await Promise.all((p.names || []).map(n => P.recordsFor(P.key(n)).catch(() => [])));
     const flat = [].concat(...recs);
     const wr = flat.filter(r => r.place === 1).length, other = flat.length - wr;
-    const disc = new Set(flat.filter(r => r.race).map(r => DISCIPLINES[r.race.discipline].boss ? "boss" : r.race.discipline)).size;
+    // Count races and skills separately so the label fits: "Disciplines", "Skills" or "Disciplines & skills"
+    const kinds = new Set(flat.filter(r => r.race).map(r => DISCIPLINES[r.race.discipline].boss ? "boss" : r.race.discipline));
+    const isSkill = k => k !== "boss" && DISCIPLINES[k].tab === "Skills";
+    const nSkill = [...kinds].filter(isSkill).length, nRace = kinds.size - nSkill, disc = kinds.size;
+    const discLabel = nRace && nSkill ? "Disciplines &amp; skills" : nSkill ? (nSkill === 1 ? "Skill" : "Skills") : (nRace === 1 ? "Discipline" : "Disciplines");
     const order = Object.keys(DISCIPLINES);
 
     function groups(list) {
@@ -41,7 +45,7 @@
         <div class="pf-av">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
         <div><h1 class="pf-name">${esc(p.discord_name || p.names[0])}</h1>
           <div class="pf-sub">Member since ${esc(since)}</div>
-          <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favourite: ${fav[0]}</span>` : ""}</div>
+          <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
           ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>
         <div class="pf-btns">
           ${p.youtube ? `<a class="pf-btn pp-yt" href="${esc(p.youtube)}" target="_blank" rel="noopener noreferrer nofollow">YouTube</a>` : ""}
@@ -51,7 +55,7 @@
       <div class="pp-stats">
         <div><b>${wr}</b><span>World records</span></div>
         <div><b>${other}</b><span>Other top 10 places</span></div>
-        <div><b>${disc}</b><span>Disciplines</span></div>
+        <div><b>${disc}</b><span>${discLabel}</span></div>
       </div>
       ${(p.names || []).map((n, i) => `
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${recs[i].length ? esc([recs[i].filter(r => r.place === 1).length + " WR", recs[i].filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>

@@ -132,7 +132,7 @@
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
               <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
               <div class="pf-set"><span>Homepage animations<small>Moving stripes, flag, Live Xtrem lines and video</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Homepage animations"></button></div>
-              <div class="pf-set"><span>Favourite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro"]])}</div>
+              <div class="pf-set"><span>Favorite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro"]])}</div>
             </div>
           </section>
           <aside>
