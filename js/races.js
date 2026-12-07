@@ -477,17 +477,17 @@ const RACES = [
   { discipline: "demolition-derby", name: "Demolition Derby 10", slug: "demolition-derby-10", image: "images/demolition-derby-white-mountain-dirt-race.jpg", sheetEvent: "White Mountain Dirt Race" },
 
   // ----- Jetsprint (11) -----
-  { discipline: "jetsprint", name: "Jetsprint 1", slug: "jetsprint-1", image: "images/fs-jetsprint.jpg", sheetEvent: "Maine Highlands Cave" },
-  { discipline: "jetsprint", name: "Jetsprint 2", slug: "jetsprint-2", image: "images/fs-jetsprint.jpg", sheetEvent: "Las Vegas Waterway" },
-  { discipline: "jetsprint", name: "Jetsprint 3", slug: "jetsprint-3", image: "images/fs-jetsprint.jpg", sheetEvent: "Crown Of Maine" },
-  { discipline: "jetsprint", name: "Jetsprint 4", slug: "jetsprint-4", image: "images/fs-jetsprint.jpg", sheetEvent: "Colorado River Banks" },
-  { discipline: "jetsprint", name: "Jetsprint 5", slug: "jetsprint-5", image: "images/fs-jetsprint.jpg", sheetEvent: "Dakota Grasslands" },
-  { discipline: "jetsprint", name: "Jetsprint 6", slug: "jetsprint-6", image: "images/fs-jetsprint.jpg", sheetEvent: "The Swamp" },
-  { discipline: "jetsprint", name: "Jetsprint 7", slug: "jetsprint-7", image: "images/fs-jetsprint.jpg", sheetEvent: "Everglades" },
-  { discipline: "jetsprint", name: "Jetsprint 8", slug: "jetsprint-8", image: "images/fs-jetsprint.jpg", sheetEvent: "Maine Highlands" },
-  { discipline: "jetsprint", name: "Jetsprint 9", slug: "jetsprint-9", image: "images/fs-jetsprint.jpg", sheetEvent: "Dakota StormX Event" },
-  { discipline: "jetsprint", name: "Jetsprint 10", slug: "jetsprint-10", image: "images/fs-jetsprint.jpg", sheetEvent: "Hoodlum Event" },
-  { discipline: "jetsprint", name: "Jetsprint 11", slug: "jetsprint-11", image: "images/fs-jetsprint.jpg", sheetEvent: "Go Against The Flow" },
+  { discipline: "jetsprint", name: "Jetsprint 1", slug: "jetsprint-1", image: "images/jetsprint-maine-highlands-cave.jpg", sheetEvent: "Maine Highlands Cave" },
+  { discipline: "jetsprint", name: "Jetsprint 2", slug: "jetsprint-2", image: "images/jetsprint-las-vegas-waterway.jpg", sheetEvent: "Las Vegas Waterway" },
+  { discipline: "jetsprint", name: "Jetsprint 3", slug: "jetsprint-3", image: "images/jetsprint-crown-of-maine.jpg", sheetEvent: "Crown Of Maine" },
+  { discipline: "jetsprint", name: "Jetsprint 4", slug: "jetsprint-4", image: "images/jetsprint-colorado-river-banks.jpg", sheetEvent: "Colorado River Banks" },
+  { discipline: "jetsprint", name: "Jetsprint 5", slug: "jetsprint-5", image: "images/jetsprint-dakota-grasslands.jpg", sheetEvent: "Dakota Grasslands" },
+  { discipline: "jetsprint", name: "Jetsprint 6", slug: "jetsprint-6", image: "images/jetsprint-the-swamp.jpg", sheetEvent: "The Swamp" },
+  { discipline: "jetsprint", name: "Jetsprint 7", slug: "jetsprint-7", image: "images/jetsprint-everglades.jpg", sheetEvent: "Everglades" },
+  { discipline: "jetsprint", name: "Jetsprint 8", slug: "jetsprint-8", image: "images/jetsprint-maine-highlands.jpg", sheetEvent: "Maine Highlands" },
+  { discipline: "jetsprint", name: "Jetsprint 9", slug: "jetsprint-9", image: "images/jetsprint-dakota-stormx-event.jpg", sheetEvent: "Dakota StormX Event" },
+  { discipline: "jetsprint", name: "Jetsprint 10", slug: "jetsprint-10", image: "images/jetsprint-hoodlum-event.jpg", sheetEvent: "Hoodlum Event" },
+  { discipline: "jetsprint", name: "Jetsprint 11", slug: "jetsprint-11", image: "images/jetsprint-go-against-the-flow.jpg", sheetEvent: "Go Against The Flow" },
 
   // ----- Monster Truck (10) -----
   { discipline: "monster-truck", name: "Monster Truck 1", slug: "monster-truck-1", image: "images/fs-monster-truck.jpg", sheetEvent: "Dallas" },
