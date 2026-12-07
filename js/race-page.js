@@ -62,7 +62,7 @@
   function withLiveRecord(players, live) {
     if (!live || !live.name || !live.time) return players;
     const first = { name: live.name, car: live.car || "", carClass: live.carClass || "", time: formatResult(live.time, live.time2),
-                    platform: live.platform || "", summit: live.summit || "",
+                    platform: live.platform || "", summit: live.summit || "", assisted: !!live.assisted,
                     link: /^https?:\/\//i.test(live.link || "") ? live.link : "" };
     const same = p => p.name && p.name.toLowerCase() === live.name.toLowerCase();
     const old1 = players[0] || EMPTY;
@@ -80,7 +80,11 @@
     const badge = cls || D.badge;
     const level = (cls && CLASS_LEVELS[cls]) || D.level || 280;
     const color = CLASS_COLORS[badge];
-    return `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span><b>${level}</b> ${esc(p.car)}`;
+    return `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span><b>${level}</b> <span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}`;
+  }
+  /* ᯓ➤ after the vehicle: the run was helped by multiple players (marked on The Big Sheet / places sheet) */
+  function assistMark(p) {
+    return p && p.assisted ? `<span class="lb-assist" title="Assisted run: helped by multiple players" aria-label="Assisted run"><i>ᯓ</i>➤</span>` : "";
   }
 
   /* The record written into the panel picture's "WORLD RECORD:" line, styled like the game:
@@ -101,7 +105,7 @@
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
             <span class="lb-name">${p.name ? esc(p.name) : "&nbsp;"}</span>
-            <span class="lb-car">${D.boss ? (p.car ? esc(p.car) : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
+            <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
         </div>

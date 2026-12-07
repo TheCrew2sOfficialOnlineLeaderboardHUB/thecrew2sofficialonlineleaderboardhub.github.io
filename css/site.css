@@ -618,3 +618,12 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 .tile .rec-text.on-hover { opacity: 0; }
 .tile:hover .rec-text.on-hover, .tile:focus-visible .rec-text.on-hover { opacity: 1; }
 .tile:hover .rec-text.on-base, .tile:focus-visible .rec-text.on-base { opacity: 0; }
+
+/* ᯓ➤ assisted-run mark after the vehicle (ᯓ needs a Batak font, kept with the site so it shows on every device) */
+@font-face { font-family: "Noto Sans Batak"; src: url("../fonts/noto-sans-batak.woff2") format("woff2"); unicode-range: U+1BC0-1BFF; font-display: swap; }
+.lb-car { display: flex; align-items: center; }
+.lb-car .lb-carname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-assist { flex: none; margin-left: calc(10 * var(--s)); padding: calc(1 * var(--s)) calc(7 * var(--s)); background: #121416; color: #ffcf1a;
+  font: 700 calc(19 * var(--s))/1.2 "Noto Sans Batak", "Segoe UI Historic", "Segoe UI Symbol", sans-serif; letter-spacing: .02em; cursor: help;
+  clip-path: polygon(calc(5 * var(--s)) 0, 100% 0, calc(100% - calc(5 * var(--s))) 100%, 0 100%); }
+.lb-assist i { font-style: normal; font-size: 1.35em; line-height: 0; position: relative; top: .08em; margin-right: .05em; }

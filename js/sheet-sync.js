@@ -68,6 +68,7 @@ const SHEET_SYNC = (function () {
           name: (r[cols.owner] || "").trim(),
           platform: (r[cols.platform] || "").trim(),
           time: (r[cols.time] || "").replace(/[^\d:.,|()A-Za-z ]/g, "").replace(/\s+/g, " ").trim(), // drops the ᯓ➤ mark
+          assisted: r.some(c => /ᯓ|➤/.test(c || "")),   // ᯓ➤ anywhere in the row = run helped by multiple players
           time2: cols.time2 >= 0 ? (r[cols.time2] || "").replace(/[^\d:.,|()A-Za-z ]/g, "").trim() : "",
           car: (r[cols.vehicle] || "").replace(/^\s*\[[A-Z]+\]\s*/, "").trim(), // drops "[SR] "
           carClass: ((r[cols.vehicle] || "").match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",   // "SR" from "[SR] ..."
@@ -150,7 +151,7 @@ const SHEET_SYNC = (function () {
     return rows;
   }
   /* Rows of the places sheet for one event -> players for places 2-10 (null if none filled in).
-     Columns: Section, Event, Place, Owner, Platform, Time / Score, Meters, Summit, Vehicle, Source */
+     Columns: Section, Event, Place, Owner, Platform, Time / Score, 2nd unit, Summit, Vehicle, Source, Helped */
   function findPlaces(rows, sectionName, eventName) {
     const s = norm(sectionName), e = norm(eventName), out = [];
     for (const r of rows) {
@@ -158,7 +159,9 @@ const SHEET_SYNC = (function () {
       const place = parseInt(r[2], 10), name = (r[3] || "").trim();
       if (!(place >= 2 && place <= 10) || !name) continue;
       const veh = (r[8] || "").trim(), src = (r[9] || "").trim();
-      out[place - 2] = { name, platform: (r[4] || "").trim(), time: (r[5] || "").trim(), time2: (r[6] || "").trim(),
+      const mark = /\s*(ᯓ|➤)+\s*/g;
+      out[place - 2] = { name: name.replace(mark, "").trim(), assisted: /^\s*y/i.test(r[10] || "") || r.some(c => /ᯓ|➤/.test(c || "")),   // "Helped" column K = Yes, or ᯓ➤ typed in the row
+        platform: (r[4] || "").trim(), time: (r[5] || "").replace(mark, "").trim(), time2: (r[6] || "").replace(mark, "").trim(),
         summit: (r[7] || "").trim(), car: veh.replace(/^\s*\[[A-Z]+\]\s*/, ""), carClass: (veh.match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",
         link: /^https?:\/\//i.test(src) ? src : "" };
     }
