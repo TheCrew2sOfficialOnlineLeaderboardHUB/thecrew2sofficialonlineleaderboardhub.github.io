@@ -27,7 +27,7 @@
       if (r.image === D.placeholder || !r.sheetEvent) return;
       SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events").then(rec => {
         let t = rec && rec.time ? String(rec.time) : "";
-        t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
+        t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
         if (!t) return;
         if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
         const span = document.createElement("span");

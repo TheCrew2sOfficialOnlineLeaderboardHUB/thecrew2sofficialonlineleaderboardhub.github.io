@@ -86,7 +86,7 @@
   /* The record written into the panel picture's "WORLD RECORD:" line, styled like the game:
      one value only (first unit for two-unit results), points end in "PTS". */
   function panelRecord(t) {
-    t = String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
+    t = String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
     if (!t) return "";
     if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
     return `<span class="rec-text${t.length > 15 ? " longer" : t.length > 12 ? " long" : ""}">${esc(t)}</span>`;

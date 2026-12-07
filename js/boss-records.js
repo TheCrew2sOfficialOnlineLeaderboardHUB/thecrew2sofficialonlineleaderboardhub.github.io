@@ -18,7 +18,7 @@
     "images/boss-beat-the-duke.jpg":         [907, 48, 1129],
     "images/boss-beat-the-duke-select.jpg":  [905, 48, 1144]
   };
-  const clean = t => String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").trim();
+  const clean = t => String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
   document.querySelectorAll('a.tile[href^="race.html?race="]').forEach(tile => {
     const slug = new URL(tile.href, location.href).searchParams.get("race");
     const race = RACES.find(r => r.slug === slug);
