@@ -563,17 +563,17 @@ const RACES = [
   { discipline: "freestyle-mad-skills", name: "Freestyle Mad Skill 4", slug: "freestyle-mad-skills-4", image: "images/freestyle-mad-skills-fly-smash.jpg", sheetEvent: "Fly & Smash" },
 
   // ----- Power Boat (11) -----
-  { discipline: "power-boat", name: "Power Boat 1", slug: "power-boat-1", image: "images/pr-power-boat.jpg", sheetEvent: "\u00dcber Dam" },
-  { discipline: "power-boat", name: "Power Boat 2", slug: "power-boat-2", image: "images/pr-power-boat.jpg", sheetEvent: "Pacific Coast" },
-  { discipline: "power-boat", name: "Power Boat 3", slug: "power-boat-3", image: "images/pr-power-boat.jpg", sheetEvent: "East River Straight" },
-  { discipline: "power-boat", name: "Power Boat 4", slug: "power-boat-4", image: "images/pr-power-boat.jpg", sheetEvent: "Mississippi" },
-  { discipline: "power-boat", name: "Power Boat 5", slug: "power-boat-5", image: "images/pr-power-boat.jpg", sheetEvent: "Key West" },
-  { discipline: "power-boat", name: "Power Boat 6", slug: "power-boat-6", image: "images/pr-power-boat.jpg", sheetEvent: "Lake Mead" },
-  { discipline: "power-boat", name: "Power Boat 7", slug: "power-boat-7", image: "images/pr-power-boat.jpg", sheetEvent: "Pacific Coast Everyzon Event" },
-  { discipline: "power-boat", name: "Power Boat 8", slug: "power-boat-8", image: "images/pr-power-boat.jpg", sheetEvent: "Not So Quiet On The Eastern Front" },
-  { discipline: "power-boat", name: "Power Boat 9", slug: "power-boat-9", image: "images/pr-power-boat.jpg", sheetEvent: "Mississippi Everyzon Event" },
-  { discipline: "power-boat", name: "Power Boat 10", slug: "power-boat-10", image: "images/pr-power-boat.jpg", sheetEvent: "Bar Harbor" },
-  { discipline: "power-boat", name: "Power Boat 11", slug: "power-boat-11", image: "images/pr-power-boat.jpg", sheetEvent: "Key West Chaebung Event" },
+  { discipline: "power-boat", name: "Power Boat 1", slug: "power-boat-1", image: "images/power-boat-uber-dam.jpg", sheetEvent: "\u00dcber Dam" },
+  { discipline: "power-boat", name: "Power Boat 2", slug: "power-boat-2", image: "images/power-boat-pacific-coast.jpg", sheetEvent: "Pacific Coast" },
+  { discipline: "power-boat", name: "Power Boat 3", slug: "power-boat-3", image: "images/power-boat-east-river-straight.jpg", sheetEvent: "East River Straight" },
+  { discipline: "power-boat", name: "Power Boat 4", slug: "power-boat-4", image: "images/power-boat-mississippi.jpg", sheetEvent: "Mississippi" },
+  { discipline: "power-boat", name: "Power Boat 5", slug: "power-boat-5", image: "images/power-boat-key-west.jpg", sheetEvent: "Key West" },
+  { discipline: "power-boat", name: "Power Boat 6", slug: "power-boat-6", image: "images/power-boat-lake-mead.jpg", sheetEvent: "Lake Mead" },
+  { discipline: "power-boat", name: "Power Boat 7", slug: "power-boat-7", image: "images/power-boat-pacific-coast-everyzon-event.jpg", sheetEvent: "Pacific Coast Everyzon Event" },
+  { discipline: "power-boat", name: "Power Boat 8", slug: "power-boat-8", image: "images/power-boat-not-so-quiet-on-the-eastern-front.jpg", sheetEvent: "Not So Quiet On The Eastern Front" },
+  { discipline: "power-boat", name: "Power Boat 9", slug: "power-boat-9", image: "images/power-boat-mississippi-everyzon-event.jpg", sheetEvent: "Mississippi Everyzon Event" },
+  { discipline: "power-boat", name: "Power Boat 10", slug: "power-boat-10", image: "images/power-boat-bar-harbor.jpg", sheetEvent: "Bar Harbor" },
+  { discipline: "power-boat", name: "Power Boat 11", slug: "power-boat-11", image: "images/power-boat-key-west-chaebung-event.jpg", sheetEvent: "Key West Chaebung Event" },
 
   // ----- Touring Car (43) -----
   { discipline: "touring-car", name: "Touring Car 1", slug: "touring-car-1", image: "images/pr-touring-car.jpg", sheetEvent: "Dominion Forsberg #2 Eagle Falls" },
