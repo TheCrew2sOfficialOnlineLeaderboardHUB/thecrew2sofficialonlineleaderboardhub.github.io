@@ -254,7 +254,7 @@ const HUB_CLAIMS = (function () {
     const { data: isAdmin } = await sb.rpc("is_admin");
     if (!isAdmin) return;
     const tags = document.querySelector(".pf-tags");
-    if (tags && !tags.querySelector(".a")) tags.insertAdjacentHTML("beforeend", `<span class="pf-tag a">Admin</span>`);
+    if (tags && !tags.querySelector(".a")) tags.insertAdjacentHTML("beforeend", `<span class="pf-tag a">Community Manager</span>`);
     const [c, t] = await Promise.all([sb.rpc("admin_claims"), sb.rpc("admin_ties")]);
     const n = list => (list.data || []).filter(x => x.status === "pending").length;
     const box = (href, title, k, one, many) => `<a class="cl-admin" href="${href}"><b>${title}</b><span>${k ? plural(k, one, many) : "None waiting"}</span></a>`;
