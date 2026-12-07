@@ -490,16 +490,16 @@ const RACES = [
   { discipline: "jetsprint", name: "Jetsprint 11", slug: "jetsprint-11", image: "images/jetsprint-go-against-the-flow.jpg", sheetEvent: "Go Against The Flow" },
 
   // ----- Monster Truck (10) -----
-  { discipline: "monster-truck", name: "Monster Truck 1", slug: "monster-truck-1", image: "images/fs-monster-truck.jpg", sheetEvent: "Dallas" },
-  { discipline: "monster-truck", name: "Monster Truck 2", slug: "monster-truck-2", image: "images/fs-monster-truck.jpg", sheetEvent: "StormX Arena" },
-  { discipline: "monster-truck", name: "Monster Truck 3", slug: "monster-truck-3", image: "images/fs-monster-truck.jpg", sheetEvent: "Dakota Grasslands Dirt Race" },
-  { discipline: "monster-truck", name: "Monster Truck 4", slug: "monster-truck-4", image: "images/fs-monster-truck.jpg", sheetEvent: "Motorflix Round 05" },
-  { discipline: "monster-truck", name: "Monster Truck 5", slug: "monster-truck-5", image: "images/fs-monster-truck.jpg", sheetEvent: "Motorflix Round 04" },
-  { discipline: "monster-truck", name: "Monster Truck 6", slug: "monster-truck-6", image: "images/fs-monster-truck.jpg", sheetEvent: "Olympic Park" },
-  { discipline: "monster-truck", name: "Monster Truck 7", slug: "monster-truck-7", image: "images/fs-monster-truck.jpg", sheetEvent: "Wreck And Havoc" },
-  { discipline: "monster-truck", name: "Monster Truck 8", slug: "monster-truck-8", image: "images/fs-monster-truck.jpg", sheetEvent: "Wide Wide West" },
-  { discipline: "monster-truck", name: "Monster Truck 9", slug: "monster-truck-9", image: "images/fs-monster-truck.jpg", sheetEvent: "Newport" },
-  { discipline: "monster-truck", name: "Monster Truck 10", slug: "monster-truck-10", image: "images/fs-monster-truck.jpg", sheetEvent: "Death Valley" },
+  { discipline: "monster-truck", name: "Monster Truck 1", slug: "monster-truck-1", image: "images/monster-truck-dallas.jpg", sheetEvent: "Dallas" },
+  { discipline: "monster-truck", name: "Monster Truck 2", slug: "monster-truck-2", image: "images/monster-truck-stormx-arena.jpg", sheetEvent: "StormX Arena" },
+  { discipline: "monster-truck", name: "Monster Truck 3", slug: "monster-truck-3", image: "images/monster-truck-dakota-grasslands-dirt-race.jpg", sheetEvent: "Dakota Grasslands Dirt Race" },
+  { discipline: "monster-truck", name: "Monster Truck 4", slug: "monster-truck-4", image: "images/monster-truck-motorflix-round-05.jpg", sheetEvent: "Motorflix Round 05" },
+  { discipline: "monster-truck", name: "Monster Truck 5", slug: "monster-truck-5", image: "images/monster-truck-motorflix-round-04.jpg", sheetEvent: "Motorflix Round 04" },
+  { discipline: "monster-truck", name: "Monster Truck 6", slug: "monster-truck-6", image: "images/monster-truck-olympic-park.jpg", sheetEvent: "Olympic Park" },
+  { discipline: "monster-truck", name: "Monster Truck 7", slug: "monster-truck-7", image: "images/monster-truck-wreck-and-havoc.jpg", sheetEvent: "Wreck And Havoc" },
+  { discipline: "monster-truck", name: "Monster Truck 8", slug: "monster-truck-8", image: "images/monster-truck-wide-wide-west.jpg", sheetEvent: "Wide Wide West" },
+  { discipline: "monster-truck", name: "Monster Truck 9", slug: "monster-truck-9", image: "images/monster-truck-newport.jpg", sheetEvent: "Newport" },
+  { discipline: "monster-truck", name: "Monster Truck 10", slug: "monster-truck-10", image: "images/monster-truck-death-valley.jpg", sheetEvent: "Death Valley" },
 
   // ----- Aerobatics Skill (20) -----
   { discipline: "aerobatics-skill", name: "Aerobatics Skill 1", slug: "aerobatics-skill-1", image: "images/fs-aerobatics-skill.jpg", sheetEvent: "Navajo Trail" },
