@@ -453,16 +453,16 @@ const RACES = [
   { discipline: "offroad-mad-skills", name: "Offroad Mad Skill 11", slug: "offroad-mad-skills-11", image: "images/offroad-mad-skill-no-way-back.jpg", sheetEvent: "No Way Back" },
 
   // ----- Aerobatics (10) -----
-  { discipline: "aerobatics", name: "Aerobatics 1", slug: "aerobatics-1", image: "images/fs-aerobatics.jpg", sheetEvent: "Lake Tahoe" },
-  { discipline: "aerobatics", name: "Aerobatics 2", slug: "aerobatics-2", image: "images/fs-aerobatics.jpg", sheetEvent: "Push It To The Limit" },
-  { discipline: "aerobatics", name: "Aerobatics 3", slug: "aerobatics-3", image: "images/fs-aerobatics.jpg", sheetEvent: "Provincetown" },
-  { discipline: "aerobatics", name: "Aerobatics 4", slug: "aerobatics-4", image: "images/fs-aerobatics.jpg", sheetEvent: "Dakota Grasslands" },
-  { discipline: "aerobatics", name: "Aerobatics 5", slug: "aerobatics-5", image: "images/fs-aerobatics.jpg", sheetEvent: "Nation Mall" },
-  { discipline: "aerobatics", name: "Aerobatics 6", slug: "aerobatics-6", image: "images/fs-aerobatics.jpg", sheetEvent: "Amarillo" },
-  { discipline: "aerobatics", name: "Aerobatics 7", slug: "aerobatics-7", image: "images/fs-aerobatics.jpg", sheetEvent: "Golden Gate" },
-  { discipline: "aerobatics", name: "Aerobatics 8", slug: "aerobatics-8", image: "images/fs-aerobatics.jpg", sheetEvent: "Pikes Peak" },
-  { discipline: "aerobatics", name: "Aerobatics 9", slug: "aerobatics-9", image: "images/fs-aerobatics.jpg", sheetEvent: "Great Basin" },
-  { discipline: "aerobatics", name: "Aerobatics 10", slug: "aerobatics-10", image: "images/fs-aerobatics.jpg", sheetEvent: "Keys" },
+  { discipline: "aerobatics", name: "Aerobatics 1", slug: "aerobatics-1", image: "images/aerobatics-lake-tahoe.jpg", sheetEvent: "Lake Tahoe" },
+  { discipline: "aerobatics", name: "Aerobatics 2", slug: "aerobatics-2", image: "images/aerobatics-push-it-to-the-limit.jpg", sheetEvent: "Push It To The Limit" },
+  { discipline: "aerobatics", name: "Aerobatics 3", slug: "aerobatics-3", image: "images/aerobatics-provincetown.jpg", sheetEvent: "Provincetown" },
+  { discipline: "aerobatics", name: "Aerobatics 4", slug: "aerobatics-4", image: "images/aerobatics-dakota-grasslands.jpg", sheetEvent: "Dakota Grasslands" },
+  { discipline: "aerobatics", name: "Aerobatics 5", slug: "aerobatics-5", image: "images/aerobatics-nation-mall.jpg", sheetEvent: "Nation Mall" },
+  { discipline: "aerobatics", name: "Aerobatics 6", slug: "aerobatics-6", image: "images/aerobatics-amarillo.jpg", sheetEvent: "Amarillo" },
+  { discipline: "aerobatics", name: "Aerobatics 7", slug: "aerobatics-7", image: "images/aerobatics-golden-gate.jpg", sheetEvent: "Golden Gate" },
+  { discipline: "aerobatics", name: "Aerobatics 8", slug: "aerobatics-8", image: "images/aerobatics-pikes-peak.jpg", sheetEvent: "Pikes Peak" },
+  { discipline: "aerobatics", name: "Aerobatics 9", slug: "aerobatics-9", image: "images/aerobatics-great-basin.jpg", sheetEvent: "Great Basin" },
+  { discipline: "aerobatics", name: "Aerobatics 10", slug: "aerobatics-10", image: "images/aerobatics-keys.jpg", sheetEvent: "Keys" },
 
   // ----- Demolition Derby (10) -----
   { discipline: "demolition-derby", name: "Demolition Derby 1", slug: "demolition-derby-1", image: "images/fs-demolition-derby.jpg", sheetEvent: "King Of Mayhem" },
