@@ -728,3 +728,7 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 @media (max-width: 520px) {
   .tiles.tall.six, .tiles.tall.three.four { grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; justify-content: stretch; }
 }
+
+/* Skills pages: same tight spacing as the discipline pages (panels side by side, centred) */
+.tiles.tall.three { width: auto; justify-content: center; }
+.tiles.tall.three.four { width: auto; }
