@@ -11,8 +11,9 @@
 
   P.profile(id).then(async p => {
     if (!p) return notFound();
-    document.title = `${p.discord_name || "Player"} | The Crew 2's Official Online Leaderboard HUB`;
-    const crumb = document.querySelector(".crumbs .here"); if (crumb) crumb.textContent = p.discord_name || "Player";
+    const shown = p.display_name || p.discord_name || (p.names && p.names[0]) || "Player";   // the player's own display name wins
+    document.title = `${shown} | The Crew 2's Official Online Leaderboard HUB`;
+    const crumb = document.querySelector(".crumbs .here"); if (crumb) crumb.textContent = shown;
     const since = new Date(p.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" });
     const fav = FAV[p.fav];
     const recs = await Promise.all((p.names || []).map(n => P.recordsFor(P.key(n)).catch(() => [])));
@@ -43,7 +44,7 @@
     el.innerHTML = `
       <div class="pf-card">
         <div class="pf-av">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
-        <div><h1 class="pf-name">${esc(p.discord_name || p.names[0])}</h1>
+        <div><h1 class="pf-name">${esc(shown)}</h1>
           <div class="pf-sub">Member since ${esc(since)}</div>
           <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
           ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>

@@ -577,6 +577,8 @@ const HUB_CLAIMS = (function () {
           ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favorite discipline and the details below."
           : "Your profile becomes public once one of your leaderboard names is verified. Until then nobody else can see it."}</p>
         <form class="cl-form pp-form" autocomplete="off" novalidate>
+          <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
+            <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
           <label><span>Bio <small>optional · up to 300 characters</small></span>
             <textarea name="bio" maxlength="300" rows="3" placeholder="A line or two about you and your runs">${esc(p.bio || "")}</textarea></label>
           <label><span>YouTube <small>optional</small></span>
@@ -589,13 +591,17 @@ const HUB_CLAIMS = (function () {
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
     f.addEventListener("submit", async e => {
       e.preventDefault();
+      let display = f.elements.display.value.trim().replace(/\s+/g, " ");
+      if (display === (p.discord_name || "")) display = "";   // same as Discord: keep following the Discord name
+      if (/[<>]/.test(display)) { msg.textContent = "Display names can't contain < or >."; return; }
       const bio = f.elements.bio.value.trim(), yt = f.elements.youtube.value.trim(), tw = f.elements.twitch.value.trim();
       if (yt && !YT.test(yt)) { msg.textContent = "YouTube needs a full youtube.com link, starting with https://"; return; }
       if (tw && !TW.test(tw)) { msg.textContent = "Twitch needs a link like https://www.twitch.tv/yourname"; return; }
       const btn = f.querySelector("button"); btn.disabled = true; msg.textContent = "Saving…";
-      const { error } = await sb.from("profiles").update({ bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() }).eq("id", user.id);
+      const { error } = await sb.from("profiles").update({ display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() }).eq("id", user.id);
       btn.disabled = false;
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
+      if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name
     });
   }
 
