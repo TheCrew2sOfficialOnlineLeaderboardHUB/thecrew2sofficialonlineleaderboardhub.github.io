@@ -49,7 +49,7 @@
 
     function drawBar(user) {
       drawMenu(user);
-      if (!user) { slot.innerHTML = `<button type="button" class="hn-signin"><img src="images/discord.png" alt="">Sign in</button>`;
+      if (!user) { slot.innerHTML = `<button type="button" class="hn-signin"><img src="images/discord.png" alt=""><span>Sign in</span></button>`;
         slot.querySelector("button").onclick = signIn; return; }
       const u = who(user);
       slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.name)}</span></a>`;
@@ -59,10 +59,10 @@
     function drawMenu(user) {
       const m = document.querySelector(".drawer-acct");
       if (!m) return;
-      if (!user) { m.innerHTML = `<button type="button" class="drawer-signin"><img src="images/discord.png" alt="">SIGN IN</button>`;
+      if (!user) { m.innerHTML = `<button type="button" class="drawer-signin"><img src="images/discord.png" alt=""><span>SIGN IN</span></button>`;
         m.querySelector("button").onclick = signIn; return; }
       const u = who(user);
-      m.innerHTML = `<a class="drawer-me" href="account.html">${avatarHtml(u, "av")}ACCOUNT</a>`;
+      m.innerHTML = `<a class="drawer-me" href="account.html">${avatarHtml(u, "av")}<span>ACCOUNT</span></a>`;
     }
 
     /* ---------- profile row: created on first sign-in, holds the settings ---------- */

@@ -741,3 +741,64 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
 .ev-thumb img{width:220px;max-height:140px;object-fit:cover;border:1px solid #3a3f44;background:#121416}
 .ev-thumb span{font-size:12px;color:#8ea0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev-pending{color:#aeb4ba}
+
+/* ===== Phones: homepage hero =====
+   The slanted stripes ran under the logo and the heading on narrow screens: on phones they become a
+   thin four-colour bar on the left edge, and the video gets a darker shade so the text stays readable. */
+@media (max-width: 520px) {
+  .d-speed { display: none; }
+  .d-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; z-index: 2;
+    background: linear-gradient(180deg, var(--st) 0 25%, var(--or) 25% 50%, var(--fs) 50% 75%, var(--pr) 75%); }
+  .d-hero .shade { background: linear-gradient(180deg, rgba(10,11,12,.55) 0%, rgba(10,11,12,.8) 55%, var(--bg) 100%); }
+  .d-hero .wrap { padding: 0 22px 0 30px; justify-content: center; }
+  .d-hero h1 { font-size: clamp(38px, 11vw, 46px); }
+  .d-hero p { font-size: 16px; margin-bottom: 24px; }
+  .d-hero .ctas { gap: 10px; }
+}
+@media (max-width: 520px) { .hn-foot .wrap { padding-top: 22px; padding-bottom: 22px; row-gap: 14px; } }
+@media (max-width: 520px) {
+  .d-recent .d-head { flex-wrap: wrap; row-gap: 6px; }
+  .d-recent .d-head h2 { font-size: 30px; }
+  .d-recent .d-head p { flex-basis: 100%; margin: 0; font-size: 13px; }
+  .d-head h2 { font-size: 30px; }
+}
+@media (max-width: 520px) { .d-recent .d-head h2 { flex: 1 1 0; min-width: 0; } .d-head::before { width: 34px; height: 24px; } }
+
+/* Small laptops / tablets in landscape: the top bar was wider than the screen and pushed the gear
+   menu off the right edge. Hide the "LEADERBOARD HUB" label and tighten the gaps first. */
+@media (max-width: 1240px) {
+  .hn-brand span { display: none; }
+  .hn-top .wrap { gap: 16px; }
+  .hn-nav { gap: 14px; }
+  .hn-top .search { flex: 1 1 140px; min-width: 110px; }
+}
+@media (max-width: 1100px) { .hn-me span, .hn-signin span { display: none; } .hn-me, .hn-signin { padding-right: 4px; } .hn-social { display: none; } }
+
+/* ===== Phones: discipline and boss panels in a 2-column grid (like the old Wix site) =====
+   Each discipline card shows its whole artwork, with the record count over the bottom of the picture.
+   Bosses become a 2x2 square beside the Live Xtrem tile; The Big Sheet tile runs full width below. */
+@media (max-width: 520px) {
+  .d-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .d-card { background: #1d2023; }
+  /* the artwork has the game's "100%" printed at the bottom: show it down to just above that */
+  .d-card .art2 { aspect-ratio: 366 / 282; }
+  .d-card .art2 img { width: 100%; height: auto; }
+  .d-card .foot { position: relative; padding: 6px 12px 10px; color: #fff; background: #1d2023; border-top: 4px solid var(--c); }
+  .d-card .foot b { font-size: 46px; line-height: 1; letter-spacing: -.01em; }
+  .d-card .foot small { color: #c9ced3; font-size: 10px; letter-spacing: .08em; border-top: 2px solid #fff; margin-top: 4px; padding-top: 5px; }
+  .d-card .foot small span, .d-card .foot small .x { display: none; }
+  .d-card .see { display: none; }
+  .d-card:hover { transform: none; }
+
+  .d-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .d-more > .d-tile.xt { grid-column: 1; grid-row: 1; height: auto; aspect-ratio: 366 / 411; }
+  .d-boss2 { grid-column: 2; grid-row: 1; height: auto; aspect-ratio: 366 / 411; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 4px; }
+  .d-more > .d-tile.bs3 { grid-column: 1 / -1; grid-row: 2; }
+  .bslot img { width: 100%; left: 0; top: 0; transform: none; height: 100%; object-fit: cover; object-position: 50% 52%; }
+  .bslot:hover img { transform: none; }
+  .bslot span { font-size: 10px; padding: 3px 4px 4px; }
+  .blab { font-size: 12px; padding: 4px 14px 5px 8px; top: 0; }
+  .xt-logo { width: 78%; left: 11%; top: 18%; }
+  .d-tile.xt small { left: 12px; bottom: 10px; font-size: 12px; }
+}
+@media (max-width: 520px) { .d-more > .d-tile.bs3 { height: 190px; } }

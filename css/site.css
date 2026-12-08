@@ -427,7 +427,7 @@ footer .right .creator span { color: var(--red); }
 .race-missing a { font-size: .5em; text-decoration: underline; }
 
 /* ---------- leaderboard on phones: compact, stacked ---------- */
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .lb { --s: 0.55px; }
   .lb-body { height: auto; padding: 14px 0 46px; }
   .lb-body::before { width: 140px; height: 46px; }
@@ -462,7 +462,7 @@ footer .right .creator span { color: var(--red); }
 .page-race .header .title { color: #1d1f21; }
 .page-race .menu-btn { color: var(--on-accent, #1d1f21); }
 .page-race .search label { background: #ededed; }
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .page-race .stage { padding-bottom: 12px; }
   .page-race .stage::before { width: 110px; clip-path: polygon(30% 0, 100% 0, 100% 100%, 90% 100%); }
   .page-race .lb-body::after { width: 18px; height: 40px; }
@@ -485,7 +485,7 @@ footer .right .creator span { color: var(--red); }
 }
 .lb-colheads .lb-platform { padding-left: calc(var(--cut) / 2); } /* center of the visible part (the plate's slant covers the left edge) */
 .lb-colheads .lb-summit { margin-left: var(--gap); }
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .lb-colheads, .lb-cell { display: none; }
   .lb-row, .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 48px 1fr 96px; }
   .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 48px 1fr 104px; }
@@ -503,7 +503,7 @@ footer .right .creator span { color: var(--red); }
 }
 .lb-row:hover .lb-watch a, .lb-row:focus-visible .lb-watch a, .lb-row.active .lb-watch a { background: #1d1f21; }
 .lb-watch a:hover, .lb-watch a:focus-visible { background: #000 !important; transform: scale(1.06); outline: none; }
-@media (max-width: 520px) { .lb-watch { padding: 0 6px; } .lb-watch a { font-size: 9px; padding: 2px 5px; } }
+@media (max-width: 900px) { .lb-watch { padding: 0 6px; } .lb-watch a { font-size: 9px; padding: 2px 5px; } }
 
 /* three tall tiles spread across the width of four (Street Skills page, like the Wix layout) */
 .tiles.tall.three { grid-template-columns: repeat(3, calc(236 * var(--u))); justify-content: space-between; width: calc(980 * var(--u)); margin-left: auto; margin-right: auto; }
@@ -518,11 +518,9 @@ footer .right .creator span { color: var(--red); }
   font-size: calc(15 * var(--s)); font-weight: 600; letter-spacing: .06em; color: #c9ccd0; white-space: nowrap;
 }
 .lb-colheads .lb-unit { margin-left: var(--gap); white-space: nowrap; }
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .lb.two-units .lb-time { font-size: 11px; }
   .lb.two-units .lb-rec-time { font-size: 12px; }
-  .lb-row, .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 48px 1fr 96px; }
-  .lb.wide-result .lb-row, .lb.wide-result .lb-row:hover, .lb.wide-result .lb-row:focus-visible, .lb.wide-result .lb-row.active { grid-template-columns: 48px 1fr 118px; }
   .lb.wide-result .lb-rec-time { width: 130px; }
   .lb-rec-unit { font-size: 9px; bottom: calc(100% + 3px); }
 }
@@ -648,3 +646,77 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 .results a.sr-player small { font: 600 12px/1.3 'Inter', sans-serif; color: #1a8a45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-name a.lb-profile { color: inherit; text-decoration: none; }
 .lb-name a.lb-profile:hover { text-decoration: underline; text-underline-offset: .12em; }
+
+/* ======================================================================
+   Phones: leaderboard page
+   The event panel sits beside the heading (not on top of the list), rows use the full width,
+   WATCH RUN becomes a small ▶ button and the result column always fits.
+   ====================================================================== */
+@media (max-width: 900px) {
+  .lb-body { display: grid; grid-template-columns: minmax(0, 1fr) 86px; column-gap: 10px; align-items: start; padding: 14px 10px 46px 0; }
+  .lb-heading { grid-column: 1; grid-row: 1; margin: 0 0 10px 12px; }
+  .lb-records { grid-column: 1; grid-row: 2; margin: 0 0 14px 12px; }
+  .lb-rec { flex-wrap: wrap; row-gap: 6px; }
+  .lb-rec-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-card { position: relative; grid-column: 2; grid-row: 1 / 3; top: auto; right: auto; width: 86px; height: auto; aspect-ratio: 354 / 829; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  .lb-list { grid-column: 1 / 3; grid-row: 3; padding: 0 0 0 8px; }
+  .lb { --mt: 92px; }
+  .lb.two-units, .lb.wide-result { --mt: 112px; }
+  .lb-row, .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 42px minmax(0, 1fr) var(--mt); height: 46px; }
+  .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 42px minmax(0, 1fr) calc(var(--mt) + 6px); }
+  .lb-rank { width: 30px; }
+  .lb-player { flex: 1 1 auto; width: auto; min-width: 0; }
+  .lb-watch { flex: none; padding: 0 12px 0 4px; }
+  .lb-watch a { font-size: 0; padding: 5px 8px; line-height: 1; }
+  .lb-watch a::before { content: "\25B6"; font-size: 11px; }
+  .lb-time { font-size: 13px; letter-spacing: .01em; }
+  .lb.two-units .lb-time, .lb.wide-result .lb-time { font-size: 11px; }
+  .lb-rec-time { width: auto; min-width: 98px; padding: 0 8px; }
+  .lb.two-units .lb-rec-time, .lb.wide-result .lb-rec-time { font-size: 13px; }
+  .lb-rec-unit { font-size: 9px; bottom: calc(100% + 3px); }
+}
+@media (max-width: 360px) {
+  .lb-body { grid-template-columns: minmax(0, 1fr) 70px; }
+  .lb-card { width: 70px; }
+  .lb { --mt: 84px; }
+  .lb.two-units, .lb.wide-result { --mt: 100px; }
+}
+@media (max-width: 900px) {
+  .lb-body { grid-template-rows: auto 1fr auto; }
+  .lb-rec { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 6px; align-items: center; }
+  .lb-rec-time { grid-column: 1 / 3; justify-self: start; height: auto; min-height: 26px; padding: 4px 10px; display: grid; justify-items: center; }
+  .lb-rec-unit { position: static; font-size: 9px; letter-spacing: .05em; color: rgba(0,0,0,.6); margin-bottom: 1px; }
+}
+@media (max-width: 900px) { .lb-rec-time, .lb.wide-result .lb-rec-time { width: max-content; max-width: 100%; } }
+@media (max-width: 900px) { .lb-records { justify-items: stretch; } }
+
+/* Phones: the menu header fits in one line (smaller title, account button as just the avatar, CLOSE as ✕) */
+@media (max-width: 520px) {
+  .drawer-title { font-size: 22px; }
+  .drawer-acct { margin-right: 8px; }
+  .drawer-signin, .drawer-me { font-size: 14px; padding: 3px 9px; white-space: nowrap; }
+  .drawer-me { padding: 2px 9px 2px 3px; }
+  .drawer-close { font-size: 0; padding: 3px 10px; }
+  .drawer-close::after { content: "\2715"; font-size: 16px; }
+}
+@media (max-width: 380px) { .drawer-me span, .drawer-signin span { display: none; } .drawer-me { padding: 2px 3px; } }
+@media (max-width: 520px) { .sheet-tile.empty { display: none; } }   /* phones: no rows of blank placeholder tiles */
+@media (max-width: 360px) { .lb-big { font-size: 23px; } }
+
+/* Tablets: same stacked leaderboard as phones, with a bigger panel and text */
+@media (min-width: 521px) and (max-width: 900px) {
+  .lb-body { grid-template-columns: minmax(0, 1fr) 112px; padding: 22px 18px 60px 0; }
+  .lb-card { width: 112px; }
+  .lb-heading { margin-left: 22px; } .lb-records { margin-left: 22px; }
+  .lb-big { font-size: 40px; } .lb-refresh { font-size: 12px; }
+  .lb-rec { font-size: 16px; } .lb-rec-time { font-size: 18px; min-height: 32px; }
+  .lb-list { padding-left: 16px; }
+  .lb { --mt: 130px; } .lb.two-units, .lb.wide-result { --mt: 160px; }
+  .lb-row, .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 58px minmax(0, 1fr) var(--mt); height: 58px; margin-bottom: 7px; }
+  .lb-row:hover, .lb-row:focus-visible, .lb-row.active { grid-template-columns: 58px minmax(0, 1fr) calc(var(--mt) + 8px); }
+  .lb-rank { width: 44px; font-size: 20px; }
+  .lb-name { font-size: 18px; } .lb-car { font-size: 13px; }
+  .lb-badge { width: 22px; height: 20px; font-size: 11px; }
+  .lb-time { font-size: 18px; } .lb.two-units .lb-time, .lb.wide-result .lb-time { font-size: 15px; }
+  .lb-watch a { font-size: 12px; padding: 4px 10px; } .lb-watch a::before { content: none; }
+}
