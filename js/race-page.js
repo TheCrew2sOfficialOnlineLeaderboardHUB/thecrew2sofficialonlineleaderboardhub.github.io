@@ -138,7 +138,9 @@
     const top = players[0];
     const pts = isPointsBoard(players);
     const shown = t => pts ? String(t || "").replace(/\s*\([^)]*\)/g, "").replace(PTS_RE, "") : unitsOf(t);
-    const unitLabel = D.unitLabel || (pts ? "PTS" : "");
+    // column heading: the discipline's units, else PTS for points races, else TIME for clock times
+    const isTime = !pts && players.some(p => /\d:\d\d/.test(String(p.time || "")));
+    const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
         <div class="lb-avatar"><img src="${esc((l && l.avatar_url) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && l.avatar_url ? ' referrerpolicy="no-referrer"' : ""}></div>
