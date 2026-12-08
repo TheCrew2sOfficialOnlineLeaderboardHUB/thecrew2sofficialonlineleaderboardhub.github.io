@@ -802,3 +802,13 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
   .d-tile.xt small { left: 12px; bottom: 10px; font-size: 12px; }
 }
 @media (max-width: 520px) { .d-more > .d-tile.bs3 { height: 190px; } }
+
+/* Phones: the hero grows with its text (it was a fixed height, so on small phones the buttons ran
+   into the stat boxes), and the stat boxes sit below it with a gap instead of overlapping it. */
+@media (max-width: 520px) {
+  .d-hero { height: auto; min-height: 0; }
+  .d-hero .wrap { padding-top: 44px; padding-bottom: 40px; }
+  .d-stats { margin-top: 18px; gap: 8px; }
+  .d-stats div { padding: 12px 18px; }
+  .d-stats span { font-size: 11px; }
+}
