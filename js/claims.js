@@ -144,7 +144,7 @@ const HUB_CLAIMS = (function () {
       <div class="pf-box cl-box">
         <p class="cl-intro">Claim your in-game name to get your Discord avatar and a <b class="cl-tick">✓</b> next to it on every leaderboard. Each claim is checked by hand before it goes live. An account can have up to 2 names, like a main and an alt.</p>
         <div class="cl-list"><p class="cl-dim">Loading your names…</p></div>
-        <p class="cl-cap" hidden>You've reached the limit of 2 leaderboard names. Remove one to claim a different name.</p>
+        <p class="cl-cap" hidden>You've reached the limit of 2 leaderboard names. To claim a different name, unlink one of yours above and the claim box will come back.</p>
         <form class="cl-form" autocomplete="off" novalidate>
           <label><span>Your name on the leaderboards</span>
             <input name="name" list="clNames" maxlength="40" placeholder="Start typing your in-game name" required></label>

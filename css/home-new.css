@@ -812,3 +812,7 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
   .d-stats div { padding: 12px 18px; }
   .d-stats span { font-size: 11px; }
 }
+
+/* Anything marked hidden stays hidden, even if a style gives it display:grid/flex
+   (the claim box at 2 names, the tie form when it's switched off, etc.) */
+[hidden] { display: none !important; }
