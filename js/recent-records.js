@@ -12,7 +12,7 @@
   const unitOf = D => D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";
   const clean = t => String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/\s*PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
   const show = (t, D) => { const u = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.panel(t, "", D.format) : null; if (u !== null) return u; return show0(t, D); };
-  const show0 = (t, D) => { t = clean(t); return /^-?[\d.,]+$/.test(t) ? t + (unitOf(D) || (/,/.test(t) ? "PTS" : "")) : t; };
+  const show0 = (t, D) => { t = clean(t); return /^-?[\d.,]+$/.test(t) ? t + (unitOf(D) || "PTS") : t; };
   const num = t => { t = clean(t); const m = t.match(/^(\d+):(\d+(?:\.\d+)?)$/); return m ? { v: +m[1] * 60 + +m[2], clock: true } : { v: parseFloat(t.replace(/[^\d.-]/g, "")), clock: false }; };
   function beat(s, D) {
     if (!s.prevTime) return "First record set";

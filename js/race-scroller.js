@@ -31,7 +31,7 @@
         if (u !== null) t = u;
         else t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
         if (!t) return;
-        if (u === null && /^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
+        if (u === null && /^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "PTS";   // game shows 447.3MPH / 48036yd / 54,021PTS (a plain number elsewhere is points)
         const span = document.createElement("span");
         span.className = "rec-text" + (t.length > 17 ? " longest" : t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
         span.textContent = t;

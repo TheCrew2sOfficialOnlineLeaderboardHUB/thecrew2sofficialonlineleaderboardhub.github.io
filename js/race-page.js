@@ -109,12 +109,12 @@
 
   /* The record written into the panel picture's "WORLD RECORD:" line, styled like the game:
      one value only (first unit for two-unit results), points end in "PTS". */
-  function panelRecord(t, t2) {
+  function panelRecord(t, t2, pts) {
     const u = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.panel(t, t2, D.format) : null;   // speedtraps / escapes: chosen units
     if (u !== null) return u ? `<span class="rec-text${u.length > 17 ? " longest" : u.length > 15 ? " longer" : u.length > 12 ? " long" : ""}">${esc(u)}</span>` : "";
     t = String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
     if (!t) return "";
-    if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";   // game shows 447.3MPH / 48036yd
+    if (/^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : pts ? "PTS" : "";   // game shows 447.3MPH / 48036yd / 54,021PTS
     return `<span class="rec-text${t.length > 15 ? " longer" : t.length > 12 ? " long" : ""}">${esc(t)}</span>`;
   }
 
@@ -123,9 +123,22 @@
   const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.key(p.name)) : null;
   const verifiedMark = l => l ? `<span class="lb-verified" title="Verified player${l.discord_name ? " · Discord: " + esc(l.discord_name) : ""}" aria-label="Verified player">✓</span>` : "";
 
+  /* Points races: The Big Sheet writes "54,021PTS" but the 2-10 sheet just "50,759". A race counts as
+     points when any result says PTS, or every result is a plain number (no clock time). The numbers are
+     then shown without "PTS" and the column says PTS once, next to SUMMIT. */
+  const PTS_RE = /\s*PTS?\s*$/i;
+  function isPointsBoard(players) {
+    if (D.unitLabel || D.format) return false;   // speedtraps / escapes have their own units
+    const vals = players.map(p => String(p.time || "").replace(/\s*\([^)]*\)/g, "").trim()).filter(Boolean);
+    return vals.some(v => PTS_RE.test(v)) || (vals.length > 0 && vals.every(v => /^[\d,.]+$/.test(v)));
+  }
+
   function render(players) {
     lastBoard = players;
     const top = players[0];
+    const pts = isPointsBoard(players);
+    const shown = t => pts ? String(t || "").replace(/\s*\([^)]*\)/g, "").replace(PTS_RE, "") : unitsOf(t);
+    const unitLabel = D.unitLabel || (pts ? "PTS" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
         <div class="lb-avatar"><img src="${esc((l && l.avatar_url) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && l.avatar_url ? ' referrerpolicy="no-referrer"' : ""}></div>
@@ -139,7 +152,7 @@
         </div>
         <div class="lb-cell lb-platform">${esc((p.platform || "").toUpperCase())}</div>
         <div class="lb-cell lb-summit">${esc((p.summit || "").toUpperCase())}</div>
-        <div class="lb-time">${esc(unitsOf(p.time))}</div>
+        <div class="lb-time">${esc(shown(p.time))}</div>
       </div>`; }).join("");
 
     box.innerHTML = `
@@ -150,14 +163,14 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${D.unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(D.unitLabel))}</span>` : ""}${esc(unitsOf(top.time))}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
         </div>
         <div class="lb-list">
-          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(D.unitLabel || ""))}</span></div>
+          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
           ${rows}
         </div>
         ${race.image !== "images/race-placeholder.jpg" && (race.image !== D.placeholder || D.boss)
-          ? `<div class="lb-card rec-card"><img src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">${panelRecord(top.time)}</div>`
+          ? `<div class="lb-card rec-card"><img src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">${panelRecord(top.time, null, pts)}</div>`
           : `<img class="lb-card" src="${esc(race.image)}" alt="${esc(race.sheetEvent || race.name)}">`}
       </div>
     </div>`;

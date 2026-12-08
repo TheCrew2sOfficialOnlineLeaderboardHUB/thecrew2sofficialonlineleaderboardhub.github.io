@@ -25,8 +25,9 @@
     const D = race && DISCIPLINES[race.discipline];
     if (!D || !D.boss || !race.sheetEvent) return;
     SHEET_SYNC.getRecord(D.section, race.sheetEvent, D.tab || "Events").then(rec => {
-      const t = clean(rec && rec.time);
+      let t = clean(rec && rec.time);
       if (!t) return;
+      if (/^[\d.,]+$/.test(t)) t += "PTS";   // a plain number is points, written like the game
       tile.classList.add("rec-card");
       tile.querySelectorAll("img").forEach(img => {
         const line = LINE[img.getAttribute("src").split("?")[0]];
