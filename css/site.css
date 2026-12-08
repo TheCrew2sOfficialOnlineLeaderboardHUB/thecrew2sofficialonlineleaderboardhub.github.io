@@ -720,3 +720,11 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
   .lb-time { font-size: 18px; } .lb.two-units .lb-time, .lb.wide-result .lb-time { font-size: 15px; }
   .lb-watch a { font-size: 12px; padding: 4px 10px; } .lb-watch a::before { content: none; }
 }
+
+/* Discipline pages: all six panels (4 disciplines + Skills + boss) on one row.
+   Freestyle Skills: its four panels on one row. Phones keep two per row. */
+.tiles.tall.six { grid-template-columns: repeat(6, calc(236 * var(--u))); }
+.tiles.tall.three.four { grid-template-columns: repeat(4, calc(236 * var(--u))); width: calc(980 * var(--u)); }
+@media (max-width: 520px) {
+  .tiles.tall.six, .tiles.tall.three.four { grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; justify-content: stretch; }
+}
