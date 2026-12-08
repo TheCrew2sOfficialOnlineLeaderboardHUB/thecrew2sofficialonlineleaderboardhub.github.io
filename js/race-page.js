@@ -194,14 +194,13 @@
       .catch(err => { console.warn("Places 2-10 not loaded; using saved ones.", err); return null; });
     const liveP = SHEET_SYNC.getRecord(D.section, race.sheetEvent, tab)
       .catch(err => { console.warn("Live record not loaded; showing saved leaderboard.", err); return null; });
-    // Players who lost this record (saved by the record checker), newest first: they go straight under 1st
-    const formerP = fetch("data/former-holders.json?t=" + Math.floor(Date.now() / 300e3), { cache: "no-cache" })
-      .then(r => r.ok ? r.json() : {}).then(d => (d && d[race.slug]) || []).catch(() => []);
-    Promise.all([liveP, placesP, formerP]).then(([live, places, former]) => {
+    // The 2-10 sheet is the source of truth: its Apps Script moves the old 1st place to 2nd by itself.
+    // Until it runs (up to ~10 minutes), the new record holder is simply hidden from 2-10 so nobody shows twice.
+    Promise.all([liveP, placesP]).then(([live, places]) => {
       let board = saved;
       if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
-      if (former.length) board = withFormerHolders(board, former, live);
-      if (live || places || former.length) render(live ? withLiveRecord(board, live) : board);
+      if (live && places) board = withFormerHolders(board, [], live);
+      if (live || places) render(live ? withLiveRecord(board, live) : board);
     });
   }
 })();
