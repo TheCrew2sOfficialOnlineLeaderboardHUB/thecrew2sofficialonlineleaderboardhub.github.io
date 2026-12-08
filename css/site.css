@@ -724,7 +724,7 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 /* Discipline pages: all six panels (4 disciplines + Skills + boss) on one row.
    Freestyle Skills: its four panels on one row. Phones keep two per row. */
 .tiles.tall.six { grid-template-columns: repeat(6, calc(236 * var(--u))); }
-.tiles.tall.three.four { grid-template-columns: repeat(4, calc(236 * var(--u))); width: calc(980 * var(--u)); }
+.tiles.tall.three.four { grid-template-columns: repeat(4, calc(236 * var(--u))); width: calc(1352 * var(--u)); }   /* same 136 gap as the 3-panel skills pages */
 @media (max-width: 520px) {
   .tiles.tall.six, .tiles.tall.three.four { grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; justify-content: stretch; }
 }
