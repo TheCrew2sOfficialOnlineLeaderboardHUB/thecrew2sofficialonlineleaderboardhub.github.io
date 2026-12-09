@@ -143,9 +143,9 @@
         </div>
         <div class="ac-cols">
           <section>
+            <div id="publicBox"></div>
             <div id="claimsBox"></div>
             <div id="tiesBox"></div>
-            <div id="publicBox"></div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
