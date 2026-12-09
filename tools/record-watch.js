@@ -81,6 +81,18 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
       formerChanged = true;
     }
     console.log("New records:", changes.map(c => `${c.slug} ${c.time} ${c.holder}`).join("; "));
+    // "Your record was beaten" DMs for verified players (tools/record-alerts.js)
+    try {
+      const share = require("./share-pages.js");
+      const alerts = changes.filter(c => c.prevHolder && ownerKey(c.prevHolder) !== ownerKey(c.holder)
+          && !/^too many ties$/i.test(c.prevHolder) && !/^too many ties$/i.test(c.holder) && !/\//.test(c.prevHolder + c.holder))
+        .map(c => {
+          const r = RACES.find(x => x.slug === c.slug), D = DISCIPLINES[r.discipline];
+          return { slug: c.slug, title: share.label(r, D), image: r.image, color: share.colorOf(D), holder: c.holder, prevHolder: c.prevHolder,
+            newResult: share.result(D, now[c.slug].full, now[c.slug].time), prevResult: share.result(D, old[c.slug].full, old[c.slug].time) };
+        });
+      await require("./record-alerts.js").sendAlerts(alerts);
+    } catch (e) { console.log("Record alerts failed:", e.message); }
   } else console.log("No new records.");
   fs.mkdirSync(path.dirname(STATE), { recursive: true });
   // the snapshot keeps the full 1st-place row, so a dethroned holder keeps their video, vehicle and ᯓ➤

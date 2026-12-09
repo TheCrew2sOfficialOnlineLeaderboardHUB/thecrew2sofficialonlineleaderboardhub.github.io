@@ -138,6 +138,7 @@
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
               <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
               <div class="pf-set"><span>Homepage animations<small>Moving stripes, flag, Live Xtrem lines and video</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Homepage animations"></button></div>
+              <div class="pf-set"><span>Discord alerts<small>Your bot DMs you when someone beats one of your verified records</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
               <div class="pf-set"><span>Favorite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro"]])}</div>
             </div>
           </section>
@@ -174,12 +175,11 @@
         g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
         save({ ...HUB_SETTINGS.get(), [g.dataset.key]: b.dataset.v });
       }));
-      const tg = page.querySelector(".pf-tg");
-      tg.addEventListener("click", () => {
+      page.querySelectorAll(".pf-tg").forEach(tg => tg.addEventListener("click", () => {
         const on = !tg.classList.contains("on");
         tg.classList.toggle("on", on); tg.setAttribute("aria-pressed", on);
-        save({ ...HUB_SETTINGS.get(), anim: on });
-      });
+        save({ ...HUB_SETTINGS.get(), [tg.dataset.key]: on });
+      }));
       page.querySelector('[data-act="out"]').onclick = async () => { await sb.auth.signOut(); HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS); location.reload(); };
       page.querySelector('[data-act="delete"]').onclick = () => openDelete();
       function openDelete() {

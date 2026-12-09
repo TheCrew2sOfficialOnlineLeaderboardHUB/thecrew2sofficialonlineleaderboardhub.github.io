@@ -132,8 +132,26 @@
     return vals.some(v => PTS_RE.test(v)) || (vals.length > 0 && vals.every(v => /^[\d,.]+$/.test(v)));
   }
 
+  /* Share: the r/ link shows this race's picture, record and holder when pasted in Discord */
+  function wireShare() {
+    const b = document.querySelector(".lb-share");
+    if (!b || b.dataset.wired) return;
+    b.dataset.wired = "1";
+    b.onclick = async () => {
+      const url = new URL("r/" + race.slug + ".html", location.href).href;
+      const title = (race.sheetEvent || race.name) + " · The Crew 2 world record";
+      try {
+        if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, url }); return; }
+        await navigator.clipboard.writeText(url);
+        b.textContent = "LINK COPIED ✓";
+      } catch (e) { if (e && e.name === "AbortError") return; prompt("Copy this link:", url); }
+      setTimeout(() => { b.textContent = "SHARE"; }, 2200);
+    };
+  }
+
   function render(players) {
     lastBoard = players;
+    setTimeout(wireShare);
     const top = players[0];
     const pts = isPointsBoard(players);
     const shown = t => pts ? String(t || "").replace(/\s*\([^)]*\)/g, "").replace(PTS_RE, "") : unitsOf(t);
@@ -160,7 +178,7 @@
     <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.name)} leaderboard">
       <div class="lb-body">
         <div class="lb-heading">
-          <div class="lb-big">LEADERBOARDS</div>
+          <div class="lb-big">LEADERBOARDS<button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button></div>
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">

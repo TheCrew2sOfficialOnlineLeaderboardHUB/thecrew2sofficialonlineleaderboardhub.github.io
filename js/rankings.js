@@ -1,0 +1,97 @@
+/* Rankings (rankings.html): every leaderboard name ranked by world records, then by other top-10 places.
+   Built from the same data as the profiles: 1st places from The Big Sheet, 2-10 from the places sheet,
+   ties split per player, approved "Too many ties" requests counted. Verified players show their picture
+   and link to their profile. */
+(function () {
+  const el = document.getElementById("rankingsPage");
+  if (!el) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const P = HUB_PLAYERS;
+  const GROUPS = [
+    { key: "all", name: "Overall", color: "#ffcf1a" },
+    { key: "street", name: "Street Racing", color: "#e3b62a", menu: "Street Race" },
+    { key: "offroad", name: "Offroad", color: "#fb841d", menu: "Offroad" },
+    { key: "freestyle", name: "Freestyle", color: "#fd2375", menu: "Freestyle" },
+    { key: "pro", name: "Pro Racing", color: "#29cbf2", menu: "Pro Racing" },
+    { key: "live", name: "Live Xtrem", color: "#b8bdc2" }
+  ];
+  const KINDS = [["all", "Events & skills"], ["events", "Events"], ["skills", "Skills"]];
+  const PAGE = 50;
+
+  // which group a discipline belongs to (from the site menu), by the page its events live on
+  const groupOf = {};
+  Object.entries(DISCIPLINES).forEach(([k, D]) => {
+    const g = (typeof MENU !== "undefined" ? MENU : []).find(m =>
+      [m.url, m.skills, m.boss && m.boss[1], ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(D.eventsPage));
+    groupOf[k] = g ? GROUPS.find(x => x.menu === g.name).key : k === "live-xtrem" ? "live" : "other";
+  });
+  const isSkill = k => DISCIPLINES[k] && !DISCIPLINES[k].boss && DISCIPLINES[k].tab === "Skills";
+
+  const q = new URLSearchParams(location.search);
+  let group = GROUPS.some(g => g.key === q.get("d")) ? q.get("d") : "all";
+  let kind = KINDS.some(k => k[0] === q.get("k")) ? q.get("k") : "all";
+  let search = "", shown = PAGE, entries = [], linked = new Map();
+
+  el.innerHTML = `<div class="rk-loading">Counting every record…</div>`;
+  Promise.all([P.all(), P.linked()]).then(([all, l]) => { entries = all.filter(e => e.race); linked = l; draw(); })
+    .catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load the rankings</h2><p>Refresh the page to try again.</p></div>`; });
+
+  function table() {
+    const list = entries.filter(e => (group === "all" || groupOf[e.race.discipline] === group)
+      && (kind === "all" || (kind === "skills") === isSkill(e.race.discipline)));
+    const by = new Map();
+    list.forEach(e => {
+      const x = by.get(e.key) || { key: e.key, name: e.name, wr: 0, top: 0, ties: 0 };
+      if (e.place === 1) { x.wr++; if (e.tie) x.ties++; } else x.top++;
+      by.set(e.key, x);
+    });
+    const rows = [...by.values()].sort((a, b) => b.wr - a.wr || b.top - a.top || a.name.localeCompare(b.name));
+    // equal numbers share a rank (1, 2, 2, 4 ...)
+    rows.forEach((r, i) => { const p = rows[i - 1]; r.rank = p && p.wr === r.wr && p.top === r.top ? p.rank : i + 1; });
+    return rows;
+  }
+
+  function draw() {
+    const G = GROUPS.find(g => g.key === group);
+    const all = table();
+    const s = search.trim().toLowerCase();
+    const rows = s ? all.filter(r => r.name.toLowerCase().includes(s) || ((linked.get(r.key) || {}).discord_name || "").toLowerCase().includes(s)) : all;
+    const totalWr = all.reduce((n, r) => n + r.wr, 0);
+    el.style.setProperty("--rk", G.color);
+    el.innerHTML = `
+      <div class="rk-filters">
+        <div class="rk-chips" role="tablist" aria-label="Discipline">${GROUPS.map(g =>
+          `<button type="button" data-g="${g.key}" class="${g.key === group ? "on" : ""}" style="--c:${g.color}">${g.name}</button>`).join("")}</div>
+        <div class="rk-row2">
+          <div class="rk-kinds">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === kind ? "on" : ""}">${n}</button>`).join("")}</div>
+          <input class="rk-search" type="search" placeholder="Find a player" value="${esc(search)}" aria-label="Find a player">
+        </div>
+      </div>
+      <p class="rk-sum">${all.length} players · ${totalWr} world records${group === "all" ? "" : " in " + G.name}${kind === "all" ? "" : " · " + (kind === "events" ? "events only" : "skills only")}</p>
+      <div class="rk-table" role="table">
+        <div class="rk-head" role="row"><span>#</span><span>Player</span><span>World records</span><span>Top 10</span></div>
+        ${rows.slice(0, shown).map(r => {
+          const l = linked.get(r.key), pic = l && P.avatarFor(l);
+          const name = l ? `<a href="${P.profileUrl(l.user_id)}">${esc(r.name)}</a><b class="rk-v" title="Verified player">✓</b>` : esc(r.name);
+          return `<div class="rk-r${r.rank <= 3 ? " top" + r.rank : ""}" role="row">
+            <span class="rk-rank">${r.rank}</span>
+            <span class="rk-p">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(r.name.slice(0, 1).toUpperCase())}</i>`}<span class="rk-n">${name}${r.ties ? `<small>${r.ties} tied</small>` : ""}</span></span>
+            <span class="rk-wr">${r.wr}</span>
+            <span class="rk-top">${r.top}</span>
+          </div>`; }).join("") || `<p class="cl-dim rk-none">No players found.</p>`}
+      </div>
+      ${rows.length > shown ? `<button type="button" class="rk-more">Show more (${rows.length - shown} left)</button>` : ""}
+      <p class="rk-note">Ranked by world records, then by other places in the top 10. Ties count for every player in them. ✓ = verified player.</p>`;
+    el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { group = b.dataset.g; shown = PAGE; remember(); draw(); });
+    el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; shown = PAGE; remember(); draw(); });
+    const box = el.querySelector(".rk-search");
+    box.oninput = () => { search = box.value; shown = PAGE; draw(); const n = el.querySelector(".rk-search"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+    const more = el.querySelector(".rk-more"); if (more) more.onclick = () => { shown += PAGE; draw(); };
+  }
+  function remember() {   // keep the choice in the address, so a link opens the same view
+    const u = new URL(location.href);
+    group === "all" ? u.searchParams.delete("d") : u.searchParams.set("d", group);
+    kind === "all" ? u.searchParams.delete("k") : u.searchParams.set("k", kind);
+    history.replaceState(null, "", u);
+  }
+})();

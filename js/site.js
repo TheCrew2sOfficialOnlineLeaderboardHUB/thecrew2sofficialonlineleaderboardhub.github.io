@@ -78,7 +78,7 @@ const MENU = [
     skillPages: [["Slaloms", "pro-racing-slalom-events.html"], ["Escapes", "pro-racing-escape-events.html"], ["Mad Skills", "pro-racing-mad-skills-events.html"]],
     boss: ["Beat the Duke", "race.html?race=beat-the-duke"] },
 ];
-const MENU_MORE = [["Bosses", "bosses.html"], ["Live Xtrem", "live-xtrem-events.html"], ["Other Sheets", "other-sheets.html"],
+const MENU_MORE = [["Rankings", "rankings.html"], ["Bosses", "bosses.html"], ["Live Xtrem", "live-xtrem-events.html"], ["Other Sheets", "other-sheets.html"],
   ["Credits", PAGES.find(p => p.name === "Credits").url]];
 
 const menu = document.getElementById("menu");

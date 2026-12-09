@@ -732,3 +732,10 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 /* Skills pages: same tight spacing as the discipline pages (panels side by side, centred) */
 .tiles.tall.three { width: auto; justify-content: center; }
 .tiles.tall.three.four { width: auto; }
+
+/* Share button next to "Refreshed every 10 min" */
+.lb-share { margin-left: calc(18 * var(--s)); background: #5865f2; color: #fff; border: 0; cursor: pointer; font: 700 calc(17 * var(--s))/1 'Montserrat', sans-serif; letter-spacing: .06em; padding: calc(9 * var(--s)) calc(16 * var(--s)); vertical-align: middle; position: relative; top: calc(-6 * var(--s)); }
+.lb-share:hover { background: #4752c4; }
+@media (max-width: 900px) { .lb-share { font-size: 11px; padding: 6px 9px; margin-left: 10px; top: -3px; } }
+.lb-colheads { pointer-events: none; }   /* decorative: never blocks the Share button */
+.lb-heading { z-index: 3; }   /* above the column headings, so the Share button can be clicked */
