@@ -81,7 +81,7 @@
       <div class="pf-card">
         <div class="pf-av">${P.avatarFor(p) ? `<img src="${esc(P.avatarFor(p))}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
         <div><h1 class="pf-name">${esc(shown)}</h1>
-          <div class="pf-sub">Member since ${esc(since)}</div>
+          <div class="pf-sub">${p.location && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(p.location) ? `${HUB_FLAGS.html(p.location)} ${esc(HUB_FLAGS.name(p.location))} · ` : ""}Member since ${esc(since)}</div>
           <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
           ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>
         <div class="pf-btns">

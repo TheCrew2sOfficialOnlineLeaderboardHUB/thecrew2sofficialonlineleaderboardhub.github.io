@@ -679,7 +679,7 @@ const HUB_CLAIMS = (function () {
           return `<div class="acl-r">
             <span class="acl-pic">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(name.slice(0, 1).toUpperCase())}</i>`}</span>
             <span class="acl-who"><b>${a.names.length ? `<a href="${P.profileUrl(a.id)}">${esc(name)}</a>` : esc(name)}${a.is_admin ? `<em class="acl-cm">Community Manager</em>` : ""}</b>
-              <small>${a.discord_handle ? "@" + esc(String(a.discord_handle).replace(/#0$/, "")) : "Discord"}${a.display_name && a.discord_name && a.display_name !== a.discord_name ? " · " + esc(a.discord_name) : ""}</small></span>
+              <small>${a.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(a.location) + " " : ""}${a.discord_handle ? "@" + esc(String(a.discord_handle).replace(/#0$/, "")) : "Discord"}${a.display_name && a.discord_name && a.display_name !== a.discord_name ? " · " + esc(a.discord_name) : ""}</small></span>
             <span class="acl-names">${a.names.length ? a.names.map((n, i) => `<span class="${i ? "" : "main"}">${esc(n)}${i ? "" : ` <b class="rk-v" title="Verified">✓</b>`}</span>`).join("") : `<span class="acl-none">No verified name</span>`}${waiting}</span>
             <span class="acl-dates"><span>Joined ${esc(day(a.created_at))}</span><span>Last sign-in ${esc(ago(a.last_sign_in_at))}</span>${a.ties_counted ? `<span>${plural(a.ties_counted, "tie", "ties")} counted</span>` : ""}</span>
           </div>`; }).join("") : `<p class="cl-dim acl-empty">No accounts match.</p>`;
@@ -794,6 +794,9 @@ const HUB_CLAIMS = (function () {
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
+          <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
+            <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
+            <select name="location"><option value="">Not shown</option>${typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.list.map(([c, n]) => `<option value="${c}"${p.location === c ? " selected" : ""}>${esc(n)}</option>`).join("") : ""}</select></span></label>
           <label><span>Bio <small>optional · up to 300 characters</small></span>
             <textarea name="bio" maxlength="300" rows="3" placeholder="A line or two about you and your runs">${esc(p.bio || "")}</textarea></label>
           <label><span>YouTube <small>optional</small></span>
@@ -805,6 +808,9 @@ const HUB_CLAIMS = (function () {
       </div>`;
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
     wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
+    if (f.elements.location) f.elements.location.addEventListener("change", () => {
+      f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(f.elements.location.value) : "";
+    });
     f.addEventListener("submit", async e => {
       e.preventDefault();
       let display = f.elements.display.value.trim().replace(/\s+/g, " ");
@@ -814,7 +820,12 @@ const HUB_CLAIMS = (function () {
       if (yt && !YT.test(yt)) { msg.textContent = "YouTube needs a full youtube.com link, starting with https://"; return; }
       if (tw && !TW.test(tw)) { msg.textContent = "Twitch needs a link like https://www.twitch.tv/yourname"; return; }
       const btn = f.querySelector("button"); btn.disabled = true; msg.textContent = "Saving…";
-      const { error } = await sb.from("profiles").update({ display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() }).eq("id", user.id);
+      const location = f.elements.location ? f.elements.location.value || null : undefined;
+      const changes = { display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() };
+      if (location !== undefined && location !== (p.location || null)) changes.location = location;
+      const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
+      if (!error && "location" in changes) { p.location = location; if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.forget(); }
+      if (error && "location" in changes && /location/i.test(error.message || "")) { msg.textContent = "Location isn't switched on yet (Supabase update needed)."; btn.disabled = false; return; }
       btn.disabled = false;
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
       if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name

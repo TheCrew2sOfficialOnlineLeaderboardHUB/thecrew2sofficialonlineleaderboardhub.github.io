@@ -100,7 +100,8 @@
         ${rows.slice(0, shown).map(r => {
           const l = linked.get(r.lead), pic = l && P.avatarFor(l);
           const alts = r.names.slice(1).map(n => esc(n.name));
-          const name = l ? `<a href="${P.profileUrl(l.user_id)}">${esc(r.name)}</a><b class="rk-v" title="Verified player">✓</b>` : esc(r.name);
+          const flag = l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "rk-flag") : "";
+          const name = flag + (l ? `<a href="${P.profileUrl(l.user_id)}">${esc(r.name)}</a><b class="rk-v" title="Verified player">✓</b>` : esc(r.name));
           const alt = alts.length ? `<em class="rk-alt" title="These names belong to the same player, so their records are counted together.">+ ${alts.join(", ")} <span>· same player</span></em>` : "";
           return `<div class="rk-r${r.rank <= 3 ? " top" + r.rank : ""}" role="row">
             <span class="rk-rank">${r.rank}</span>

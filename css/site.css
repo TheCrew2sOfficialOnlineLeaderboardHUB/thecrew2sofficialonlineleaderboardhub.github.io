@@ -774,3 +774,8 @@ html.hub-arriving::after { animation: hubCoverOut .26s ease-in .04s both; }
   html.hub-leaving::after, html.hub-arriving::after { animation-duration: .01s; }
   #content.lb-intro .lb-heading, #content.lb-intro .lb-records, #content.lb-intro .lb-row, #content.lb-intro .lb-card { animation: none; }
 }
+
+/* Country flag next to a player's name (js/flags.js, images/flags.webp) */
+.flag { display: inline-block; width: 1.333em; height: 1em; vertical-align: -.12em; background-image: url(../images/flags.webp); background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); border-radius: 2px; flex: none; }
+.lb-name .lb-flag { margin-right: .4em; font-size: .78em; vertical-align: .02em; }

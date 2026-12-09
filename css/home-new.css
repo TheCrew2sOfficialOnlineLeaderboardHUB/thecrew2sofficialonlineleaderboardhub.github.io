@@ -938,3 +938,10 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
   .acl-dates{justify-items:start;text-align:left;grid-auto-flow:column;justify-content:start;gap:12px}
   .acl-search{min-width:0;width:100%}
 }
+/* location flags */
+.pp-loc-row{display:flex;align-items:center;gap:10px}
+.pp-loc-row select{flex:1;min-width:0;background:#0f1113;border:1px solid #33383d;color:#fff;padding:10px;font:500 14px/1.2 'Inter',sans-serif}
+.pp-loc-flag{font-size:22px;line-height:1;min-width:30px;display:inline-flex}
+.rk-flag{margin-right:8px;font-size:15px}
+.pf-sub .flag{font-size:14px}
+.acl-who small .flag{font-size:12px}
