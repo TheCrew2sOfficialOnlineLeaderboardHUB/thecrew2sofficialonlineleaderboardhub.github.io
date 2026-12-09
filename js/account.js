@@ -82,9 +82,11 @@
       return data;
     }
 
+    let shownUser;   // id of the account the page was last drawn for (null = signed out)
     async function refresh() {
       const { data: { session } } = await sb.auth.getSession();
       const user = session && session.user;
+      shownUser = user ? user.id : null;
       drawBar(user);
       let profile = null;
       if (user) {
@@ -102,7 +104,15 @@
     }
     // for other scripts: the client, and a way to swap the picture in the top bar after an upload
     window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); } };
-    sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") refresh(); });
+    // Supabase reports SIGNED_IN again whenever the tab comes back into view. Only redraw when the account
+    // really changed (signed in, signed out, or a different account), so half-written bios, claims and tie
+    // requests aren't wiped by switching tabs. Refreshing the page still starts fresh.
+    sb.auth.onAuthStateChange((ev, session) => {
+      if (ev !== "SIGNED_IN" && ev !== "SIGNED_OUT") return;
+      const id = session && session.user ? session.user.id : null;
+      if (shownUser !== undefined && id === shownUser) return;
+      refresh();
+    });
     refresh();
 
     /* ---------- account page ---------- */
