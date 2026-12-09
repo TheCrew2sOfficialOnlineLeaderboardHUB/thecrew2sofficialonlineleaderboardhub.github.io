@@ -4,6 +4,8 @@
    sounds/select.mp3 – pressing / opening one (plays the moment the mouse button goes down)
    sounds/back.mp3   – leaving: BACK buttons, going up through the breadcrumbs, closing the menu or a
                        dialog (also with Esc), and the browser's own Back / Forward buttons
+   sounds/nav1.mp3 / nav2.mp3 – plain site navigation (top bar, the menu's links, the Rankings filters),
+                       one of the two picked at random each time. These buttons make no hover sound.
    sounds/blocked.mp3 – trying to move past 1st or 10th place with the arrow keys on a leaderboard
                        (js/race-page.js)
    Turned off with the "Sound effects" setting (HUB_SETTINGS.sfx). Browsers only allow sound after the
@@ -14,14 +16,16 @@
    and Opera have usually loaded that page already from the hover (speculation rules in each page's
    head), so it appears straight away. */
 (function () {
-  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45, blocked: 0.28 };
+  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45, blocked: 0.28, nav1: 0.4, nav2: 0.4 };
   const HOVER = 'a[href], button, [role="button"], summary, select, .lb-row, .pf-tg';
   const SELECT = 'a[href], button, [role="button"], summary, .pf-tg';
   const SKIP = "p a, input, textarea, [data-nosound]";
   const BACK = '.dp-back, .back-btn, .crumbs a, .drawer-close, #menuClose, .close, .ac-cancel, [data-sound="back"]';
-  const kindOf = el => el.matches(BACK) ? "back" : "select";
+  const NAV = ".hn-nav a, .hn-brand, #menu .drawer-home, #menu .dz-head, #menu .dz-body a, #menu .drawer-more a, .rk-chips button, .rk-kinds button, [data-sound=\"nav\"]";
+  const kindOf = el => el.matches(BACK) ? "back" : el.matches(NAV) ? "nav" : "select";
   const LEAVE_MS = 420;          // how long the dark cut lasts before the next page opens
   const FADE_MS = 120;           // the select sound fades out over the last part of that
+  const NAV_LEAVE_MS = 640;      // the navigation sounds land their hit at about 0.52 s, so they wait a little longer
 
   const on = () => typeof HUB_SETTINGS === "undefined" || HUB_SETTINGS.get().sfx !== false;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -31,14 +35,15 @@
   function setup() {
     if (ctx || !AC) return;
     try { ctx = new AC({ latencyHint: "interactive" }); } catch (e) { return; }
-    ["hover", "select", "back", "blocked"].forEach(name =>
+    ["hover", "select", "back", "blocked", "nav1", "nav2"].forEach(name =>
       fetch("sounds/" + name + ".mp3").then(r => r.arrayBuffer())
         .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
         .then(buf => { buffers[name] = buf; }).catch(() => {}));
   }
 
-  let lastHover = 0, selectGain = null, selectAt = -1e9;
+  let lastHover = 0, selectGain = null, selectAt = -1e9, leaveMs = 420;
   function play(name) {
+    if (name === "nav") name = Math.random() < 0.5 ? "nav1" : "nav2";
     if (!on() || !ctx || !buffers[name]) return;
     if (ctx.state === "suspended") {                     // first press on the page: start as soon as sound is allowed
       ctx.resume().then(() => { if (name !== "hover" && ctx.state === "running") play(name); }).catch(() => {});
@@ -52,7 +57,7 @@
     gain.gain.value = VOLUME[name];
     src.connect(gain).connect(ctx.destination);
     src.start();
-    if (name === "select" || name === "back") { selectGain = gain; selectAt = now; }   // the sound a page change waits for
+    if (name !== "hover" && name !== "blocked") { selectGain = gain; selectAt = now; leaveMs = /^nav/.test(name) ? NAV_LEAVE_MS : LEAVE_MS; }   // the sound a page change waits for
   }
   function fadeSelect(ms) {
     if (!selectGain || !ctx) return;
@@ -77,12 +82,12 @@
     const el = e.target.closest(".lb-row") || e.target.closest(HOVER);   // a leaderboard row counts as one item
     if (el === current) return;
     current = el;
-    if (usable(el)) play("hover");
+    if (usable(el) && !el.matches(NAV)) play("hover");       // site navigation buttons: no hover sound
   });
   document.addEventListener("pointerleave", () => { current = null; });
   document.addEventListener("focusin", e => {           // keyboard (Tab) moves
     const el = e.target.closest(HOVER);
-    if (el && el !== current && usable(el) && el.matches(":focus-visible")) { current = el; play("hover"); }
+    if (el && el !== current && usable(el) && !el.matches(NAV) && el.matches(":focus-visible")) { current = el; play("hover"); }
   });
 
   /* ---------- select: on press, so it's heard right away ---------- */
@@ -131,8 +136,8 @@
     e.preventDefault();
     try { sessionStorage.setItem("hub-sfx-carry", "1"); } catch (e2) {}               // next page: fade in from dark
     document.documentElement.classList.add("hub-leaving");
-    const pressAge = Math.min(performance.now() - selectAt, LEAVE_MS);                // the sound began at the press
-    const wait = Math.max(150, LEAVE_MS - pressAge);
+    const pressAge = Math.min(performance.now() - selectAt, leaveMs);                 // the sound began at the press
+    const wait = Math.max(150, leaveMs - pressAge);
     setTimeout(() => fadeSelect(FADE_MS), Math.max(0, wait - FADE_MS));
     setTimeout(() => { location.href = url.href; }, wait);
   });

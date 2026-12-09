@@ -39,11 +39,38 @@
   function table() {
     const list = entries.filter(e => (group === "all" || groupOf[e.race.discipline] === group)
       && (kind === "all" || (kind === "skills") === isSkill(e.race.discipline)));
-    const by = new Map();
+    // One row per person: names linked to the same account are counted together. If both names are
+    // on the same race (say a tie between a main and an alt) the race counts once, at the better place.
+    const owner = k => { const l = linked.get(k); return l && l.user_id ? "u:" + l.user_id : "n:" + k; };
+    const best = new Map();                     // person -> race -> best entry
     list.forEach(e => {
-      const x = by.get(e.key) || { key: e.key, name: e.name, wr: 0, top: 0, ties: 0 };
-      if (e.place === 1) { x.wr++; if (e.tie) x.ties++; } else x.top++;
-      by.set(e.key, x);
+      const o = owner(e.key);
+      if (!best.has(o)) best.set(o, new Map());
+      const races = best.get(o), was = races.get(e.race.slug);
+      if (!was || e.place < was.place || (e.place === was.place && was.tie && !e.tie)) races.set(e.race.slug, e);
+    });
+    const by = new Map();
+    best.forEach((races, o) => {
+      const x = { key: o, wr: 0, top: 0, ties: 0, names: [] };
+      races.forEach(e => { if (e.place === 1) { x.wr++; if (e.tie) x.ties++; } else x.top++; });
+      by.set(o, x);
+    });
+    // every name each person holds places under, main name first
+    const seen = new Set();
+    list.forEach(e => {
+      const o = owner(e.key), x = by.get(o);
+      if (!x || seen.has(o + "|" + e.key)) return;
+      seen.add(o + "|" + e.key);
+      const l = linked.get(e.key);
+      x.names.push({ key: e.key, name: l ? l.player_name || e.name : e.name, main: !!(l && l.is_main) });
+    });
+    linked.forEach((l, k) => {                  // a linked name with no places in this view still shows (and is searchable)
+      const x = by.get(owner(k));
+      if (x && !seen.has(x.key + "|" + k)) { seen.add(x.key + "|" + k); x.names.push({ key: k, name: l.player_name, main: !!l.is_main }); }
+    });
+    by.forEach(x => {
+      x.names.sort((a, b) => b.main - a.main || a.name.localeCompare(b.name));
+      x.name = x.names[0].name; x.lead = x.names[0].key;
     });
     const rows = [...by.values()].sort((a, b) => b.wr - a.wr || b.top - a.top || a.name.localeCompare(b.name));
     // equal numbers share a rank (1, 2, 2, 4 ...)
@@ -55,7 +82,7 @@
     const G = GROUPS.find(g => g.key === group);
     const all = table();
     const s = search.trim().toLowerCase();
-    const rows = s ? all.filter(r => r.name.toLowerCase().includes(s) || ((linked.get(r.key) || {}).discord_name || "").toLowerCase().includes(s)) : all;
+    const rows = s ? all.filter(r => r.names.some(n => n.name.toLowerCase().includes(s)) || ((linked.get(r.lead) || {}).discord_name || "").toLowerCase().includes(s)) : all;
     const totalWr = all.reduce((n, r) => n + r.wr, 0);
     el.style.setProperty("--rk", G.color);
     el.innerHTML = `
@@ -71,17 +98,19 @@
       <div class="rk-table" role="table">
         <div class="rk-head" role="row"><span>#</span><span>Player</span><span>World records</span><span>Top 10</span></div>
         ${rows.slice(0, shown).map(r => {
-          const l = linked.get(r.key), pic = l && P.avatarFor(l);
+          const l = linked.get(r.lead), pic = l && P.avatarFor(l);
+          const alts = r.names.slice(1).map(n => esc(n.name));
           const name = l ? `<a href="${P.profileUrl(l.user_id)}">${esc(r.name)}</a><b class="rk-v" title="Verified player">✓</b>` : esc(r.name);
+          const alt = alts.length ? `<em class="rk-alt" title="These names belong to the same player, so their records are counted together.">+ ${alts.join(", ")} <span>· same player</span></em>` : "";
           return `<div class="rk-r${r.rank <= 3 ? " top" + r.rank : ""}" role="row">
             <span class="rk-rank">${r.rank}</span>
-            <span class="rk-p">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(r.name.slice(0, 1).toUpperCase())}</i>`}<span class="rk-n">${name}${r.ties ? `<small>${r.ties} tied</small>` : ""}</span></span>
+            <span class="rk-p">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(r.name.slice(0, 1).toUpperCase())}</i>`}<span class="rk-n">${name}${r.ties ? `<small>${r.ties} tied</small>` : ""}${alt}</span></span>
             <span class="rk-wr">${r.wr}</span>
             <span class="rk-top">${r.top}</span>
           </div>`; }).join("") || `<p class="cl-dim rk-none">No players found.</p>`}
       </div>
       ${rows.length > shown ? `<button type="button" class="rk-more">Show more (${rows.length - shown} left)</button>` : ""}
-      <p class="rk-note">Ranked by world records, then by other places in the top 10. Ties count for every player in them. ✓ = verified player.</p>`;
+      <p class="rk-note">Ranked by world records, then by other places in the top 10. Ties count for every player in them. Names linked to one account are counted together, once per race. ✓ = verified player.</p>`;
     el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { group = b.dataset.g; shown = PAGE; remember(); draw(); });
     el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; shown = PAGE; remember(); draw(); });
     const box = el.querySelector(".rk-search");
