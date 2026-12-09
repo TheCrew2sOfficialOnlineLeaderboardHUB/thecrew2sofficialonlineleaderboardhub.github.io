@@ -110,5 +110,5 @@ const HUB_PLAYERS = (function () {
     return rows[0] || null;
   }
 
-  return { key, linked, forget, all, openTies, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
+  return { key, linked, forget, all, openTies, approvedTies, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
 })();

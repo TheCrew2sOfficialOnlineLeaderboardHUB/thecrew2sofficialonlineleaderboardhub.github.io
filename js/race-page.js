@@ -92,6 +92,26 @@
     return [board[0] || { ...EMPTY }, ...list.slice(0, PLACES - 1)];
   }
 
+  /* Any leaderboard whose world record says "Too many ties" on The Big Sheet: every approved tie request
+     (account page → Ties) is listed as a tied 1st place, in the order they were approved. The rest of
+     the top 10 follows. Once there are more than 10 tied players the leaderboard grows: each newly
+     approved tie gets its own extra spot at the bottom. */
+  const isOpenTie = live => live && /^too many ties$/i.test(String(live.name || "").trim());
+  function withApprovedTies(board, live, ties) {
+    if (!isOpenTie(live)) return board;
+    const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const seen = new Set();
+    const tied = (ties || []).filter(t => (t.race_slug === race.slug || (race.oldSlug && t.race_slug === race.oldSlug)) && !seen.has(t.name_key) && seen.add(t.name_key))
+      .map(t => ({ ...EMPTY, name: t.player_name, carClass: live.carClass || "", time: formatResult(live.time, live.time2), rank: 1, tied: true }));
+    if (!tied.length) return board;
+    const others = board.slice(1).filter(p => p.name && !seen.has(key(p.name)) && !isOpenTie(p))
+      .map((p, i) => ({ ...p, rank: tied.length + i + 1 }));
+    let rows = tied.length >= PLACES ? tied : [...tied, ...others].slice(0, PLACES);
+    while (rows.length < PLACES) rows.push({ ...EMPTY, rank: rows.length + 1 });
+    rows.tieCount = tied.length;
+    return rows;
+  }
+
   /* Badge + level + vehicle. Skill pages with badgeFromCar use the vehicle's class and its level;
      rows without their own class (empty rows 2-10) use the record car's (1st place). */
   function carLine(p, recordClass) {
@@ -198,10 +218,10 @@
     const isTime = !pts && players.some(p => /\d:\d\d/.test(String(p.time || "")));
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
-      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
+      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ' title="Tied world record (approved tie request)"' : ""}>
         <div class="lb-avatar"><img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}></div>
         <div class="lb-plate">
-          <span class="lb-rank">${i + 1}</span>
+          <span class="lb-rank">${p.rank || i + 1}</span>
           <span class="lb-player">
             <span class="lb-name">${p.name ? (l && l.user_id ? `<a class="lb-profile" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile">${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}</span>
             <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
@@ -222,7 +242,7 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${esc(top.name)}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount ? `${players.tieCount} PLAYERS TIED` : esc(top.name)}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
         </div>
         <div class="lb-list">
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
@@ -242,7 +262,7 @@
   }
 
   /* Arrow keys move up and down the places, like the game. Starts from the row you're on (or hovering).
-     Trying to go above 1st or below 10th plays the "blocked" sound (js/sounds.js). */
+     Trying to go above the first or below the last place plays the "blocked" sound (js/sounds.js). */
   let hovered = null;
   box.addEventListener("pointerover", e => { const r = e.target.closest(".lb-row"); if (r) hovered = r; });
   box.addEventListener("pointerleave", () => { hovered = null; });
@@ -277,11 +297,14 @@
       .catch(err => { console.warn("Live record not loaded; showing saved leaderboard.", err); return null; });
     // The 2-10 sheet is the source of truth: its Apps Script moves the old 1st place to 2nd by itself.
     // Until it runs (up to ~10 minutes), the new record holder is simply hidden from 2-10 so nobody shows twice.
-    Promise.all([liveP, placesP]).then(([live, places]) => {
+    const tiesP = typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.approvedTies
+      ? HUB_PLAYERS.approvedTies().catch(() => []) : Promise.resolve([]);
+    Promise.all([liveP, placesP, tiesP]).then(([live, places, ties]) => {
       let board = saved;
       if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
       if (live && places) board = withFormerHolders(board, [], live);
-      if (live || places) render(live ? withLiveRecord(board, live) : board);
+      if (live) board = withLiveRecord(board, live);
+      if (live || places) render(withApprovedTies(board, live, ties));
     });
   }
 })();
