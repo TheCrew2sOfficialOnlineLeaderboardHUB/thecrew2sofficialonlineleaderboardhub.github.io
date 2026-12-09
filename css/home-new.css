@@ -990,3 +990,4 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .hl-gap small{color:#8a9096;font:600 11px/1 'Inter',sans-serif}
 .hl-more{justify-self:start}
 @media (max-width:620px){.hl-r{grid-template-columns:30px minmax(0,1fr) 92px;gap:8px}.hl-you{display:none}.hl-place{font-size:20px}}
+.pf-card>div{min-width:0}

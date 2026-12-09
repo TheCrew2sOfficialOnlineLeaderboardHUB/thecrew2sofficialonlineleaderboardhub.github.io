@@ -69,6 +69,7 @@ const HUB_ACHIEVE = (function () {
   }
 
   /* ---------- badges ---------- */
+  const isSkill = d => { const D = DISCIPLINES[d]; return !!(D && !D.boss && D.tab === "Skills"); };
   const TIERS = [[100, "100 world records", "c4"], [50, "50 world records", "c3"], [25, "25 world records", "c2"], [10, "10 world records", "c1"], [1, "World record holder", "c0"]];
   function badges(keys) {
     const want = new Set(keys);
@@ -106,19 +107,25 @@ const HUB_ACHIEVE = (function () {
       const skills = mine.filter(e => { const D = DISCIPLINES[e.race.discipline]; return D && !D.boss && D.tab === "Skills"; }).length;
       if (skills >= 10) add("skills", "Skills specialist", `${skills} skill world records`, "pink", "SK");
 
-      // discipline king: the most world records in a discipline (at least 3)
+      // discipline / skill king: holds at least 80% of its world records (counted out of every race in it)
       const per = new Map();   // discipline -> Map(person -> count)
       wrs.forEach((m, o) => m.forEach(e => {
         const d = e.race.discipline; if (!per.has(d)) per.set(d, new Map());
         per.get(d).set(o, (per.get(d).get(o) || 0) + 1);
       }));
       const kings = [];
+      const total = {};
+      (typeof RACES !== "undefined" ? RACES : []).forEach(r => { total[r.discipline] = (total[r.discipline] || 0) + 1; });
       per.forEach((counts, d) => {
-        const mineN = counts.get(me) || 0, most = Math.max(...counts.values());
-        if (mineN >= 3 && mineN === most) kings.push(`${DISCIPLINES[d].section || DISCIPLINES[d].label} (${mineN})`);
+        const mineN = counts.get(me) || 0, all = total[d] || 0, D = DISCIPLINES[d];
+        if (!D || D.boss || all < 2 || mineN < 2 || mineN / all < 0.8) return;
+        kings.push({ text: `${D.section || D.label} (${mineN} of ${all})`, skill: isSkill(d) });
       });
-      if (kings.length === 1) add("king", `${kings[0].replace(/ \(\d+\)$/, "")} king`, "Most world records in " + kings[0], "gold", "♛");
-      else if (kings.length) add("king", `King of ${kings.length} disciplines`, "Most world records in: " + kings.join(", "), "gold", "♛");
+      // the word follows what they rule: skills, disciplines (races), or both
+      const kSkills = kings.filter(k => k.skill).length, kRaces = kings.length - kSkills;
+      const word = n => kRaces && kSkills ? (n === 1 ? "discipline or skill" : "disciplines & skills") : kSkills ? (n === 1 ? "skill" : "skills") : (n === 1 ? "discipline" : "disciplines");
+      if (kings.length === 1) add("king", `${kings[0].text.replace(/ \(.*\)$/, "")} king`, "Holds at least 80% of the world records in " + kings[0].text, "gold", "♛");
+      else if (kings.length) add("king", `King of ${kings.length} ${word(kings.length)}`, "Holds at least 80% of the world records in: " + kings.map(k => k.text).join(", "), "gold", "♛");
 
       const top10 = new Set([...(places.get(me) || []), ...mine.map(e => e.race.slug)]).size;
       if (top10 >= 50) add("top10", "Top-10 regular", `On ${top10} leaderboards`, "blue", "10");
