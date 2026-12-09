@@ -49,6 +49,19 @@
     const discLabel = nRace && nSkill ? "Disciplines &amp; skills" : nSkill ? (nSkill === 1 ? "Skill" : "Skills") : (nRace === 1 ? "Discipline" : "Disciplines");
     const order = Object.keys(DISCIPLINES);
 
+    /* One section per name as it's written on the sheets: a verified name can appear under more than one
+       spelling ("Jexziu" and "Jexziu."), and each spelling gets its own section, the verified one first. */
+    const sections = [];
+    (p.names || []).forEach((n, i) => {
+      const by = new Map([[n.trim().toLowerCase(), [n, []]]]);
+      recs[i].forEach(r => {
+        const sp = String(r.name || n).trim(), k = sp.toLowerCase();
+        if (!by.has(k)) by.set(k, [sp, []]);
+        by.get(k)[1].push(r);
+      });
+      by.forEach(v => { if (v[1].length || v[0] === n) sections.push(v); });
+    });
+
     function groups(list) {
       const g = new Map();
       list.slice().sort((a, b) => a.place - b.place).forEach(r => {
@@ -81,9 +94,9 @@
         <div><b>${other}</b><span>Other top 10 places</span></div>
         <div><b>${disc}</b><span>${discLabel}</span></div>
       </div>
-      ${(p.names || []).map((n, i) => `
-        <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${recs[i].length ? esc([recs[i].filter(r => r.place === 1).length + " WR", recs[i].filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
-        <div class="pf-box pp-names">${recs[i].length ? groups(recs[i]) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
+      ${sections.map(([n, list]) => `
+        <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
+        <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
     adminPictureButton(p);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });
 })();
