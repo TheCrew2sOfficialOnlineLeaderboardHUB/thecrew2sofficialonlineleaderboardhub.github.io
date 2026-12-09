@@ -744,3 +744,33 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
    js/race-page.js measures the strip and sets --cw / --ch (width and height of the triangle). */
 .page-race .lb-body::after { width: var(--cw, calc(242 * var(--s))); height: var(--ch, calc(142 * var(--s))); }
 @media (max-width: 900px) { .page-race .lb-body::after { width: var(--cw, 18px); height: var(--ch, 40px); } }
+
+/* ===== Page change, like the game's menus (js/sounds.js + head snippet) =====
+   Leaving: the page under the header cuts to dark. Arriving: the dark cover fades away.
+   Leaderboards: rows slide in dark and light up one after another; the race card flashes in. */
+html.hub-leaving::after, html.hub-arriving::after {
+  content: ""; position: fixed; inset: 0; z-index: 55; background: #0d0e10; pointer-events: none;
+}
+html.hub-leaving::after { animation: hubCoverIn .14s ease-out both; }
+html.hub-arriving::after { animation: hubCoverOut .26s ease-in .04s both; }
+@keyframes hubCoverIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hubCoverOut { from { opacity: 1; } to { opacity: 0; } }
+
+#content.lb-intro .lb-heading, #content.lb-intro .lb-records { animation: lbFadeIn .26s ease-out both; animation-delay: var(--t0, 0ms); }
+#content.lb-intro .lb-row { animation: lbRowIn .42s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 32ms + 70ms + var(--t0, 0ms)); }
+#content.lb-intro .lb-card { animation: lbCardIn .5s ease-out both; animation-delay: calc(30ms + var(--t0, 0ms)); }
+@keyframes lbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lbRowIn {
+  0% { opacity: 0; transform: translateX(calc(-36 * var(--s, 1px))); filter: brightness(.2); }
+  35% { opacity: .75; filter: brightness(.35); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes lbCardIn {
+  0% { opacity: 0; transform: translateX(calc(24 * var(--s, 1px))); filter: brightness(2.4) saturate(0); }
+  35% { opacity: 1; filter: brightness(1.7) saturate(.25); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.hub-leaving::after, html.hub-arriving::after { animation-duration: .01s; }
+  #content.lb-intro .lb-heading, #content.lb-intro .lb-records, #content.lb-intro .lb-row, #content.lb-intro .lb-card { animation: none; }
+}

@@ -172,6 +172,22 @@
   addEventListener("resize", () => requestAnimationFrame(alignCorner));
   if (document.fonts) document.fonts.ready.then(alignCorner);
 
+  /* Opening animation (css: #content.lb-intro). Starts when the page is actually shown: a page Chrome
+     loaded ahead of time (hover) waits until it's opened. A re-render while it's playing carries on
+     from the same point instead of starting over. */
+  const intro = (() => {
+    let start = 0;
+    const begin = () => {
+      start = performance.now();
+      box.classList.add("lb-intro");
+      box.style.setProperty("--t0", "0ms");
+      setTimeout(() => box.classList.remove("lb-intro"), 1100);
+    };
+    if (document.prerendering) document.addEventListener("prerenderingchange", begin, { once: true });
+    else begin();
+    return { keep() { if (start) box.style.setProperty("--t0", -(performance.now() - start).toFixed(0) + "ms"); } };
+  })();
+
   function render(players) {
     lastBoard = players;
     setTimeout(() => { wireShare(); alignCorner(); });
@@ -182,7 +198,7 @@
     const isTime = !pts && players.some(p => /\d:\d\d/.test(String(p.time || "")));
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
-      <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
+      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
         <div class="lb-avatar"><img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}></div>
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
@@ -197,6 +213,7 @@
         <div class="lb-time">${esc(shown(p.time))}</div>
       </div>`; }).join("");
 
+    intro.keep();
     box.innerHTML = `
     <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.name)} leaderboard">
       <div class="lb-body">

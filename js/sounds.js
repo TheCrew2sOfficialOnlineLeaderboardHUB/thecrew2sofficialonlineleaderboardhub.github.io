@@ -28,7 +28,11 @@
   let lastHover = 0;
   function play(name, offset = 0) {
     if (!on() || !ctx || !buffers[name]) return;
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state === "suspended") {                     // first click on the page: start as soon as sound is allowed
+      if (name === "select") ctx.resume().then(() => { if (ctx.state === "running") play(name, offset); }).catch(() => {});
+      else ctx.resume().catch(() => {});
+      return;
+    }
     if (ctx.state !== "running") return;
     const now = performance.now();
     if (name === "hover") { if (now - lastHover < 45) return; lastHover = now; }
@@ -44,8 +48,8 @@
 
   /* The select sound is longer than a page change. When a link opens another page, the old page notes
      when the sound started and the new page plays the rest of it from the same moment.
-     (Works in Chrome, Edge and Opera, which let a site keep playing sound after a click on the page
-     before. Other browsers just stop at the page change.) */
+     Chrome, Edge and Opera load the next page while you hover (speculation rules in each page's head),
+     so it opens instantly and the sound barely pauses. Firefox and Safari stop it at the page change. */
   const CARRY = "hub-sfx-carry";
   function carryOver() {
     let t = 0;
@@ -63,7 +67,8 @@
 
   // Load straight away; the first click / tap / key unlocks playback
   setup();
-  carryOver();
+  if (document.prerendering) document.addEventListener("prerenderingchange", carryOver, { once: true });
+  else carryOver();
   const unlock = () => { if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); };
   ["pointerdown", "keydown", "touchstart"].forEach(t => addEventListener(t, unlock, { capture: true, passive: true }));
 
@@ -90,19 +95,23 @@
     if (usable(el)) play("select");
   }, true);
 
-  // Same-tab links to another page wait a moment so the sound is heard before the page changes
+  // Same-tab links to another page: the page cuts to dark (css: html.hub-leaving) and the select sound
+  // keeps going on the next page, which Chrome has usually loaded already from the hover (speculation rules)
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
-    if (!a || e.defaultPrevented || !on() || !ctx || ctx.state !== "running" || !buffers.select) return;
+    if (!a || e.defaultPrevented) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || !usable(a)) return;
+    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || a.matches("[data-nosound]")) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
-    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;   // jump on the same page
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;   // jump on the same page
     e.preventDefault();
     try { sessionStorage.setItem(CARRY, String(Date.now())); } catch (e2) {}
-    setTimeout(() => { location.href = url.href; }, 160);
+    document.documentElement.classList.add("hub-leaving");
+    setTimeout(() => { location.href = url.href; }, 150);
   });
+  // Coming back with the Back button can show this page exactly as it was left: take the dark cover off
+  addEventListener("pageshow", () => document.documentElement.classList.remove("hub-leaving"));
 
   /* ---------- scrolling an events list: one tick per panel ---------- */
   function watchScroller(vp) {
