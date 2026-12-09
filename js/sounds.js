@@ -2,6 +2,8 @@
    sounds/hover.mp3  – hovering over (or keyboard-focusing) a panel, menu item or button, and each panel
                        that passes while scrolling an events list
    sounds/select.mp3 – pressing / opening one (plays the moment the mouse button goes down)
+   sounds/back.mp3   – leaving: BACK buttons, going up through the breadcrumbs, closing the menu or a
+                       dialog (also with Esc), and the browser's own Back / Forward buttons
    Turned off with the "Sound effects" setting (HUB_SETTINGS.sfx). Browsers only allow sound after the
    visitor's first click, tap or key press on the page, so hovering before that stays silent.
 
@@ -10,10 +12,12 @@
    and Opera have usually loaded that page already from the hover (speculation rules in each page's
    head), so it appears straight away. */
 (function () {
-  const VOLUME = { hover: 0.35, select: 0.45 };
+  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45 };
   const HOVER = 'a[href], button, [role="button"], summary, select, .lb-row, .pf-tg';
   const SELECT = 'a[href], button, [role="button"], summary, .pf-tg';
   const SKIP = "p a, input, textarea, [data-nosound]";
+  const BACK = '.dp-back, .back-btn, .crumbs a, .drawer-close, #menuClose, .close, .ac-cancel, [data-sound="back"]';
+  const kindOf = el => el.matches(BACK) ? "back" : "select";
   const LEAVE_MS = 420;          // how long the dark cut lasts before the next page opens
   const FADE_MS = 120;           // the select sound fades out over the last part of that
 
@@ -25,7 +29,7 @@
   function setup() {
     if (ctx || !AC) return;
     try { ctx = new AC({ latencyHint: "interactive" }); } catch (e) { return; }
-    ["hover", "select"].forEach(name =>
+    ["hover", "select", "back"].forEach(name =>
       fetch("sounds/" + name + ".mp3").then(r => r.arrayBuffer())
         .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
         .then(buf => { buffers[name] = buf; }).catch(() => {}));
@@ -35,7 +39,7 @@
   function play(name) {
     if (!on() || !ctx || !buffers[name]) return;
     if (ctx.state === "suspended") {                     // first press on the page: start as soon as sound is allowed
-      ctx.resume().then(() => { if (name === "select" && ctx.state === "running") play(name); }).catch(() => {});
+      ctx.resume().then(() => { if (name !== "hover" && ctx.state === "running") play(name); }).catch(() => {});
       return;
     }
     if (ctx.state !== "running") return;
@@ -46,7 +50,7 @@
     gain.gain.value = VOLUME[name];
     src.connect(gain).connect(ctx.destination);
     src.start();
-    if (name === "select") { selectGain = gain; selectAt = now; }
+    if (name !== "hover") { selectGain = gain; selectAt = now; }   // the sound a page change waits for
   }
   function fadeSelect(ms) {
     if (!selectGain || !ctx) return;
@@ -84,13 +88,34 @@
   document.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
     const el = e.target.closest(SELECT);
-    if (usable(el)) { play("select"); pressed = performance.now(); }
+    if (usable(el)) { play(kindOf(el)); pressed = performance.now(); }
   }, true);
   document.addEventListener("click", e => {               // Enter / Space on the keyboard (no press before it)
     if (performance.now() - pressed < 1500) return;
     const el = e.target.closest(SELECT);
-    if (usable(el)) play("select");
+    if (usable(el)) play(kindOf(el));
   }, true);
+  // Esc closes the menu or a dialog
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const menu = document.getElementById("menu");
+    if ((menu && menu.getAttribute("aria-hidden") === "false") || document.querySelector(".ac-modal")) play("back");
+  }, true);
+  // The browser's Back / Forward buttons (only heard where the browser allows sound on arrival)
+  function arrivedBack() {
+    if (!ctx || !on()) return;
+    const until = performance.now() + 1200;               // too late after this: stay quiet rather than play out of nowhere
+    const tryPlay = () => {
+      if (performance.now() > until) return;
+      if (!buffers.back) return setTimeout(tryPlay, 40);
+      if (ctx.state === "running") return play("back");
+      ctx.resume().then(() => { if (ctx.state === "running" && performance.now() <= until) play("back"); }).catch(() => {});
+    };
+    tryPlay();
+  }
+  const navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  if (navEntry && navEntry.type === "back_forward" && !document.prerendering) arrivedBack();   // page loaded again
+  addEventListener("pageshow", e => { if (e.persisted) arrivedBack(); });                    // page kept in memory
 
   /* ---------- opening another page ---------- */
   document.addEventListener("click", e => {
