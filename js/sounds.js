@@ -14,7 +14,7 @@
    and Opera have usually loaded that page already from the hover (speculation rules in each page's
    head), so it appears straight away. */
 (function () {
-  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45, blocked: 0.4 };
+  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45, blocked: 0.28 };
   const HOVER = 'a[href], button, [role="button"], summary, select, .lb-row, .pf-tg';
   const SELECT = 'a[href], button, [role="button"], summary, .pf-tg';
   const SKIP = "p a, input, textarea, [data-nosound]";
