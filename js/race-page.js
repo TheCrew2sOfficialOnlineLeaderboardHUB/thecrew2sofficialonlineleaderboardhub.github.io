@@ -241,6 +241,30 @@
     }, { passive: true }));
   }
 
+  /* Arrow keys move up and down the places, like the game. Starts from the row you're on (or hovering).
+     Trying to go above 1st or below 10th plays the "blocked" sound (js/sounds.js). */
+  let hovered = null;
+  box.addEventListener("pointerover", e => { const r = e.target.closest(".lb-row"); if (r) hovered = r; });
+  box.addEventListener("pointerleave", () => { hovered = null; });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const active = document.activeElement;
+    if (active && active.matches("input, textarea, select, [contenteditable]")) return;
+    const rows = [...box.querySelectorAll(".lb-row")];
+    if (!rows.length) return;
+    const from = active && active.closest && active.closest(".lb-row") ? active.closest(".lb-row") : hovered;
+    if (!from || !rows.includes(from)) return;        // not on the leaderboard: the page scrolls as usual
+    e.preventDefault();
+    const i = rows.indexOf(from) + (e.key === "ArrowDown" ? 1 : -1);
+    if (i < 0 || i >= rows.length) {
+      if (from !== active) from.focus({ preventScroll: true });
+      if (typeof HUB_SOUNDS !== "undefined") HUB_SOUNDS.play("blocked");
+      return;
+    }
+    rows[i].focus({ preventScroll: false });
+  });
+
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
   if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.linked().then(m => { if (m.size) { LINKS = m; render(lastBoard); } });

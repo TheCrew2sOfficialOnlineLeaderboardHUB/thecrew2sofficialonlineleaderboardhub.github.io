@@ -4,6 +4,8 @@
    sounds/select.mp3 – pressing / opening one (plays the moment the mouse button goes down)
    sounds/back.mp3   – leaving: BACK buttons, going up through the breadcrumbs, closing the menu or a
                        dialog (also with Esc), and the browser's own Back / Forward buttons
+   sounds/blocked.mp3 – trying to move past 1st or 10th place with the arrow keys on a leaderboard
+                       (js/race-page.js)
    Turned off with the "Sound effects" setting (HUB_SETTINGS.sfx). Browsers only allow sound after the
    visitor's first click, tap or key press on the page, so hovering before that stays silent.
 
@@ -12,7 +14,7 @@
    and Opera have usually loaded that page already from the hover (speculation rules in each page's
    head), so it appears straight away. */
 (function () {
-  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45 };
+  const VOLUME = { hover: 0.35, select: 0.45, back: 0.45, blocked: 0.4 };
   const HOVER = 'a[href], button, [role="button"], summary, select, .lb-row, .pf-tg';
   const SELECT = 'a[href], button, [role="button"], summary, .pf-tg';
   const SKIP = "p a, input, textarea, [data-nosound]";
@@ -29,7 +31,7 @@
   function setup() {
     if (ctx || !AC) return;
     try { ctx = new AC({ latencyHint: "interactive" }); } catch (e) { return; }
-    ["hover", "select", "back"].forEach(name =>
+    ["hover", "select", "back", "blocked"].forEach(name =>
       fetch("sounds/" + name + ".mp3").then(r => r.arrayBuffer())
         .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
         .then(buf => { buffers[name] = buf; }).catch(() => {}));
@@ -50,7 +52,7 @@
     gain.gain.value = VOLUME[name];
     src.connect(gain).connect(ctx.destination);
     src.start();
-    if (name !== "hover") { selectGain = gain; selectAt = now; }   // the sound a page change waits for
+    if (name === "select" || name === "back") { selectGain = gain; selectAt = now; }   // the sound a page change waits for
   }
   function fadeSelect(ms) {
     if (!selectGain || !ctx) return;
