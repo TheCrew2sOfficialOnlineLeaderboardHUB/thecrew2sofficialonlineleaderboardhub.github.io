@@ -55,21 +55,21 @@
       races.forEach(e => { if (e.place === 1) { x.wr++; if (e.tie) x.ties++; } else x.top++; });
       by.set(o, x);
     });
-    // every name each person holds places under, main name first
+    // every name each person holds places under, main name first. Spellings are kept apart even when
+    // they count as one name (e.g. "Jexziu" and "Jexziu." are both linked by the same verified claim).
     const seen = new Set();
+    const addName = (x, k, name, main, verified) => {
+      const id = x.key + "|" + name.trim().toLowerCase();
+      if (!name || seen.has(id)) return;
+      seen.add(id); x.names.push({ key: k, name: name.trim(), main, verified });
+    };
+    linked.forEach((l, k) => { const x = by.get(owner(k)); if (x) addName(x, k, l.player_name || "", !!l.is_main, true); });   // the verified spelling first
     list.forEach(e => {
-      const o = owner(e.key), x = by.get(o);
-      if (!x || seen.has(o + "|" + e.key)) return;
-      seen.add(o + "|" + e.key);
-      const l = linked.get(e.key);
-      x.names.push({ key: e.key, name: l ? l.player_name || e.name : e.name, main: !!(l && l.is_main) });
-    });
-    linked.forEach((l, k) => {                  // a linked name with no places in this view still shows (and is searchable)
-      const x = by.get(owner(k));
-      if (x && !seen.has(x.key + "|" + k)) { seen.add(x.key + "|" + k); x.names.push({ key: k, name: l.player_name, main: !!l.is_main }); }
+      const x = by.get(owner(e.key));
+      if (x) addName(x, e.key, e.name, false, false);
     });
     by.forEach(x => {
-      x.names.sort((a, b) => b.main - a.main || a.name.localeCompare(b.name));
+      x.names.sort((a, b) => b.main - a.main || b.verified - a.verified || a.name.localeCompare(b.name));
       x.name = x.names[0].name; x.lead = x.names[0].key;
     });
     const rows = [...by.values()].sort((a, b) => b.wr - a.wr || b.top - a.top || a.name.localeCompare(b.name));

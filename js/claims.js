@@ -255,11 +255,12 @@ const HUB_CLAIMS = (function () {
     if (!isAdmin) return;
     const tags = document.querySelector(".pf-tags");
     if (tags && !tags.querySelector(".a")) tags.insertAdjacentHTML("beforeend", `<span class="pf-tag a">Community Manager</span>`);
-    const [c, t] = await Promise.all([sb.rpc("admin_claims"), sb.rpc("admin_ties")]);
+    const [c, t, a] = await Promise.all([sb.rpc("admin_claims"), sb.rpc("admin_ties"), sb.rpc("admin_accounts")]);
     const n = list => (list.data || []).filter(x => x.status === "pending").length;
     const box = (href, title, k, one, many) => `<a class="cl-admin" href="${href}"><b>${title}</b><span>${k ? plural(k, one, many) : "None waiting"}</span></a>`;
     el.innerHTML = box("admin.html", "Review claims", n(c), "claim waiting", "claims waiting")
-      + (t.error ? "" : box("ties.html", "Review ties", n(t), "tied record waiting", "tied records waiting"));
+      + (t.error ? "" : box("ties.html", "Review ties", n(t), "tied record waiting", "tied records waiting"))
+      + (a.error ? "" : `<a class="cl-admin acl-link" href="accounts.html"><b>All accounts</b><span>${plural((a.data || []).length, "account", "accounts")} on the HUB</span></a>`);
   }
 
   /* ================= Review pages (admin.html = names, ties.html = tied records) ================= */
@@ -305,6 +306,7 @@ const HUB_CLAIMS = (function () {
       return mountTies(el, { sb, user });
     }
     if (user && kind === "ties") return mountTieAdmin(el, { sb });
+    if (user && kind === "accounts") return mountAccountList(el, { sb });
     if (!user) {
       el.innerHTML = `<div class="ac-box ac-signin"><h2>Admin sign in</h2><p>Sign in with the admin Discord account to review requests.</p>
         <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button></div>`;
@@ -638,6 +640,54 @@ const HUB_CLAIMS = (function () {
       eachList.innerHTML = "";
       load();
     });
+  }
+
+  /* ================= Every account (accounts.html, community managers only) ================= */
+  function mountAccountList(el, { sb }) {
+    el.innerHTML = `<div class="ac-box"><h2>Checking…</h2></div>`;
+    (async () => {
+      const { data: isAdmin, error } = await sb.rpc("is_admin");
+      if (error || !isAdmin) { el.innerHTML = `<div class="ac-box"><h2>Community managers only</h2><p>This page is only for community managers. <a href="account.html">Back to your account</a></p></div>`; return; }
+      const res = await sb.rpc("admin_accounts");
+      if (res.error) { el.innerHTML = `<div class="ac-box"><h2>Not switched on yet</h2><p>Run <b>Supabase all accounts.sql</b> in the Supabase SQL editor, then refresh this page.</p></div>`; return; }
+      const all = res.data || [];
+      let filter = "all", q = "";
+      const ago = d => {
+        if (!d) return "never";
+        const m = (Date.now() - new Date(d)) / 60000;
+        return m < 60 ? "just now" : m < 1440 ? Math.round(m / 60) + " h ago" : m < 43200 ? Math.round(m / 1440) + " d ago" : day(d);
+      };
+      const FILTERS = [["all", "All"], ["verified", "Verified"], ["waiting", "Waiting"], ["none", "No name yet"]];
+      const match = a => filter === "all" ? true : filter === "verified" ? a.names.length > 0 : filter === "waiting" ? a.claims_waiting + a.ties_waiting > 0 : !a.names.length;
+      el.innerHTML = `
+        <div class="acl-top">
+          <div class="acl-sum"></div>
+          <div class="acl-tools"><div class="rk-kinds acl-filters">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" class="${k === filter ? "on" : ""}">${l}</button>`).join("")}</div>
+            <input class="rk-search acl-search" type="search" placeholder="Find an account or leaderboard name" aria-label="Find an account"></div>
+        </div>
+        <div class="acl-list"></div>`;
+      const listEl = el.querySelector(".acl-list");
+      function draw() {
+        const s = q.trim().toLowerCase();
+        const rows = all.filter(match).filter(a => !s || [a.display_name, a.discord_name, a.discord_handle, ...a.names].some(x => String(x || "").toLowerCase().includes(s)));
+        const verified = all.filter(a => a.names.length).length;
+        el.querySelector(".acl-sum").textContent = `${plural(all.length, "account", "accounts")} · ${verified} verified · ${all.length - verified} without a verified name`;
+        listEl.innerHTML = rows.length ? rows.map(a => {
+          const pic = P.avatarFor(a), name = a.display_name || a.discord_name || "Unnamed";
+          const waiting = [a.claims_waiting ? `<a class="acl-wait" href="admin.html">${plural(a.claims_waiting, "claim", "claims")} waiting</a>` : "",
+                           a.ties_waiting ? `<a class="acl-wait" href="ties.html">${plural(a.ties_waiting, "tie", "ties")} waiting</a>` : ""].join("");
+          return `<div class="acl-r">
+            <span class="acl-pic">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(name.slice(0, 1).toUpperCase())}</i>`}</span>
+            <span class="acl-who"><b>${a.names.length ? `<a href="${P.profileUrl(a.id)}">${esc(name)}</a>` : esc(name)}${a.is_admin ? `<em class="acl-cm">Community Manager</em>` : ""}</b>
+              <small>${a.discord_handle ? "@" + esc(String(a.discord_handle).replace(/#0$/, "")) : "Discord"}${a.display_name && a.discord_name && a.display_name !== a.discord_name ? " · " + esc(a.discord_name) : ""}</small></span>
+            <span class="acl-names">${a.names.length ? a.names.map((n, i) => `<span class="${i ? "" : "main"}">${esc(n)}${i ? "" : ` <b class="rk-v" title="Verified">✓</b>`}</span>`).join("") : `<span class="acl-none">No verified name</span>`}${waiting}</span>
+            <span class="acl-dates"><span>Joined ${esc(day(a.created_at))}</span><span>Last sign-in ${esc(ago(a.last_sign_in_at))}</span>${a.ties_counted ? `<span>${plural(a.ties_counted, "tie", "ties")} counted</span>` : ""}</span>
+          </div>`; }).join("") : `<p class="cl-dim acl-empty">No accounts match.</p>`;
+      }
+      el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; el.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+      el.querySelector(".acl-search").addEventListener("input", e => { q = e.target.value; draw(); });
+      draw();
+    })();
   }
 
   /* ================= Tie review (ties.html) ================= */
