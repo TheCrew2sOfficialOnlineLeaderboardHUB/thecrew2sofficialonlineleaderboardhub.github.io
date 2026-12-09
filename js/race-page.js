@@ -149,9 +149,29 @@
     };
   }
 
+  /* Line the dark panel's corner triangle up with the slanted edge of the white strip above it */
+  function alignCorner() {
+    const stage = document.querySelector(".page-race .stage"), body = document.querySelector(".lb-body");
+    if (!stage || !body) return;
+    const cs = getComputedStyle(stage, "::before"), W = parseFloat(cs.width);
+    const pts = (cs.clipPath.match(/polygon\((.*)\)/) || [])[1];
+    if (!W || !pts) return;
+    const xs = pts.split(",").map(p => p.trim().split(/\s+/)[0]).map(v => v.endsWith("%") ? parseFloat(v) / 100 * W : parseFloat(v));
+    const sr = stage.getBoundingClientRect(), br = body.getBoundingClientRect();
+    const topX = sr.right - W + xs[0], botX = sr.right - W + xs[3];   // slanted edge: 1st point (top) to 4th point (bottom)
+    const slope = (botX - topX) / sr.height;                           // pixels across per pixel down
+    const startX = botX + slope * (br.top - sr.bottom);
+    const cw = br.right - startX;
+    if (!(cw > 0 && slope > 0)) return;
+    body.style.setProperty("--cw", cw.toFixed(1) + "px");
+    body.style.setProperty("--ch", (cw / slope).toFixed(1) + "px");
+  }
+  addEventListener("resize", () => requestAnimationFrame(alignCorner));
+  if (document.fonts) document.fonts.ready.then(alignCorner);
+
   function render(players) {
     lastBoard = players;
-    setTimeout(wireShare);
+    setTimeout(() => { wireShare(); alignCorner(); });
     const top = players[0];
     const pts = isPointsBoard(players);
     const shown = t => pts ? String(t || "").replace(/\s*\([^)]*\)/g, "").replace(PTS_RE, "") : unitsOf(t);

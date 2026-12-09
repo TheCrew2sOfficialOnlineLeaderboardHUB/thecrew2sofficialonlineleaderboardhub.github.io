@@ -739,3 +739,8 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
 @media (max-width: 900px) { .lb-share { font-size: 11px; padding: 6px 9px; margin-left: 10px; top: -3px; } }
 .lb-colheads { pointer-events: none; }   /* decorative: never blocks the Share button */
 .lb-heading { z-index: 3; }   /* above the column headings, so the Share button can be clicked */
+
+/* The corner triangle in the dark panel continues the white strip's slanted edge exactly:
+   js/race-page.js measures the strip and sets --cw / --ch (width and height of the triangle). */
+.page-race .lb-body::after { width: var(--cw, calc(242 * var(--s))); height: var(--ch, calc(142 * var(--s))); }
+@media (max-width: 900px) { .page-race .lb-body::after { width: var(--cw, 18px); height: var(--ch, 40px); } }
