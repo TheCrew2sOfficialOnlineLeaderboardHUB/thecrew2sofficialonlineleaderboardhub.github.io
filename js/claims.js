@@ -769,6 +769,59 @@ const HUB_CLAIMS = (function () {
   /* ================= Public profile details (account page) ================= */
   const YT = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/[^\s<>"]{1,150}$/i;
   const TW = /^https:\/\/(www\.|m\.)?twitch\.tv\/[A-Za-z0-9_]{1,25}\/?$/i;
+  /* Location box: looks like a dropdown, and typing narrows the countries ("pol" → Poland, French Polynesia).
+     Arrow keys + Enter pick, Esc closes, a click picks. Empty = not shown. */
+  function locationPicker(box, onPick) {
+    const input = box.querySelector(".loc-in"), hidden = box.querySelector("input[type=hidden]"), ul = box.querySelector(".loc-list");
+    const ALL = [["", "Not shown"]].concat(typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.list : []);
+    const nameOf = c => (ALL.find(x => x[0] === c) || ["", ""])[1];
+    let items = [], active = -1;
+    const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    function draw(filterText) {
+      const q = fold(filterText || "");
+      items = !q ? ALL : [
+        ...ALL.filter(([c, n]) => c && fold(n).startsWith(q)),
+        ...ALL.filter(([c, n]) => c && !fold(n).startsWith(q) && (fold(n).includes(q) || c === q))];
+      active = items.findIndex(x => x[0] === hidden.value); if (q && items.length) active = 0;
+      ul.innerHTML = items.length ? items.map(([c, n], i) => `<li role="option" data-i="${i}" class="${i === active ? "on" : ""}${c ? "" : " none"}" aria-selected="${c === hidden.value}">${c && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(c) : ""}<span>${esc(n)}</span></li>`).join("")
+        : `<li class="empty">No country matches “${esc(filterText)}”</li>`;
+      const on = ul.querySelector("li.on"); if (on) on.scrollIntoView({ block: "nearest" });
+    }
+    const openList = text => { ul.hidden = false; input.setAttribute("aria-expanded", "true"); draw(text); };
+    const closeList = () => { ul.hidden = true; input.setAttribute("aria-expanded", "false"); };
+    function pick(code) {
+      hidden.value = code; input.value = code ? nameOf(code) : "";
+      closeList(); onPick && onPick(code);
+    }
+    input.addEventListener("focus", () => { input.select(); openList(""); });
+    input.addEventListener("click", () => { if (ul.hidden) openList(""); });
+    input.addEventListener("input", () => openList(input.value));
+    input.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); if (ul.hidden) return openList("");
+        if (!items.length) return;
+        active = Math.max(0, Math.min(items.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
+        ul.querySelectorAll("li[data-i]").forEach(li => li.classList.toggle("on", +li.dataset.i === active));
+        const on = ul.querySelector("li.on"); if (on) on.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        if (!ul.hidden) { e.preventDefault(); if (items[active]) pick(items[active][0]); }
+      } else if (e.key === "Escape") {
+        if (!ul.hidden) { e.preventDefault(); input.value = hidden.value ? nameOf(hidden.value) : ""; closeList(); }
+      }
+    });
+    ul.addEventListener("mousedown", e => {        // mousedown so it wins over the input losing focus
+      const li = e.target.closest("li[data-i]"); if (!li) return;
+      e.preventDefault(); pick(items[+li.dataset.i][0]);
+    });
+    input.addEventListener("blur", () => {
+      if (ul.hidden) return;
+      const t = fold(input.value);
+      if (!t) pick("");
+      else { const exact = ALL.find(([c, n]) => c && fold(n) === t); exact ? pick(exact[0]) : (input.value = hidden.value ? nameOf(hidden.value) : "", closeList()); }
+    });
+    box.querySelector(".loc-arrow").addEventListener("mousedown", e => { e.preventDefault(); if (ul.hidden) input.focus(); else closeList(); });
+  }
+
   async function mountProfileEdit(el, { sb, user, profile }) {
     const p = profile || {};
     const { data: ok } = await sb.from("claims").select("id").eq("status", "approved").limit(1);
@@ -796,7 +849,9 @@ const HUB_CLAIMS = (function () {
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
           <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
             <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
-            <select name="location"><option value="">Not shown</option>${typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.list.map(([c, n]) => `<option value="${c}"${p.location === c ? " selected" : ""}>${esc(n)}</option>`).join("") : ""}</select></span></label>
+            <span class="loc-cb"><input class="loc-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Location" autocomplete="off" spellcheck="false"
+              placeholder="Not shown · type a country" value="${esc(typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.name(p.location) : "")}"><input type="hidden" name="location" value="${esc(p.location || "")}"><span class="loc-arrow" aria-hidden="true"></span>
+              <ul class="loc-list" role="listbox" hidden></ul></span></span></label>
           <label><span>Bio <small>optional · up to 300 characters</small></span>
             <textarea name="bio" maxlength="300" rows="3" placeholder="A line or two about you and your runs">${esc(p.bio || "")}</textarea></label>
           <label><span>YouTube <small>optional</small></span>
@@ -808,8 +863,8 @@ const HUB_CLAIMS = (function () {
       </div>`;
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
     wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
-    if (f.elements.location) f.elements.location.addEventListener("change", () => {
-      f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(f.elements.location.value) : "";
+    if (f.querySelector(".loc-cb")) locationPicker(f.querySelector(".loc-cb"), code => {
+      f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(code) : "";
     });
     f.addEventListener("submit", async e => {
       e.preventDefault();
