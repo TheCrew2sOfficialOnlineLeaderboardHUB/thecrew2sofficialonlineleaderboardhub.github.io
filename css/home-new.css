@@ -879,3 +879,36 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
 .rk-alt{display:block;margin-top:3px;color:#c9ced3;font:600 12.5px/1.2 'Inter',sans-serif;font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .rk-alt span{color:#8a9096;font-weight:500}
 @media (max-width:520px){.rk-alt{font-size:11.5px}.rk-alt span{display:none}}
+/* ===== Tied records page (tied-records.html) and its link on the account page ===== */
+a.ti-link{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;border-left:3px solid #ffcf1a;transition:background .15s}
+a.ti-link:hover{background:#1e2124}
+a.ti-link span{display:grid;gap:5px;flex:1}
+a.ti-link b{font:italic 700 20px/1 'Oswald',sans-serif;text-transform:uppercase}
+a.ti-link small{color:#a9aeb3;font:500 13px/1.45 'Inter',sans-serif}
+a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
+.ti-page{margin-bottom:26px}
+.ti-step{display:flex;align-items:baseline;gap:10px;margin-top:8px;color:#fff;font:700 14px/1.2 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.ti-step b{display:inline-grid;place-items:center;width:24px;height:24px;background:#ffcf1a;color:#111;font-size:13px;align-self:center}
+.ti-step small{color:#8a9096;font-weight:600;text-transform:none;letter-spacing:0}
+.ti-defaults{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.ti-defaults .ti-wide{grid-column:span 2}
+.ti-defaults label{display:grid;gap:6px;align-content:start}
+.ti-defaults small{color:#8a9096;font:500 12px/1.35 'Inter',sans-serif;text-transform:none;letter-spacing:0}
+.ti-hint{color:#2fd36b!important}
+.ti-veh{display:flex;gap:6px;min-width:0}
+.ti-veh select{flex:1;min-width:0}
+.ti-veh input{flex:1;min-width:0}
+.cl-form select,.ti-edit select,.ti-edit input,.ti-veh input{background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 10px;font:500 14px/1.2 'Inter',sans-serif;max-width:100%}
+.ti-each{display:grid;gap:8px}
+.ti-each-list{display:grid;gap:6px;max-height:420px;overflow:auto;padding-right:4px}
+.ti-line{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr) 76px;gap:8px;align-items:center;background:#1b1e21;padding:7px 10px;border-left:3px solid #ffcf1a}
+.ti-line-n{display:grid;gap:3px;color:#fff;font:600 13px/1.2 'Inter',sans-serif}
+.ti-line-n small{color:#8a9096;font-size:11.5px}
+.ti-det{color:#c9ced3;font-size:12.5px}.ti-det.none{color:#ff9c0a}
+.ti-edit{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px}
+.ti-edit .ti-veh{flex:1 1 260px}
+.ti-edit .pf-btn{padding:8px 14px}
+@media (max-width:620px){
+  .ti-defaults .ti-wide{grid-column:auto}
+  .ti-line{grid-template-columns:1fr 70px}.ti-line .ti-veh{grid-column:1/-1;grid-row:2}
+}

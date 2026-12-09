@@ -110,5 +110,39 @@ const HUB_PLAYERS = (function () {
     return rows[0] || null;
   }
 
-  return { key, linked, forget, all, openTies, approvedTies, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
+  /* Every single vehicle used on the leaderboards (The Big Sheet + places sheet), for the tie request
+     vehicle list: [{ cls: "DR", name: "Stingray", full: "[DR] Stingray" }]. Relay runs ("A/B/C") are left out. */
+  const vehicleNameOf = v => String(v || "").replace(/\s*(ᯓ|➤)+\s*/g, "").replace(/\s+/g, " ").trim();
+  function vehicles() {
+    const src = typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([]);
+    return src.then(list => {
+      const seen = new Map();
+      list.forEach(e => {
+        const full = vehicleNameOf(e.vehicle);
+        if (!full || full.includes("/") || /^n\/?a$/i.test(full)) return;
+        const m = full.match(/^\[([A-Z]+)\]\s*(.+)$/);
+        const v = m ? { cls: m[1], name: m[2].trim(), full: `[${m[1]}] ${m[2].trim()}` } : { cls: "", name: full, full };
+        const k = v.full.toLowerCase();
+        if (!seen.has(k)) seen.set(k, v);
+      });
+      return [...seen.values()].sort((a, b) => (!a.cls) - (!b.cls) || a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));   // unclassed last
+    }).catch(() => []);
+  }
+  /* The platform a player uses, from their places on the leaderboards: "PC" | "Playstation" | "Xbox" | "" */
+  const platformOf = p => /xbox/i.test(p) ? "Xbox" : /play\s*station|^ps/i.test(p) ? "Playstation" : /^pc\b/i.test(String(p).trim()) ? "PC" : "";
+  function platformFor(keys) {
+    const want = new Set(keys);
+    const src = typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([]);
+    return src.then(list => {
+      const count = {};
+      list.forEach(e => {
+        if (!e.name || !e.name.split("/").some(n => want.has(key(n)))) return;
+        const pf = platformOf(e.platform || "");
+        if (pf) count[pf] = (count[pf] || 0) + 1;
+      });
+      return Object.keys(count).sort((a, b) => count[b] - count[a])[0] || "";
+    }).catch(() => "");
+  }
+
+  return { key, linked, forget, all, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
 })();

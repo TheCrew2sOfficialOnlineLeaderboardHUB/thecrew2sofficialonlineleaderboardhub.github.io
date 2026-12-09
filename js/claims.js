@@ -295,6 +295,15 @@ const HUB_CLAIMS = (function () {
 
   function mountAdmin(el, { sb, user, signIn }, kind = el.dataset.kind || "claims") {
     const K = KINDS[kind];
+    if (kind === "my-ties") {                                // tied-records.html: the player's own page
+      if (!user) {
+        el.innerHTML = `<div class="ac-box ac-signin"><h2>Sign in to request tied records</h2><p>Sign in with Discord, verify your leaderboard name, then send the records you've tied.</p>
+          <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button></div>`;
+        el.querySelector(".ac-discord").onclick = signIn;
+        return;
+      }
+      return mountTies(el, { sb, user });
+    }
     if (user && kind === "ties") return mountTieAdmin(el, { sb });
     if (!user) {
       el.innerHTML = `<div class="ac-box ac-signin"><h2>Admin sign in</h2><p>Sign in with the admin Discord account to review requests.</p>
@@ -375,32 +384,125 @@ const HUB_CLAIMS = (function () {
     return [...m.values()];
   }
 
+  /* ================= Tied records page (tied-records.html) =================
+     Players tick the records that say "Too many ties", pick the vehicle, platform and summit for each,
+     add evidence and send them in one request. The details are shown on the tied leaderboard rows. */
+  const PLATFORMS = ["PC", "Playstation", "Xbox"];
+  const classLabel = c => { const d = Object.values(DISCIPLINES).find(x => x.badge === c && !x.badgeFromCar); return d ? d.label : c === "A" ? "Alpha GP" : c; };
+  function vehicleOptions(list) {
+    const groups = new Map();
+    list.forEach(v => { const g = v.cls ? `${v.cls} · ${classLabel(v.cls)}` : "Other"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); });
+    return `<option value="">Choose a vehicle…</option>` + [...groups].map(([g, vs]) =>
+      `<optgroup label="${esc(g)}">${vs.map(v => `<option value="${esc(v.full)}">${esc(v.cls ? `[${v.cls}] ${v.name}` : v.name)}</option>`).join("")}</optgroup>`).join("")
+      + `<option value="__other">Another vehicle (type it)…</option>`;
+  }
+  // a vehicle picker: <select> of every leaderboard vehicle + "type it" box for anything missing
+  const vehiclePicker = (opts, value = "") => `<span class="ti-veh"><select class="ti-vsel">${opts}</select><input class="ti-vother" type="text" maxlength="80" placeholder="Vehicle, e.g. [DR] Stingray" hidden></span>`;
+  function setVehicle(box, value) {
+    const sel = box.querySelector(".ti-vsel"), other = box.querySelector(".ti-vother");
+    if (!value) { sel.value = ""; other.hidden = true; return; }
+    sel.value = value;
+    if (sel.value !== value) { sel.value = "__other"; other.hidden = false; other.value = value; } else other.hidden = true;
+  }
+  function getVehicle(box) {
+    const sel = box.querySelector(".ti-vsel"), other = box.querySelector(".ti-vother");
+    return sel.value === "__other" ? other.value.trim() : sel.value;
+  }
+  function wireVehicle(box, onChange) {
+    const sel = box.querySelector(".ti-vsel"), other = box.querySelector(".ti-vother");
+    sel.addEventListener("change", () => { other.hidden = sel.value !== "__other"; if (!other.hidden) other.focus(); onChange && onChange(); });
+    other.addEventListener("input", () => onChange && onChange());
+  }
+  const summitSelect = (v = "No") => `<select class="ti-sum">${["No", "Yes"].map(x => `<option${x === v ? " selected" : ""}>${x}</option>`).join("")}</select>`;
+  const platformSelect = (v = "") => `<select class="ti-plat"><option value="">Choose…</option>${PLATFORMS.map(x => `<option${x === v ? " selected" : ""}>${x}</option>`).join("")}</select>`;
+  const detailText = t => [t.vehicle, t.platform, t.summit ? "Summit: " + t.summit : ""].filter(Boolean).join(" · ");
+
+  // Account page: a box that opens the Tied records page (only for players with a verified name)
+  async function tiesLink(el, { sb }) {
+    const { data: claims } = await sb.from("claims").select("player_name").eq("status", "approved");
+    if (!(claims || []).length) { el.innerHTML = ""; return; }
+    const { data: t } = await sb.from("tie_claims").select("status");
+    const waiting = (t || []).filter(x => x.status === "pending").length, counted = (t || []).filter(x => x.status === "approved").length;
+    el.innerHTML = `
+      <div class="pf-h"><h2>Tied records</h2></div>
+      <a class="pf-box ti-link" href="tied-records.html">
+        <span><b>Request tied records</b><small>For records that say "Too many ties": send the ones you've tied, with your vehicle and evidence.${counted || waiting ? ` ${counted ? plural(counted, "tie counted", "ties counted") : ""}${counted && waiting ? " · " : ""}${waiting ? plural(waiting, "waiting", "waiting") : ""}.` : ""}</small></span>
+        <i aria-hidden="true">→</i></a>`;
+  }
+
   async function mountTies(el, { sb, user }) {
     const { data: claims } = await sb.from("claims").select("player_name,status").eq("status", "approved");
     const names = (claims || []).map(c => c.player_name);
-    if (!names.length) { el.innerHTML = ""; return; }
+    if (!names.length) {
+      el.innerHTML = `<div class="ac-box"><h2>Verify a leaderboard name first</h2><p>Tied records are sent under one of your verified leaderboard names. Claim your name on your <a href="account.html">account page</a>, and once it's verified you can come back here.</p></div>`;
+      return;
+    }
     el.innerHTML = `
-      <div class="pf-h"><h2>Tied records</h2></div>
-      <div class="pf-box cl-box">
-        <p class="cl-intro">Some records say "Too many ties" on The Big Sheet, like maxed speedtraps and Buoy Smashing. Tick every one you've tied, add your evidence, and send them together. Approved ties count as world records on your profile.</p>
-        <div class="cl-list ti-list"><p class="cl-dim">Loading…</p></div>
+      <div class="pf-box cl-box ti-page">
+        <p class="cl-intro">Some records say "Too many ties" on The Big Sheet, like maxed speedtraps and Buoy Smashing. Tick every one you've tied, choose the vehicle you used, add your evidence and send them together. Once approved, you're listed on that leaderboard as a tied 1st place and the ties count as world records on your profile.</p>
         <form class="cl-form ti-form" autocomplete="off" novalidate>
-          <div class="ti-pick-h"><span>Tied records</span><small class="ti-count">0 selected</small></div>
+          <div class="ti-step"><b>1</b><span>Tied records</span><small class="ti-count">0 selected</small></div>
           <div class="ti-pick"><p class="cl-dim">Loading records…</p></div>
-          ${names.length > 1 ? `<label><span>Your name for these records</span><select name="name">${names.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}
-          <div class="ti-pick-h"><span>Evidence</span><small>links, notes, screenshots or videos</small></div>
+
+          <div class="ti-step"><b>2</b><span>Details</span><small>shown on the leaderboard next to your name</small></div>
+          <div class="ti-defaults">
+            ${names.length > 1 ? `<label><span>Your name for these records</span><select name="name">${names.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}
+            <label><span>Platform</span>${platformSelect()}<small class="ti-hint" hidden></small></label>
+            <label class="ti-wide"><span>Vehicle</span><span class="ti-vdef">${vehiclePicker(`<option value="">Loading vehicles…</option>`)}</span><small>Used for every record you tick. You can change it for single records below.</small></label>
+            <label><span>Summit</span>${summitSelect()}<small>Was it set during a Summit?</small></label>
+          </div>
+          <div class="ti-each" hidden>
+            <div class="ti-pick-h"><span>Each record</span><small>change the vehicle or summit for any record that's different</small></div>
+            <div class="ti-each-list"></div>
+          </div>
+
+          <div class="ti-step"><b>3</b><span>Evidence</span><small>links, notes, screenshots or videos</small></div>
           <div class="ti-evidence"></div>
           <div class="cl-row"><button type="submit" class="pf-btn ti-send">Send tie request</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
-      </div>`;
+      </div>
+      <div class="pf-h"><h2>Your tie requests</h2></div>
+      <div class="pf-box cl-box"><div class="cl-list ti-list"><p class="cl-dim">Loading…</p></div></div>`;
     const list = el.querySelector(".ti-list"), form = el.querySelector(".ti-form"), msg = form.querySelector(".cl-msg");
     const pick = form.querySelector(".ti-pick"), countEl = form.querySelector(".ti-count");
+    const each = form.querySelector(".ti-each"), eachList = form.querySelector(".ti-each-list");
+    const defVeh = form.querySelector(".ti-vdef"), defSum = form.querySelector(".ti-defaults .ti-sum"), defPlat = form.querySelector(".ti-defaults .ti-plat");
     const ev = evidenceBox(form.querySelector(".ti-evidence"), { sb, user, required: true });
-    let open = [], mine = [];
-
+    let open = [], mine = [], vOpts = `<option value="">Loading vehicles…</option>`;
 
     const selected = () => [...pick.querySelectorAll("input[type=checkbox][data-slug]:checked")].map(c => c.dataset.slug);
-    const updateCount = () => { const n = selected().length; countEl.textContent = n + " selected"; form.querySelector(".ti-send").textContent = n > 1 ? `Send ${n} tied records` : "Send tie request"; };
+    const recOf = slug => open.find(x => x.race.slug === slug);
+
+    // one line per ticked record; lines nobody changed follow the defaults above
+    function drawEach() {
+      const slugs = selected(), have = new Map([...eachList.children].map(r => [r.dataset.slug, r]));
+      eachList.innerHTML = "";
+      slugs.forEach(slug => {
+        let row = have.get(slug);
+        if (!row) {
+          row = document.createElement("div"); row.className = "ti-line"; row.dataset.slug = slug;
+          const rec = recOf(slug);
+          row.innerHTML = `<span class="ti-line-n">${esc(rec ? (rec.race.sheetEvent || rec.race.name) : slug)}<small>${esc(rec ? tieLabel(rec).split(" · ")[1] : "")}</small></span>${vehiclePicker(vOpts)}${summitSelect(defSum.value)}`;
+          setVehicle(row, getVehicle(defVeh));
+          wireVehicle(row, () => { row.dataset.own = "1"; });
+          row.querySelector(".ti-sum").addEventListener("change", () => { row.dataset.ownSum = "1"; });
+        }
+        eachList.appendChild(row);
+      });
+      each.hidden = !slugs.length;
+    }
+    const applyDefaults = () => eachList.querySelectorAll(".ti-line").forEach(r => {
+      if (!r.dataset.own) setVehicle(r, getVehicle(defVeh));
+      if (!r.dataset.ownSum) r.querySelector(".ti-sum").value = defSum.value;
+    });
+    wireVehicle(defVeh, applyDefaults);
+    defSum.addEventListener("change", applyDefaults);
+
+    const updateCount = () => {
+      const n = selected().length; countEl.textContent = n + " selected";
+      form.querySelector(".ti-send").textContent = n > 1 ? `Send ${n} tied records` : "Send tie request";
+      drawEach();
+    };
 
     function fillPick() {
       const keep = new Set(selected());
@@ -426,6 +528,26 @@ const HUB_CLAIMS = (function () {
       updateCount();
     }
 
+    // an inline editor for the details of a request that was already sent
+    function editDetails(li, t) {
+      if (li.querySelector(".ti-edit")) return;
+      const box = document.createElement("div"); box.className = "ti-edit";
+      box.innerHTML = `${vehiclePicker(vOpts)}${platformSelect(t.platform || defPlat.value)}${summitSelect(t.summit || "No")}
+        <button type="button" class="pf-btn ti-save">Save</button><button type="button" class="ti-x ti-cancel">Cancel</button><span class="cl-msg"></span>`;
+      li.appendChild(box);
+      setVehicle(box, t.vehicle || ""); wireVehicle(box);
+      box.querySelector(".ti-cancel").onclick = () => box.remove();
+      box.querySelector(".ti-save").onclick = async () => {
+        const m = box.querySelector(".cl-msg"), vehicle = getVehicle(box), platform = box.querySelector(".ti-plat").value;
+        if (!vehicle) { m.textContent = "Choose a vehicle."; return; }
+        if (!platform) { m.textContent = "Choose a platform."; return; }
+        m.textContent = "Saving…";
+        const { error } = await sb.rpc("set_tie_details", { tie_id: t.id, new_vehicle: vehicle, new_platform: platform, new_summit: box.querySelector(".ti-sum").value });
+        if (error) { m.textContent = /set_tie_details|function/i.test(error.message || "") ? "Saving details isn't switched on yet." : friendly(error); return; }
+        P.forget(); load();
+      };
+    }
+
     async function load() {
       const { data, error } = await sb.from("tie_claims").select("*").order("created_at", { ascending: false });
       if (error) { list.innerHTML = `<p class="cl-dim">Tie requests aren't switched on yet.</p>`; form.hidden = true; return; }
@@ -445,8 +567,10 @@ const HUB_CLAIMS = (function () {
           ${shared ? `<div class="cl-note">Note: ${esc(shared)}</div>` : ""}
           <ul class="ti-rows">${rows.map(t => `
             <li class="s-${t.status}" data-id="${t.id}"><a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
+              <span class="ti-det${detailText(t) ? "" : " none"}">${detailText(t) ? esc(detailText(t)) : t.status === "rejected" ? "" : "No vehicle or platform yet"}</span>
+              ${t.status !== "rejected" ? `<button type="button" class="ti-x ti-ed">${detailText(t) ? "Edit" : "Add details"}</button>` : ""}
               <span class="ti-st">${t.status === "approved" ? "Counted" : STATUS[t.status]}</span>
-              ${t.status !== "pending" ? `<button type="button" class="ti-x" title="Remove from your list">✕</button>` : ""}
+              ${t.status !== "pending" ? `<button type="button" class="ti-x ti-rm" title="Remove from your list">✕</button>` : ""}
               ${t.admin_note && !shared ? `<div class="cl-note">${t.status === "rejected" ? "Reason: " : "Note: "}${esc(t.admin_note)}</div>` : ""}</li>`).join("")}</ul>
         </div>`; }).join("") : `<p class="cl-dim">No tie requests yet.</p>`;
       list.querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
@@ -456,15 +580,30 @@ const HUB_CLAIMS = (function () {
         await sb.from("tie_claims").delete().in("id", ids);
         P.forget(); load();
       });
-      list.querySelectorAll(".ti-x").forEach(b => b.onclick = async () => {
+      list.querySelectorAll(".ti-rm").forEach(b => b.onclick = async () => {
         b.disabled = true;
         await sb.from("tie_claims").delete().in("id", [b.closest("li").dataset.id]);
         P.forget(); load();
+      });
+      list.querySelectorAll(".ti-ed").forEach(b => b.onclick = () => {
+        const li = b.closest("li"); editDetails(li, mine.find(t => String(t.id) === li.dataset.id));
       });
       fillPick();
     }
 
     P.openTies().then(o => { open = (o || []).slice().sort((a, b) => tieLabel(a).localeCompare(tieLabel(b))); fillPick(); });
+    P.vehicles().then(vs => {
+      vOpts = vehicleOptions(vs);
+      const keep = getVehicle(defVeh);
+      defVeh.querySelector(".ti-vsel").innerHTML = vOpts; setVehicle(defVeh, keep);
+      eachList.querySelectorAll(".ti-line").forEach(r => { const v = getVehicle(r); r.querySelector(".ti-vsel").innerHTML = vOpts; setVehicle(r, v); });
+    });
+    // platform: taken from the player's places on the leaderboards when there are any
+    P.platformFor(names.map(P.key)).then(pf => {
+      if (!pf || defPlat.value) return;
+      defPlat.value = pf;
+      const hint = form.querySelector(".ti-hint"); hint.hidden = false; hint.textContent = "From your places on the leaderboards";
+    });
     load();
 
     form.addEventListener("submit", async e => {
@@ -472,18 +611,31 @@ const HUB_CLAIMS = (function () {
       const slugs = selected();
       const name = form.elements.name ? form.elements.name.value : names[0];
       if (!slugs.length) { msg.textContent = "Tick at least one tied record."; return; }
+      const platform = defPlat.value;
+      if (!platform) { msg.textContent = "Choose your platform."; defPlat.focus(); return; }
+      const details = slugs.map(slug => {
+        const row = eachList.querySelector(`.ti-line[data-slug="${CSS.escape(slug)}"]`);
+        return { slug, vehicle: row ? getVehicle(row) : getVehicle(defVeh), summit: row ? row.querySelector(".ti-sum").value : defSum.value };
+      });
+      const missing = details.filter(d => !d.vehicle);
+      if (missing.length) { msg.textContent = missing.length === details.length ? "Choose the vehicle you used." : `Choose a vehicle for ${plural(missing.length, "record", "records")}.`; return; }
       const btn = form.querySelector(".ti-send"); btn.disabled = true; msg.textContent = "Sending…";
       const got = await ev.collect(t => { msg.textContent = t; });
       if (got.error) { btn.disabled = false; msg.textContent = got.error; return; }
       const proof = got.text;
       const request_id = uuid();
-      const rows = slugs.map(slug => { const rec = open.find(x => x.race.slug === slug); return { user_id: user.id, request_id, player_name: name, race_slug: slug, race_label: tieLabel(rec), proof }; });
+      const rows = details.map(d => { const rec = recOf(d.slug); return { user_id: user.id, request_id, player_name: name, race_slug: d.slug, race_label: tieLabel(rec), proof, vehicle: d.vehicle, platform, summit: d.summit }; });
       msg.textContent = "Sending…";
       const { error } = await sb.from("tie_claims").insert(rows);
       btn.disabled = false;
-      if (error) { msg.textContent = error.code === "23505" ? "One of those records was already sent. Refresh and try again." : friendly(error); return; }
-      msg.textContent = rows.length > 1 ? `Sent ${rows.length} tied records. You'll see the answers here.` : "Sent. You'll see the answer here.";
+      if (error) {
+        msg.textContent = error.code === "23505" ? "One of those records was already sent. Refresh and try again."
+          : /vehicle|platform|summit/i.test(error.message || "") ? "Tie details aren't switched on yet (Supabase update needed)." : friendly(error);
+        return;
+      }
+      msg.textContent = rows.length > 1 ? `Sent ${rows.length} tied records. You'll see the answers below.` : "Sent. You'll see the answer below.";
       ev.reset();
+      eachList.innerHTML = "";
       load();
     });
   }
@@ -526,6 +678,7 @@ const HUB_CLAIMS = (function () {
               <li class="s-${t.status}" data-id="${t.id}">
                 <a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
                 ${open.has(t.race_slug) ? "" : `<em class="ti-gone" title="The Big Sheet no longer says Too many ties here">no longer tied</em>`}
+                <span class="ti-det${detailText(t) ? "" : " none"}">${detailText(t) ? esc(detailText(t)) : "no details"}</span>
                 <span class="ti-st">${lab(t.status)}</span>
                 <span class="ti-btns">
                   ${t.status !== "approved" ? `<button type="button" class="ti-ok" data-s="approved" title="Approve">✓</button>` : ""}
@@ -681,5 +834,5 @@ const HUB_CLAIMS = (function () {
     };
   }
 
-  return { mountAccount, adminLink, mountAdmin, mountTies, mountProfileEdit };
+  return { mountAccount, adminLink, mountAdmin, mountTies, tiesLink, mountProfileEdit };
 })();

@@ -168,7 +168,7 @@
         HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user, profile });
         HUB_CLAIMS.adminLink(page.querySelector("#adminBox"), { sb });
         HUB_CLAIMS.mountProfileEdit(page.querySelector("#publicBox"), { sb, user, profile });
-        HUB_CLAIMS.mountTies(page.querySelector("#tiesBox"), { sb, user });
+        HUB_CLAIMS.tiesLink(page.querySelector("#tiesBox"), { sb });
       }
       const saved = page.querySelector(".ac-saved");
       let timer;

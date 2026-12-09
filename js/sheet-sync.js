@@ -178,7 +178,7 @@ const SHEET_SYNC = (function () {
   }
 
   /* Every name on the leaderboards: 1st places from The Big Sheet and places 2-10 from the places
-     sheet -> [{ name, section, event, tab, place }]. Used for claiming names on the account page. */
+     sheet -> [{ name, section, event, tab, place, platform, vehicle }]. Used for claiming names on the account page. */
   function listRecords(rows, tab) {
     const out = [];
     let section = "", cols = null;
@@ -188,12 +188,13 @@ const SHEET_SYNC = (function () {
       const isHeader = (labels.includes("event") || labels.includes("skill")) && labels.includes("owner");
       const title = filled.find(c => /:\s*$/.test(c));
       if (!isHeader && title && filled.length <= 2) { section = title.replace(/:\s*$/, "").trim(); continue; }
-      if (isHeader) { cols = { event: labels.findIndex(l => l === "event" || l === "skill"), owner: labels.indexOf("owner") }; continue; }
+      if (isHeader) { cols = { event: labels.findIndex(l => l === "event" || l === "skill"), owner: labels.indexOf("owner"), platform: labels.indexOf("platform"), vehicle: labels.indexOf("vehicle") }; continue; }
       if (!cols || !section || cols.owner < 0) continue;
       const event = (r[cols.event] || "").replace(/:\s*$/, "").trim(), name = (r[cols.owner] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
       // "Too many ties": nobody named. Kept as an open tie that verified players can request on the account page.
       if (event && /^too many ties$/i.test(name)) out.push({ name: "", open: true, section, event, tab, place: 1 });
-      else if (event && name) out.push({ name, section, event, tab, place: 1 });
+      else if (event && name) out.push({ name, section, event, tab, place: 1,
+        platform: cols.platform >= 0 ? (r[cols.platform] || "").trim() : "", vehicle: cols.vehicle >= 0 ? (r[cols.vehicle] || "").trim() : "" });
     }
     return out;
   }
@@ -202,7 +203,8 @@ const SHEET_SYNC = (function () {
     const big = await Promise.all(tabs.map(t => loadSheet(t).then(d => listRecords(d.rows, t)).catch(() => [])));
     const places = PLACES_SHEET_ID ? await Promise.all(tabs.map(t => loadPlaces(t).then(rows => rows.map(r => {
       const place = parseInt(r[2], 10), name = (r[3] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
-      return place >= 2 && place <= 10 && name ? { name, section: (r[0] || "").trim(), event: (r[1] || "").trim(), tab: t, place } : null;
+      return place >= 2 && place <= 10 && name ? { name, section: (r[0] || "").trim(), event: (r[1] || "").trim(), tab: t, place,
+        platform: (r[4] || "").trim(), vehicle: (r[8] || "").trim() } : null;
     }).filter(Boolean)).catch(() => []))) : [];
     return [].concat(...big, ...places);
   }

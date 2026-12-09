@@ -102,7 +102,12 @@
     const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const seen = new Set();
     const tied = (ties || []).filter(t => (t.race_slug === race.slug || (race.oldSlug && t.race_slug === race.oldSlug)) && !seen.has(t.name_key) && seen.add(t.name_key))
-      .map(t => ({ ...EMPTY, name: t.player_name, carClass: live.carClass || "", time: formatResult(live.time, live.time2), rank: 1, tied: true }));
+      .map(t => {
+        // vehicle, platform and summit come from the tie request ("[DR] Stingray" like the sheets)
+        const m = String(t.vehicle || "").match(/^\s*\[([A-Z]+)\]\s*(.*)$/);
+        return { ...EMPTY, name: t.player_name, car: m ? m[2].trim() : (t.vehicle || "").trim(), carClass: m ? m[1] : (t.vehicle ? "" : live.carClass || ""),
+                 platform: t.platform || "", summit: t.summit || "", time: formatResult(live.time, live.time2), rank: 1, tied: true };
+      });
     if (!tied.length) return board;
     const others = board.slice(1).filter(p => p.name && !seen.has(key(p.name)) && !isOpenTie(p))
       .map((p, i) => ({ ...p, rank: tied.length + i + 1 }));
@@ -242,7 +247,7 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount ? `${players.tieCount} PLAYERS TIED` : esc(top.name)}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount ? `${players.tieCount} ${players.tieCount === 1 ? "PLAYER" : "PLAYERS"} TIED` : esc(top.name)}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
         </div>
         <div class="lb-list">
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
