@@ -1,36 +1,41 @@
 /* Menu sounds, like the game's menus.
    sounds/hover.mp3  – hovering over (or keyboard-focusing) a panel, menu item or button, and each panel
                        that passes while scrolling an events list
-   sounds/select.mp3 – clicking / opening one
+   sounds/select.mp3 – pressing / opening one (plays the moment the mouse button goes down)
    Turned off with the "Sound effects" setting (HUB_SETTINGS.sfx). Browsers only allow sound after the
-   visitor's first click, tap or key press on the page, so hovering before that stays silent. */
+   visitor's first click, tap or key press on the page, so hovering before that stays silent.
+
+   Opening another page: the page cuts to dark (css: html.hub-leaving) and waits while the select sound
+   plays, fading it out just before the page changes. The next page doesn't play it again. Chrome, Edge
+   and Opera have usually loaded that page already from the hover (speculation rules in each page's
+   head), so it appears straight away. */
 (function () {
   const VOLUME = { hover: 0.35, select: 0.45 };
   const HOVER = 'a[href], button, [role="button"], summary, select, .lb-row, .pf-tg';
   const SELECT = 'a[href], button, [role="button"], summary, .pf-tg';
   const SKIP = "p a, input, textarea, [data-nosound]";
+  const LEAVE_MS = 420;          // how long the dark cut lasts before the next page opens
+  const FADE_MS = 120;           // the select sound fades out over the last part of that
 
   const on = () => typeof HUB_SETTINGS === "undefined" || HUB_SETTINGS.get().sfx !== false;
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
 
   let ctx = null;
   const buffers = {};
   function setup() {
-    if (ctx) return;
-    try { ctx = new AC(); } catch (e) { return; }
+    if (ctx || !AC) return;
+    try { ctx = new AC({ latencyHint: "interactive" }); } catch (e) { return; }
     ["hover", "select"].forEach(name =>
       fetch("sounds/" + name + ".mp3").then(r => r.arrayBuffer())
         .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
         .then(buf => { buffers[name] = buf; }).catch(() => {}));
   }
 
-  let lastHover = 0;
-  function play(name, offset = 0) {
+  let lastHover = 0, selectGain = null, selectAt = -1e9;
+  function play(name) {
     if (!on() || !ctx || !buffers[name]) return;
-    if (ctx.state === "suspended") {                     // first click on the page: start as soon as sound is allowed
-      if (name === "select") ctx.resume().then(() => { if (ctx.state === "running") play(name, offset); }).catch(() => {});
-      else ctx.resume().catch(() => {});
+    if (ctx.state === "suspended") {                     // first press on the page: start as soon as sound is allowed
+      ctx.resume().then(() => { if (name === "select" && ctx.state === "running") play(name); }).catch(() => {});
       return;
     }
     if (ctx.state !== "running") return;
@@ -38,39 +43,24 @@
     if (name === "hover") { if (now - lastHover < 45) return; lastHover = now; }
     const src = ctx.createBufferSource(), gain = ctx.createGain();
     src.buffer = buffers[name];
-    if (offset > 0) {                                   // picking up mid-sound: fade in quickly so it doesn't click
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(VOLUME[name], ctx.currentTime + 0.03);
-    } else gain.gain.value = VOLUME[name];
+    gain.gain.value = VOLUME[name];
     src.connect(gain).connect(ctx.destination);
-    src.start(0, offset);
+    src.start();
+    if (name === "select") { selectGain = gain; selectAt = now; }
   }
-
-  /* The select sound is longer than a page change. When a link opens another page, the old page notes
-     when the sound started and the new page plays the rest of it from the same moment.
-     Chrome, Edge and Opera load the next page while you hover (speculation rules in each page's head),
-     so it opens instantly and the sound barely pauses. Firefox and Safari stop it at the page change. */
-  const CARRY = "hub-sfx-carry";
-  function carryOver() {
-    let t = 0;
-    try { t = +sessionStorage.getItem(CARRY) || 0; sessionStorage.removeItem(CARRY); } catch (e) {}
-    if (!t || !on() || !ctx) return;
-    const tries = Date.now() + 1500;
-    (function attempt() {
-      const buf = buffers.select, offset = (Date.now() - t) / 1000;
-      if (!buf || offset >= buf.duration - 0.05 || Date.now() > tries) { if (!buf && Date.now() <= tries) setTimeout(attempt, 30); return; }
-      if (ctx.state !== "running") { ctx.resume().then(() => { if (ctx.state === "running") play("select", (Date.now() - t) / 1000); }).catch(() => {}); return; }
-      play("select", offset);
-    })();
+  function fadeSelect(ms) {
+    if (!selectGain || !ctx) return;
+    const g = selectGain.gain, t = ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + ms / 1000);
   }
   window.HUB_SOUNDS = { play };
 
-  // Load straight away; the first click / tap / key unlocks playback
+  // Load straight away; the first press / tap / key unlocks playback
   setup();
-  if (document.prerendering) document.addEventListener("prerenderingchange", carryOver, { once: true });
-  else carryOver();
   const unlock = () => { if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); };
   ["pointerdown", "keydown", "touchstart"].forEach(t => addEventListener(t, unlock, { capture: true, passive: true }));
+  const clearFlag = () => { try { sessionStorage.removeItem("hub-sfx-carry"); } catch (e) {} };   // (read by the head snippet for the fade-in)
+  if (document.prerendering) document.addEventListener("prerenderingchange", clearFlag, { once: true }); else clearFlag();
 
   const usable = el => el && !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.matches(SKIP);
 
@@ -89,14 +79,20 @@
     if (el && el !== current && usable(el) && el.matches(":focus-visible")) { current = el; play("hover"); }
   });
 
-  /* ---------- select ---------- */
-  document.addEventListener("click", e => {
+  /* ---------- select: on press, so it's heard right away ---------- */
+  let pressed = 0;
+  document.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    const el = e.target.closest(SELECT);
+    if (usable(el)) { play("select"); pressed = performance.now(); }
+  }, true);
+  document.addEventListener("click", e => {               // Enter / Space on the keyboard (no press before it)
+    if (performance.now() - pressed < 1500) return;
     const el = e.target.closest(SELECT);
     if (usable(el)) play("select");
   }, true);
 
-  // Same-tab links to another page: the page cuts to dark (css: html.hub-leaving) and the select sound
-  // keeps going on the next page, which Chrome has usually loaded already from the hover (speculation rules)
+  /* ---------- opening another page ---------- */
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || e.defaultPrevented) return;
@@ -106,9 +102,12 @@
     if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
     if (url.pathname === location.pathname && url.search === location.search) return;   // jump on the same page
     e.preventDefault();
-    try { sessionStorage.setItem(CARRY, String(Date.now())); } catch (e2) {}
+    try { sessionStorage.setItem("hub-sfx-carry", "1"); } catch (e2) {}               // next page: fade in from dark
     document.documentElement.classList.add("hub-leaving");
-    setTimeout(() => { location.href = url.href; }, 150);
+    const pressAge = Math.min(performance.now() - selectAt, LEAVE_MS);                // the sound began at the press
+    const wait = Math.max(150, LEAVE_MS - pressAge);
+    setTimeout(() => fadeSelect(FADE_MS), Math.max(0, wait - FADE_MS));
+    setTimeout(() => { location.href = url.href; }, wait);
   });
   // Coming back with the Back button can show this page exactly as it was left: take the dark cover off
   addEventListener("pageshow", () => document.documentElement.classList.remove("hub-leaving"));
