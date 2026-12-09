@@ -87,6 +87,8 @@
         <div class="pf-btns">
           ${p.youtube ? `<a class="pf-btn pp-yt" href="${esc(p.youtube)}" target="_blank" rel="noopener noreferrer nofollow">YouTube</a>` : ""}
           ${p.twitch ? `<a class="pf-btn pp-tw" href="${esc(p.twitch)}" target="_blank" rel="noopener noreferrer nofollow">Twitch</a>` : ""}
+          ${[["discord", "pp-dc", "Discord"], ["x", "pp-x", "X"], ["instagram", "pp-ig", "Instagram"], ["snapchat", "pp-sc", "Snapchat"]]
+            .filter(([k]) => /^https:\/\//.test(p[k] || "")).map(([k, c, n]) => `<a class="pf-btn ${c}" href="${esc(p[k])}" target="_blank" rel="noopener noreferrer nofollow">${n}</a>`).join("")}
         </div>
       </div>
       <div class="pp-stats">

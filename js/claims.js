@@ -769,6 +769,19 @@ const HUB_CLAIMS = (function () {
   /* ================= Public profile details (account page) ================= */
   const YT = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/[^\s<>"]{1,150}$/i;
   const TW = /^https:\/\/(www\.|m\.)?twitch\.tv\/[A-Za-z0-9_]{1,25}\/?$/i;
+  /* Discord server, X, Instagram, Snapchat: a username ("@name") or a link both work; saved as a clean link.
+     Returns "" for empty, null when it doesn't look right. */
+  const SOCIAL = {
+    discord:   { label: "Discord server", hint: "a server invite, e.g. discord.gg/yourserver",
+                 fix: v => { const m = v.match(/^(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/i) || v.match(/^([A-Za-z0-9-]{2,32})$/); return m ? "https://discord.gg/" + m[1] : null; } },
+    x:         { label: "X (Twitter)", hint: "your @username or x.com link",
+                 fix: v => { const m = v.match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/i) || v.match(/^@?([A-Za-z0-9_]{1,15})$/); return m ? "https://x.com/" + m[1] : null; } },
+    instagram: { label: "Instagram", hint: "your @username or instagram.com link",
+                 fix: v => { const m = v.match(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/@?([A-Za-z0-9._]{1,30})\/?(?:\?.*)?$/i) || v.match(/^@?([A-Za-z0-9._]{1,30})$/); return m ? "https://www.instagram.com/" + m[1] : null; } },
+    snapchat:  { label: "Snapchat", hint: "your username or snapchat.com/add link",
+                 fix: v => { const m = v.match(/^(?:https?:\/\/)?(?:www\.)?snapchat\.com\/add\/([A-Za-z0-9._-]{2,15})\/?(?:\?.*)?$/i) || v.match(/^@?([A-Za-z0-9._-]{2,15})$/); return m ? "https://www.snapchat.com/add/" + m[1] : null; } },
+  };
+  const fixSocial = (k, v) => { v = String(v || "").trim(); return v ? SOCIAL[k].fix(v) : ""; };
   /* Location box: looks like a dropdown, and typing narrows the countries ("pol" → Poland, French Polynesia).
      Arrow keys + Enter pick, Esc closes, a click picks. Empty = not shown. */
   function locationPicker(box, onPick) {
@@ -858,6 +871,8 @@ const HUB_CLAIMS = (function () {
             <input name="youtube" maxlength="180" value="${esc(p.youtube || "")}" placeholder="https://www.youtube.com/@yourchannel"></label>
           <label><span>Twitch <small>optional</small></span>
             <input name="twitch" maxlength="60" value="${esc(p.twitch || "")}" placeholder="https://www.twitch.tv/yourname"></label>
+          ${Object.entries(SOCIAL).map(([k, d]) => `<label><span>${d.label} <small>optional · ${d.hint}</small></span>
+            <input name="${k}" maxlength="120" value="${esc(p[k] || "")}" placeholder="${k === "discord" ? "https://discord.gg/yourserver" : k === "snapchat" ? "yourname" : "@yourname"}" autocomplete="off" spellcheck="false"></label>`).join("")}
           <div class="cl-row"><button type="submit" class="pf-btn">Save profile</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
       </div>`;
@@ -874,9 +889,17 @@ const HUB_CLAIMS = (function () {
       const bio = f.elements.bio.value.trim(), yt = f.elements.youtube.value.trim(), tw = f.elements.twitch.value.trim();
       if (yt && !YT.test(yt)) { msg.textContent = "YouTube needs a full youtube.com link, starting with https://"; return; }
       if (tw && !TW.test(tw)) { msg.textContent = "Twitch needs a link like https://www.twitch.tv/yourname"; return; }
+      const socials = {};
+      for (const k of Object.keys(SOCIAL)) {
+        if (!f.elements[k]) continue;
+        const v = fixSocial(k, f.elements[k].value);
+        if (v === null) { msg.textContent = `${SOCIAL[k].label}: use ${SOCIAL[k].hint}.`; f.elements[k].focus(); return; }
+        f.elements[k].value = v;                                   // show the clean link that gets saved
+        if ((v || null) !== (p[k] || null)) socials[k] = v || null;   // only send what changed
+      }
       const btn = f.querySelector("button"); btn.disabled = true; msg.textContent = "Saving…";
       const location = f.elements.location ? f.elements.location.value || null : undefined;
-      const changes = { display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() };
+      const changes = { display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, ...socials, updated_at: new Date().toISOString() };
       if (location !== undefined && location !== (p.location || null)) changes.location = location;
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
       if (!error && "location" in changes) {
@@ -884,6 +907,8 @@ const HUB_CLAIMS = (function () {
         const line = document.querySelector(".ac-loc"); if (line && window.HUB_LOCLINE) line.innerHTML = window.HUB_LOCLINE(location);   // the flag under your name at the top
       }
       if (error && "location" in changes && /location/i.test(error.message || "")) { msg.textContent = "Location isn't switched on yet (Supabase update needed)."; btn.disabled = false; return; }
+      if (error && Object.keys(socials).length && /discord|instagram|snapchat|"x"|column/i.test(error.message || "")) { msg.textContent = "The new social links aren't switched on yet (Supabase update needed)."; btn.disabled = false; return; }
+      if (!error) Object.assign(p, socials);
       btn.disabled = false;
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
       if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name
