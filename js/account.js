@@ -139,6 +139,7 @@
               <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
               <div class="pf-set"><span>Homepage animations<small>Moving stripes, flag, Live Xtrem lines and video</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Homepage animations"></button></div>
               <div class="pf-set"><span>Discord alerts<small>Your bot DMs you when someone beats one of your verified records</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
+              <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
               <div class="pf-set"><span>Favorite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro"]])}</div>
             </div>
           </section>
