@@ -34,13 +34,15 @@
     slot.className = "hn-acct";
     if (bar) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
 
+    let myPicture = null;   // the player's own uploaded picture (replaces the Discord one everywhere)
     function who(user) {
       const m = (user && user.user_metadata) || {};
       const c = m.custom_claims || {};
       return {
         name: c.global_name || m.full_name || m.name || m.preferred_username || "Player",
         handle: (m.preferred_username || m.user_name || m.name || "").replace(/#0$/, ""),
-        avatar: m.avatar_url || m.picture || ""
+        avatar: myPicture || m.avatar_url || m.picture || "",
+        discordAvatar: m.avatar_url || m.picture || ""
       };
     }
     const avatarHtml = (u, cls) => u.avatar
@@ -72,10 +74,10 @@
       if (error) throw error;
       if (!data) {
         ({ data, error } = await sb.from("profiles").insert({ id: user.id, discord_name: u.name, discord_handle: u.handle,
-          avatar_url: u.avatar, settings: HUB_SETTINGS.get() }).select().single());
+          avatar_url: u.discordAvatar, settings: HUB_SETTINGS.get() }).select().single());
         if (error) throw error;
-      } else if (data.discord_name !== u.name || data.avatar_url !== u.avatar || data.discord_handle !== u.handle) {
-        sb.from("profiles").update({ discord_name: u.name, discord_handle: u.handle, avatar_url: u.avatar }).eq("id", user.id).then(() => {});
+      } else if (data.discord_name !== u.name || data.avatar_url !== u.discordAvatar || data.discord_handle !== u.handle) {
+        sb.from("profiles").update({ discord_name: u.name, discord_handle: u.handle, avatar_url: u.discordAvatar }).eq("id", user.id).then(() => {});
       }
       return data;
     }
@@ -88,6 +90,8 @@
       if (user) {
         try {
           profile = await loadProfile(user);
+          myPicture = profile.avatar_path && typeof HUB_PLAYERS !== "undefined" ? HUB_PLAYERS.pictureUrl(profile.avatar_path) : null;
+          if (myPicture) drawBar(user);
           HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
         } catch (e) { console.warn("Account not loaded", e); }
       }
@@ -96,6 +100,8 @@
       if (page) drawPage(user, profile);
       if (adminPage && typeof HUB_CLAIMS !== "undefined") HUB_CLAIMS.mountAdmin(adminPage, { sb, user, signIn });
     }
+    // for other scripts: the client, and a way to swap the picture in the top bar after an upload
+    window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); } };
     sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") refresh(); });
     refresh();
 
@@ -203,6 +209,8 @@
         try {
           const { data: files } = await sb.storage.from("evidence").list(user.id, { limit: 1000 });
           if (files && files.length) await sb.storage.from("evidence").remove(files.map(f => user.id + "/" + f.name));
+          const { data: pics } = await sb.storage.from("avatars").list(user.id, { limit: 100 });
+          if (pics && pics.length) await sb.storage.from("avatars").remove(pics.map(f => user.id + "/" + f.name));
         } catch (e) {}
         const { error } = await sb.rpc("delete_my_account");
         if (error) return false;

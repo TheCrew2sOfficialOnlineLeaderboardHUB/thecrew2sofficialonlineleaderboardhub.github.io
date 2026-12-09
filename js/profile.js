@@ -9,6 +9,29 @@
   const id = new URLSearchParams(location.search).get("id");
   const notFound = () => { el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
 
+  /* Admin only: take down an uploaded picture (the player goes back to their Discord picture) */
+  async function adminPictureButton(p) {
+    if (!p.avatar_path) return;
+    for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));   // wait for sign-in to load
+    if (!window.HUB_ACCOUNT) return;
+    const sb = HUB_ACCOUNT.sb;
+    const { data: isAdmin } = await sb.rpc("is_admin").catch(() => ({ data: false }));
+    if (!isAdmin) return;
+    const av = el.querySelector(".pf-av");
+    av.insertAdjacentHTML("afterend", `<button type="button" class="pp-takedown">Remove picture</button>`);
+    const b = el.querySelector(".pp-takedown");
+    b.onclick = async () => {
+      if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Click again to remove"; return; }
+      b.disabled = true;
+      const { data: old, error } = await sb.rpc("admin_clear_avatar", { pid: p.id });
+      if (error) { b.textContent = "Couldn't remove it"; return; }
+      if (old) await sb.storage.from("avatars").remove([old]).catch(() => {});
+      P.forget();
+      av.innerHTML = p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase());
+      b.textContent = "Removed ✓";
+    };
+  }
+
   P.profile(id).then(async p => {
     if (!p) return notFound();
     const shown = p.display_name || p.discord_name || (p.names && p.names[0]) || "Player";   // the player's own display name wins
@@ -43,7 +66,7 @@
 
     el.innerHTML = `
       <div class="pf-card">
-        <div class="pf-av">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
+        <div class="pf-av">${P.avatarFor(p) ? `<img src="${esc(P.avatarFor(p))}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
         <div><h1 class="pf-name">${esc(shown)}</h1>
           <div class="pf-sub">Member since ${esc(since)}</div>
           <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
@@ -61,5 +84,6 @@
       ${(p.names || []).map((n, i) => `
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${recs[i].length ? esc([recs[i].filter(r => r.place === 1).length + " WR", recs[i].filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
         <div class="pf-box pp-names">${recs[i].length ? groups(recs[i]) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
+    adminPictureButton(p);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });
 })();

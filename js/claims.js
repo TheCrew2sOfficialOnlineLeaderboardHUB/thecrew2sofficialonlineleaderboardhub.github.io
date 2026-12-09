@@ -142,7 +142,7 @@ const HUB_CLAIMS = (function () {
     el.innerHTML = `
       <div class="pf-h"><h2>Leaderboard names</h2></div>
       <div class="pf-box cl-box">
-        <p class="cl-intro">Claim your in-game name to get your Discord avatar and a <b class="cl-tick">✓</b> next to it on every leaderboard. Each claim is checked by hand before it goes live. An account can have up to 2 names, like a main and an alt.</p>
+        <p class="cl-intro">Claim your in-game name to get your profile picture and a <b class="cl-tick">✓</b> next to it on every leaderboard. Each claim is checked by hand before it goes live. An account can have up to 2 names, like a main and an alt.</p>
         <div class="cl-list"><p class="cl-dim">Loading your names…</p></div>
         <p class="cl-cap" hidden>You've reached the limit of 2 leaderboard names. To claim a different name, unlink one of yours above and the claim box will come back.</p>
         <form class="cl-form" autocomplete="off" novalidate>
@@ -576,6 +576,18 @@ const HUB_CLAIMS = (function () {
         <p class="cl-intro">${isPublic
           ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favorite discipline and the details below."
           : "Your profile becomes public once one of your leaderboard names is verified. Until then nobody else can see it."}</p>
+        <div class="pp-pic">
+          <div class="pp-pic-prev"></div>
+          <div class="pp-pic-act">
+            <div class="ti-pick-h"><span>Profile picture</span><small>shown on your profile, in search and next to your verified names on the leaderboards</small></div>
+            <div class="ev-actions">
+              <label class="ti-addproof pp-pic-up">Upload a picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+              <button type="button" class="ti-addproof pp-pic-reset">Use my Discord picture</button>
+            </div>
+            <small class="ev-hint">PNG, JPG, WEBP or GIF, up to 10 MB. It's cropped to a square and made smaller. Animated GIFs show their first frame.</small>
+            <p class="ev-err pp-pic-msg" aria-live="polite"></p>
+          </div>
+        </div>
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
@@ -589,6 +601,7 @@ const HUB_CLAIMS = (function () {
         </form>
       </div>`;
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
+    wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
     f.addEventListener("submit", async e => {
       e.preventDefault();
       let display = f.elements.display.value.trim().replace(/\s+/g, " ");
@@ -603,6 +616,69 @@ const HUB_CLAIMS = (function () {
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
       if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name
     });
+  }
+
+  /* ================= Profile picture (account page) =================
+     The picture is cropped to a square and shrunk to 256 x 256 in the browser before it's uploaded,
+     so it's small and quick to load on the leaderboards. Without one, the Discord picture is used. */
+  function wirePicture(box, { sb, user, p }) {
+    const prev = box.querySelector(".pp-pic-prev"), msg = box.querySelector(".pp-pic-msg");
+    const up = box.querySelector("input[type=file]"), reset = box.querySelector(".pp-pic-reset");
+    const initials = esc((p.display_name || p.discord_name || "?").slice(0, 2).toUpperCase());
+    const draw = () => {
+      const url = P.avatarFor(p);
+      prev.innerHTML = url ? `<img src="${esc(url)}" alt="Your picture" referrerpolicy="no-referrer">` : `<i>${initials}</i>`;
+      reset.hidden = !p.avatar_path;
+      // the big picture at the top of the account page and the top bar
+      const big = document.querySelector(".pf-card .pf-av");
+      if (big) big.innerHTML = url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer">` : initials;
+      if (window.HUB_ACCOUNT) HUB_ACCOUNT.setPicture(p.avatar_path ? url : null, user);
+    };
+    draw();
+
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), src = URL.createObjectURL(file);
+        img.onload = () => {
+          const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
+          c.width = c.height = 256;
+          const g = c.getContext("2d");
+          g.imageSmoothingQuality = "high";
+          g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+          URL.revokeObjectURL(src);
+          c.toBlob(b => b && b.type === "image/webp" ? resolve(b) : c.toBlob(j => j ? resolve(j) : reject(new Error("no image")), "image/jpeg", 0.9), "image/webp", 0.88);
+        };
+        img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("unreadable")); };
+        img.src = src;
+      });
+    }
+    async function setPath(path) {
+      const old = p.avatar_path;
+      const { error } = await sb.from("profiles").update({ avatar_path: path, updated_at: new Date().toISOString() }).eq("id", user.id);
+      if (error) return false;
+      p.avatar_path = path;
+      if (old && old !== path) sb.storage.from("avatars").remove([old]).catch(() => {});   // tidy up the old file
+      P.forget(); draw();
+      return true;
+    }
+
+    up.onchange = async () => {
+      const file = up.files[0]; up.value = "";
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { msg.textContent = "Use a PNG, JPG, WEBP or GIF picture."; return; }
+      if (file.size > 10 * 1048576) { msg.textContent = "That picture is bigger than 10 MB. Try a smaller one."; return; }
+      msg.textContent = "Uploading…";
+      let blob;
+      try { blob = await shrink(file); } catch (e) { msg.textContent = "Couldn't read that picture. Try another one."; return; }
+      const path = `${user.id}/${Date.now()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+      const { error } = await sb.storage.from("avatars").upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: "31536000" });
+      if (error) { msg.textContent = "Couldn't upload it. Try again."; return; }
+      msg.textContent = (await setPath(path)) ? "Saved ✓ It can take a few minutes to show on the leaderboards." : "Couldn't save it. Try again.";
+    };
+    reset.onclick = async () => {
+      msg.textContent = "Saving…";
+      msg.textContent = (await setPath(null)) ? "Back to your Discord picture ✓" : "Couldn't save it. Try again.";
+    };
   }
 
   return { mountAccount, adminLink, mountAdmin, mountTies, mountProfileEdit };

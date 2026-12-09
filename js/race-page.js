@@ -87,8 +87,7 @@
     const add = p => { const k = key(p.name); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
     former.forEach(f => add({ ...EMPTY, ...f, time: formatResult(f.time, f.time2) }));
     board.slice(1).forEach(add);
-    const secs = t => { const m = String(t || "").match(/^(\d+):(\d+(?:\.\d+)?)$/); return m ? +m[1] * 60 + +m[2] : NaN; };
-    if (list.length > 1 && list.every(p => !isNaN(secs(p.time)))) list.sort((a, b) => secs(a.time) - secs(b.time));
+    // keep the 2-10 sheet's own order: never re-sort it
     while (list.length < PLACES - 1) list.push({ ...EMPTY });
     return [board[0] || { ...EMPTY }, ...list.slice(0, PLACES - 1)];
   }
@@ -143,7 +142,7 @@
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}">
-        <div class="lb-avatar"><img src="${esc((l && l.avatar_url) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && l.avatar_url ? ' referrerpolicy="no-referrer"' : ""}></div>
+        <div class="lb-avatar"><img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}></div>
         <div class="lb-plate">
           <span class="lb-rank">${i + 1}</span>
           <span class="lb-player">
