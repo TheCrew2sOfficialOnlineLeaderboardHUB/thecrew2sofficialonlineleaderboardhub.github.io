@@ -137,8 +137,11 @@
     const b = document.querySelector(".lb-share");
     if (!b || b.dataset.wired) return;
     b.dataset.wired = "1";
+    // Use the preview page (r/) when it exists; until the Record watch job has made it, share this page instead
+    const preview = new URL("r/" + race.slug + ".html", location.href).href;
+    let url = location.href.split("#")[0];
+    fetch(preview, { method: "HEAD", cache: "no-store" }).then(r => { if (r.ok) url = preview; }).catch(() => {});
     b.onclick = async () => {
-      const url = new URL("r/" + race.slug + ".html", location.href).href;
       const title = (race.sheetEvent || race.name) + " · The Crew 2 world record";
       try {
         if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, url }); return; }
