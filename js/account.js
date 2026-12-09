@@ -119,10 +119,14 @@
     // "🇺🇸 United States · " under the name (empty when no location is set); claims.js updates it after saving
     const locLine = code => code && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(code) ? `${HUB_FLAGS.html(code)} ${esc(HUB_FLAGS.name(code))} ·` : "";
     window.HUB_LOCLINE = locLine;
+    // "Is this you? Claim it" on a leaderboard links here with ?claim=NAME: kept through the Discord sign-in
+    const claimWant = new URLSearchParams(location.search).get("claim");
+    if (claimWant) try { sessionStorage.setItem("hub-claim", claimWant.slice(0, 40)); } catch (e) {}
     function drawPage(user, profile) {
       if (!user) {
+        let pending = ""; try { pending = sessionStorage.getItem("hub-claim") || ""; } catch (e) {}
         page.innerHTML = `<div class="ac-box ac-signin">
-          <h2>Sign in with Discord</h2>
+          <h2>${pending ? `Sign in to claim ${esc(pending)}` : "Sign in with Discord"}</h2>
           <p>Create your Leaderboard HUB account in one click with your Discord account. No new password, and your settings follow you to every device.</p>
           <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button>
           <p class="ac-small">We only keep your Discord name, avatar, your settings and any leaderboard names you claim. <a href="privacy.html">Privacy</a></p></div>`;
@@ -138,13 +142,15 @@
           <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.name.slice(0, 2).toUpperCase())}</div>
           <div><h1 class="pf-name">${esc(u.name)}</h1>
             <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · <span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
-            <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div></div>
+            <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div>
+            <div class="hb-row" id="acBadges" hidden></div></div>
           <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
         </div>
         <div class="ac-cols">
           <section>
             <div id="publicBox"></div>
             <div id="claimsBox"></div>
+            <div id="hitBox"></div>
             <div id="tiesBox"></div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
@@ -172,6 +178,11 @@
         HUB_CLAIMS.adminLink(page.querySelector("#adminBox"), { sb });
         HUB_CLAIMS.mountProfileEdit(page.querySelector("#publicBox"), { sb, user, profile });
         HUB_CLAIMS.tiesLink(page.querySelector("#tiesBox"), { sb });
+        if (typeof HUB_ACHIEVE !== "undefined") {
+          HUB_ACHIEVE.mountHitList(page.querySelector("#hitBox"), { sb });
+          sb.from("claims").select("player_name").eq("status", "approved").then(({ data }) =>
+            HUB_ACHIEVE.mountBadges(page.querySelector("#acBadges"), (data || []).map(c => c.player_name)));
+        }
       }
       const saved = page.querySelector(".ac-saved");
       let timer;

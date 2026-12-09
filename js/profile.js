@@ -83,6 +83,7 @@
         <div><h1 class="pf-name">${esc(shown)}</h1>
           <div class="pf-sub">${p.location && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(p.location) ? `${HUB_FLAGS.html(p.location)} ${esc(HUB_FLAGS.name(p.location))} · ` : ""}Member since ${esc(since)}</div>
           <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
+          <div class="hb-row" id="ppBadges" hidden></div>
           ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>
         <div class="pf-btns">
           ${p.youtube ? `<a class="pf-btn pp-yt" href="${esc(p.youtube)}" target="_blank" rel="noopener noreferrer nofollow">YouTube</a>` : ""}
@@ -100,5 +101,6 @@
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
         <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
     adminPictureButton(p);
+    if (typeof HUB_ACHIEVE !== "undefined") HUB_ACHIEVE.mountBadges(el.querySelector("#ppBadges"), p.names || []);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });
 })();

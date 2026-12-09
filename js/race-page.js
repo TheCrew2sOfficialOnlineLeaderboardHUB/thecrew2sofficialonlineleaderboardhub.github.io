@@ -143,8 +143,11 @@
   }
 
   /* Names linked to a Discord account (approved claims): their avatar and a check mark */
-  let LINKS = new Map(), lastBoard = null;
+  let LINKS = new Map(), lastBoard = null, linksReady = false;
   const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.key(p.name)) : null;
+  /* "Is this you?" on names nobody has verified yet: links to the account page with the name filled in */
+  const claimPrompt = (p, l) => !linksReady || l || !p.name || p.tied || /\/|^too many ties$/i.test(p.name) ? ""
+    : `<a class="lb-claim" href="account.html?claim=${encodeURIComponent(p.name)}" title="Claim this name on your account">Is this you? <b>Claim it</b></a>`;
   const verifiedMark = l => l ? `<span class="lb-verified" title="Verified player${l.discord_name ? " · Discord: " + esc(l.discord_name) : ""}" aria-label="Verified player">✓</span>` : "";
 
   /* Points races: The Big Sheet writes "54,021PTS" but the 2-10 sheet just "50,759". A race counts as
@@ -228,7 +231,7 @@
         <div class="lb-plate">
           <span class="lb-rank">${p.rank || i + 1}</span>
           <span class="lb-player">
-            <span class="lb-name">${l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "lb-flag") : ""}${p.name ? (l && l.user_id ? `<a class="lb-profile" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile">${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}</span>
+            <span class="lb-name">${l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "lb-flag") : ""}${p.name ? (l && l.user_id ? `<a class="lb-profile" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile">${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}${claimPrompt(p, l)}</span>
             <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
@@ -292,7 +295,7 @@
 
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
-  if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.linked().then(m => { if (m.size) { LINKS = m; render(lastBoard); } });
+  if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.linked().then(m => { LINKS = m; linksReady = true; if (lastBoard) render(lastBoard); });
   if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
     const tab = D.tab || "Events";
     // Places 2-10 from the places sheet (when set up) replace the ones saved in js/races.js

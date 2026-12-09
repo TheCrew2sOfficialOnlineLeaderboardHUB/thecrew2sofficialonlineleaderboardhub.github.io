@@ -183,6 +183,15 @@ const HUB_CLAIMS = (function () {
       return true;
     }
     input.addEventListener("input", check);
+    // arriving from "Is this you? Claim it" on a leaderboard: fill in that name and bring the box into view
+    let wanted = ""; try { wanted = sessionStorage.getItem("hub-claim") || ""; sessionStorage.removeItem("hub-claim"); } catch (e) {}
+    if (wanted) setTimeout(() => {
+      if (form.hidden || form.closest("[hidden]")) return;            // already at 2 names
+      input.value = wanted; check(); setTimeout(() => { if (input.value === wanted) check(); }, 1500);   // again once the name list has loaded
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      input.focus({ preventScroll: true });
+      if (history.replaceState) history.replaceState(null, "", location.pathname);
+    }, 400);
 
     form.addEventListener("submit", async e => {
       e.preventDefault();
