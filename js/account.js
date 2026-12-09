@@ -116,6 +116,9 @@
     refresh();
 
     /* ---------- account page ---------- */
+    // "🇺🇸 United States · " under the name (empty when no location is set); claims.js updates it after saving
+    const locLine = code => code && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(code) ? `${HUB_FLAGS.html(code)} ${esc(HUB_FLAGS.name(code))} ·` : "";
+    window.HUB_LOCLINE = locLine;
     function drawPage(user, profile) {
       if (!user) {
         page.innerHTML = `<div class="ac-box ac-signin">
@@ -134,7 +137,7 @@
         <div class="pf-card">
           <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.name.slice(0, 2).toUpperCase())}</div>
           <div><h1 class="pf-name">${esc(u.name)}</h1>
-            <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · Member since ${esc(since)}</div>
+            <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · <span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
             <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div></div>
           <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
         </div>

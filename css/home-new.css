@@ -855,7 +855,7 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
 .rk-r.top2{border-left-color:#c9d1d8;background:linear-gradient(90deg,rgba(201,209,216,.12),#1b1e21 45%)}.rk-r.top2 .rk-rank{color:#dfe5ea}
 .rk-r.top3{border-left-color:#d08b4f;background:linear-gradient(90deg,rgba(208,139,79,.14),#1b1e21 45%)}.rk-r.top3 .rk-rank{color:#e3a36b}
 .rk-p{display:flex;align-items:center;gap:12px;min-width:0}
-.rk-p img,.rk-p i{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:#2b2f33;display:flex;align-items:center;justify-content:center;font:700 15px/1 'Montserrat',sans-serif;font-style:normal;color:#8a9096}
+.rk-p>img,.rk-p>i{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:#2b2f33;display:flex;align-items:center;justify-content:center;font:700 15px/1 'Montserrat',sans-serif;font-style:normal;color:#8a9096}
 .rk-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font:600 17px/1.2 'Inter',sans-serif}
 .rk-n a{color:#fff;text-decoration:none}.rk-n a:hover{text-decoration:underline}
 .rk-n small{margin-left:8px;color:#8a9096;font-size:12px;font-weight:600}
@@ -870,7 +870,7 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
   .rk-r{padding:7px 8px;min-height:48px}
   .rk-rank{font-size:22px}.rk-wr{font-size:24px}.rk-top{font-size:15px}
   .rk-head{font-size:9px;padding:0 8px 4px}
-  .rk-p{gap:8px}.rk-p img,.rk-p i{width:30px;height:30px}
+  .rk-p{gap:8px}.rk-p>img,.rk-p>i{width:30px;height:30px}
   .rk-n{font-size:15px}.rk-n small{display:none}
   .rk-chips button{padding:9px 10px;font-size:11px}
   .rk-search{min-width:0;flex:1 1 100%}
@@ -958,3 +958,4 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .loc-list li.on,.loc-list li[data-i]:hover{background:#2a2e33;color:#fff}
 .loc-list li[aria-selected=true]{box-shadow:inset 3px 0 0 #ffcf1a}
 .loc-list li.empty{color:#8a9096;cursor:default}
+.pf-sub .ac-loc .flag{font-size:14px}

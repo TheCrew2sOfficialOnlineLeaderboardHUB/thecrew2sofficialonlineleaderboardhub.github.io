@@ -879,7 +879,10 @@ const HUB_CLAIMS = (function () {
       const changes = { display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, updated_at: new Date().toISOString() };
       if (location !== undefined && location !== (p.location || null)) changes.location = location;
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
-      if (!error && "location" in changes) { p.location = location; if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.forget(); }
+      if (!error && "location" in changes) {
+        p.location = location; if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.forget();
+        const line = document.querySelector(".ac-loc"); if (line && window.HUB_LOCLINE) line.innerHTML = window.HUB_LOCLINE(location);   // the flag under your name at the top
+      }
       if (error && "location" in changes && /location/i.test(error.message || "")) { msg.textContent = "Location isn't switched on yet (Supabase update needed)."; btn.disabled = false; return; }
       btn.disabled = false;
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
