@@ -2685,18 +2685,18 @@
   }
  },
  "street-escape-big-sur": {
-  "time": "36,042",
-  "holder": "Babba-",
+  "time": "36,555",
+  "holder": "EMCDUD_YT",
   "platform": "PC",
   "car": "Stingray",
-  "link": "https://youtu.be/r038tgAMWgI?si=0j6-7CbLCNfO9Jt2",
+  "link": "https://youtu.be/NdL4cJoLDZo?is=-BS6zM8FK2aFdJg8",
   "full": {
-   "time": "36,042",
-   "time2": "32,957",
+   "time": "36,555",
+   "time2": "33,426",
    "car": "Stingray",
    "carClass": "DR",
    "summit": "No",
-   "assisted": false
+   "assisted": true
   }
  },
  "street-escape-new-orleans": {
