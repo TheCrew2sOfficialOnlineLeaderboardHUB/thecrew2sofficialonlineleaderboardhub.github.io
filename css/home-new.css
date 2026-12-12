@@ -1038,3 +1038,21 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
   .ti-line{grid-template-columns:1fr 1fr}.ti-line .ti-line-n{grid-column:1/-1}.ti-line .ti-veh{grid-column:1/-1;grid-row:auto}
   .ti-line-h{display:none}
 }
+/* tie requests: type-to-narrow vehicle box (uses the location list styles) */
+.vcb{position:relative;display:block;flex:1;min-width:0}
+.ti-vin{width:100%;box-sizing:border-box;background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 34px 9px 10px;font:500 14px/1.2 'Inter',sans-serif}
+.ti-vin:focus{outline:none;border-color:#ffcf1a}
+.vlist{max-height:300px}
+.vlist li.vgrp{cursor:default;padding:8px 12px 4px;color:#8a9096;font:700 10.5px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em;background:none!important}
+.vlist .vcls{display:inline-block;min-width:26px;padding:3px 4px;text-align:center;background:#2b2f33;color:#ffcf1a;font:800 10.5px/1 'Montserrat',sans-serif}
+.vlist li.vfree{color:#ffcf1a;font-style:italic}
+/* top bar: the section you're in (js/site.js) */
+.hn-nav a.on { opacity: 1; border-color: var(--c); }
+.hn-brand { align-self: stretch; border-bottom: 3px solid transparent; border-top: 3px solid transparent; box-sizing: border-box; }
+.hn-brand.on { border-bottom-color: #ffcf1a; }
+.hn-top a.here { cursor: default; }
+.foot-logo{display:flex;flex:none}.foot-logo:hover img{opacity:1}
+@media (min-width: 901px) {
+  .hn-top.t6 .hn-nav a[href="credits.html"]:not(.on) { display: none; }
+  .hn-top.t7 .search { min-width: 112px; }
+}

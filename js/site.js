@@ -170,7 +170,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
 (function () {
   const top = document.querySelector(".hn-top"), wrap = top && top.querySelector(".wrap");
   if (!wrap) return;
-  const steps = ["t1", "t2", "t3", "t4", "t5"];
+  const steps = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"];   // t6 hides CREDITS (it's in the menu too), t7 narrows the search box
   function fitHeader() {
     top.classList.remove(...steps);
     if (innerWidth <= 900) return;
@@ -185,4 +185,44 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
   new MutationObserver(soon).observe(wrap, { childList: true, subtree: true, characterData: true });
   soon();
+})();
+
+/* Top bar: the section you're in is shown as selected (the logo on the homepage). The link to the page
+   you're already on can't be clicked: no reload, no sound, so tapping it fast doesn't cut sounds off. */
+(function () {
+  const nav = document.querySelector(".hn-nav"), brand = document.querySelector(".hn-brand");
+  if (!nav && !brand) return;
+  const file = location.pathname.split("/").pop() || "index.html";
+  const here = file + location.search;
+  let page = here;
+  // a leaderboard belongs to the section of its discipline (or its boss page)
+  if (file === "race.html" && typeof RACES !== "undefined") {
+    const slug = new URLSearchParams(location.search).get("race");
+    const r = RACES.find(x => x.slug === slug || x.oldSlug === slug);
+    if (r) {
+      const D = DISCIPLINES[r.discipline] || {};
+      const boss = MENU.find(m => m.boss && m.boss[1] === "race.html?race=" + r.slug);
+      page = boss ? boss.boss[1] : D.eventsPage || here;
+    }
+  }
+  const group = MENU.find(m => [m.url, m.skills, m.boss && m.boss[1], ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(page));
+  const selected = file === "index.html" ? brand
+    : file === "rankings.html" ? nav && nav.querySelector('a[href="rankings.html"]')
+    : file === "credits.html" ? nav && nav.querySelector('a[href="credits.html"]')
+    : group && nav ? nav.querySelector(`a[href="${group.url}"]`) : null;
+  if (selected) { selected.classList.add("on"); }
+  // the link to this exact page: selected and not clickable
+  const same = a => { const u = new URL(a.href, location.href); const f = u.pathname.split("/").pop() || "index.html"; return f + u.search === here; };
+  [brand, ...(nav ? nav.querySelectorAll("a") : [])].forEach(a => {
+    if (a && same(a)) { a.setAttribute("aria-current", "page"); a.setAttribute("aria-disabled", "true"); a.dataset.nosound = ""; a.classList.add("here"); }
+  });
+  const block = e => {
+    const a = e.target.closest && e.target.closest('.hn-top a[aria-current="page"]');
+    if (!a) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    // already on this page: the logo (or section) just brings you back to the top of it
+    if (e.type === "click" && scrollY > 0) scrollTo({ top: 0, behavior: "smooth" });
+  };
+  addEventListener("pointerdown", block, true);
+  addEventListener("click", block, true);
 })();
