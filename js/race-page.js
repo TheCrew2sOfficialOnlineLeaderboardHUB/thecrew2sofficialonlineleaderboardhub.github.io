@@ -37,7 +37,7 @@
     const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const mid = cameFromBosses ? ["Bosses", "bosses.html"] : [D.tab === "Skills" ? race.name.replace(/\s*\d+$/, "") + "s" : D.label + " Events", D.eventsPage];
     if (D.boss && !cameFromBosses) mid[0] = { "street-race.html": "Street Racing", "offroad.html": "Offroad", "freestyle.html": "Freestyle", "pro-racing.html": "Pro Racing", "live-xtrem-events.html": "Live Xtrem" }[D.eventsPage] || D.label;
-    crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${mid[1]}">${esc2(mid[0])}</a><span>›</span>${esc2(race.name)}`;
+    crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${mid[1]}">${esc2(mid[0])}</a><span>›</span>${esc2(race.sheetEvent || race.name)}`;   // the real event / skill name, not "Street Race 1"
   }
   // discipline colour for the corners and the badge (Street yellow unless set)
   const root = document.documentElement.style;
@@ -269,7 +269,7 @@
 
     intro.keep();
     box.innerHTML = `
-    <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.name)} leaderboard">
+    <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.sheetEvent || race.name)} leaderboard">
       <div class="lb-body">
         <div class="lb-heading">
           <div class="lb-big">LEADERBOARDS<button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button></div>
