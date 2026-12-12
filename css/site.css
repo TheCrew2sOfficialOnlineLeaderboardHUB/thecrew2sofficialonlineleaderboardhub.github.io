@@ -793,3 +793,7 @@ html.hub-arriving::after { animation: hubCoverOut .26s ease-in .04s both; }
 .lb-name .lb-claim { opacity: 1; pointer-events: auto; white-space: nowrap; }
 .lb-name.short .lb-claim span { display: none; }
 .lb-name.short .lb-claim { margin-left: .45em; }
+.lb-car { text-overflow: clip; }
+.lb-car.wrap { white-space: normal; line-height: 1.05; }
+.lb-car .lb-carname { flex-shrink: 0; overflow: visible; text-overflow: clip; }
+.lb-car.wrap .lb-carname { flex-shrink: 1; white-space: normal; }

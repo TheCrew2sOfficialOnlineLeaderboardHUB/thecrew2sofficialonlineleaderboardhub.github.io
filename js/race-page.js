@@ -211,7 +211,16 @@
       const base = parseFloat(getComputedStyle(el).fontSize);
       let size = base;
       while (over(el) && size > base * 0.65) { size -= base * 0.035; el.style.fontSize = size.toFixed(2) + "px"; }
-      if (over(el)) el.classList.add("wrap");
+      if (over(el)) { el.classList.add("wrap"); el.style.fontSize = (base * 0.8).toFixed(2) + "px"; }   // two lines at a readable size
+    });
+    // vehicle names too ("LP 570-4 Superleggera"): smaller font first, a second line only if it's really long
+    box.querySelectorAll(".lb-car").forEach(el => {
+      el.style.fontSize = ""; el.classList.remove("wrap");
+      if (!over(el)) return;
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      let size = base;
+      while (over(el) && size > base * 0.65) { size -= base * 0.035; el.style.fontSize = size.toFixed(2) + "px"; }
+      if (over(el)) { el.classList.add("wrap"); el.style.fontSize = (base * 0.8).toFixed(2) + "px"; }   // two lines at a readable size
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitNames());
