@@ -30,11 +30,24 @@
   const q = new URLSearchParams(location.search);
   let group = GROUPS.some(g => g.key === q.get("d")) ? q.get("d") : "all";
   let kind = KINDS.some(k => k[0] === q.get("k")) ? q.get("k") : "all";
-  let search = "", shown = PAGE, entries = [], linked = new Map();
+  // which records: the main leaderboards (The Big Sheet + places 2-10) or the solo sheet (?s=solo)
+  const SOURCES = [["main", "Main"], ["solo", "Solo"]];
+  let source = q.get("s") === "solo" ? "solo" : "main";
+  let search = "", shown = PAGE, entries = [], linked = new Map(), mainEntries = null, soloEntries = null, soloFailed = false;
 
   el.innerHTML = `<div class="rk-loading">Counting every record…</div>`;
-  Promise.all([P.all(), P.linked()]).then(([all, l]) => { entries = all.filter(e => e.race); linked = l; draw(); })
-    .catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load the rankings</h2><p>Refresh the page to try again.</p></div>`; });
+  function load() {
+    const want = source;
+    const have = want === "solo" ? soloEntries : mainEntries;
+    if (have) { entries = have; draw(); return; }
+    el.innerHTML = `<div class="rk-loading">Counting every ${want === "solo" ? "solo " : ""}record…</div>`;
+    Promise.all([want === "solo" ? P.solo() : P.all(), P.linked()]).then(([all, l]) => {
+      const list = all.filter(e => e.race); linked = l;
+      if (want === "solo") { soloEntries = list; soloFailed = !all.length; } else mainEntries = list;
+      if (source === want) { entries = list; draw(); }
+    }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load the rankings</h2><p>Refresh the page to try again.</p></div>`; });
+  }
+  load();
 
   function table() {
     const list = entries.filter(e => (group === "all" || groupOf[e.race.discipline] === group)
@@ -90,12 +103,14 @@
         <div class="rk-chips" role="tablist" aria-label="Discipline">${GROUPS.map(g =>
           `<button type="button" data-g="${g.key}" class="${g.key === group ? "on" : ""}" style="--c:${g.color}">${g.name}</button>`).join("")}</div>
         <div class="rk-row2">
+          <div class="rk-kinds rk-src" aria-label="Records">${SOURCES.map(([k, n]) => `<button type="button" data-s="${k}" class="${k === source ? "on" : ""}">${n}</button>`).join("")}</div>
           <div class="rk-kinds">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === kind ? "on" : ""}">${n}</button>`).join("")}</div>
           <input class="rk-search" type="search" placeholder="Find a player" value="${esc(search)}" aria-label="Find a player">
         </div>
       </div>
-      <p class="rk-sum">${all.length} players · ${totalWr} world records${group === "all" ? "" : " in " + G.name}${kind === "all" ? "" : " · " + (kind === "events" ? "events only" : "skills only")}</p>
-      <div class="rk-table" role="table">
+      <p class="rk-sum">${source === "solo" ? "Solo · " : ""}${all.length} players · ${totalWr} ${source === "solo" ? "solo " : ""}world records${group === "all" ? "" : " in " + G.name}${kind === "all" ? "" : " · " + (kind === "events" ? "events only" : "skills only")}</p>
+      ${source === "solo" && soloFailed ? `<p class="cl-dim">The solo sheet couldn't be read. It needs to be shared as "Anyone with the link can view".</p>` : ""}
+      <div class="rk-table${source === "solo" ? " rk-solo" : ""}" role="table">
         <div class="rk-head" role="row"><span>#</span><span>Player</span><span>World records</span><span>Top 10</span></div>
         ${rows.slice(0, shown).map(r => {
           const l = linked.get(r.lead), pic = l && P.avatarFor(l);
@@ -111,9 +126,10 @@
           </div>`; }).join("") || `<p class="cl-dim rk-none">No players found.</p>`}
       </div>
       ${rows.length > shown ? `<button type="button" class="rk-more">Show more (${rows.length - shown} left)</button>` : ""}
-      <p class="rk-note">Ranked by world records, then by other places in the top 10. Ties count for every player in them. Names linked to one account are counted together, once per race. ✓ = verified player.</p>`;
+      <p class="rk-note">${source === "solo" ? "Solo: world records from the solo leaderboards sheet." : "Ranked by world records, then by other places in the top 10."} Ties count for every player in them. Names linked to one account are counted together, once per race. ✓ = verified player.</p>`;
     el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { group = b.dataset.g; shown = PAGE; remember(); draw(); });
     el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; shown = PAGE; remember(); draw(); });
+    el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { if (source === b.dataset.s) return; source = b.dataset.s; shown = PAGE; remember(); load(); });
     const box = el.querySelector(".rk-search");
     box.oninput = () => { search = box.value; shown = PAGE; draw(); const n = el.querySelector(".rk-search"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
     const more = el.querySelector(".rk-more"); if (more) more.onclick = () => { shown += PAGE; draw(); };
@@ -122,6 +138,7 @@
     const u = new URL(location.href);
     group === "all" ? u.searchParams.delete("d") : u.searchParams.set("d", group);
     kind === "all" ? u.searchParams.delete("k") : u.searchParams.set("k", kind);
+    source === "main" ? u.searchParams.delete("s") : u.searchParams.set("s", source);
     history.replaceState(null, "", u);
   }
 })();

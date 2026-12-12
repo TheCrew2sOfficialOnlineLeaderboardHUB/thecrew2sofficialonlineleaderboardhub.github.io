@@ -991,3 +991,11 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .hl-more{justify-self:start}
 @media (max-width:620px){.hl-r{grid-template-columns:30px minmax(0,1fr) 92px;gap:8px}.hl-you{display:none}.hl-place{font-size:20px}}
 .pf-card>div{min-width:0}
+/* rankings: Main / Solo records switch */
+.rk-row2{justify-content:flex-start}
+.rk-row2 .rk-search{margin-left:auto}
+.rk-src{padding-right:10px;margin-right:4px;border-right:1px solid #33383d}
+.rk-src button[data-s=solo].on{background:#29cbf2;color:#111}
+.rk-solo .rk-head,.rk-solo .rk-r{grid-template-columns:64px minmax(0,1fr) 140px}
+.rk-solo .rk-head span:nth-child(4),.rk-solo .rk-top{display:none}
+@media (max-width:520px){.rk-solo .rk-head,.rk-solo .rk-r{grid-template-columns:38px minmax(0,1fr) 54px}.rk-row2 .rk-search{margin-left:0;width:100%}}

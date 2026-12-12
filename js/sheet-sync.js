@@ -211,6 +211,36 @@ const SHEET_SYNC = (function () {
     return [].concat(...big, ...places);
   }
 
-  return { getRecord, getPlaces, getAllNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  /* ---------- Solo records: "The Crew 2 | The Official Solo Leaderboards" ----------
+     Same layout as The Big Sheet (Events and Skills tabs). Must be shared as "Anyone with the link can view".
+     Only 1st places (there is no 2-10 sheet for solo). -> same entries as getAllNames, with solo: true */
+  const SOLO_SHEET_ID = "1WphhQEUO7RuQBVoo__jvQ0Au7QhKO0XYxkb96rercxU";
+  async function loadSolo(tab) {
+    const KEY = "tc2-solo-v1-" + tab;
+    try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && Date.now() - c.t < CACHE_MS) return c.rows; } catch (e) {}
+    let rows = null;
+    if (API_KEY) {
+      try {
+        const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SOLO_SHEET_ID}/values/${encodeURIComponent(tab)}?key=${encodeURIComponent(API_KEY)}`, { cache: "no-store" });
+        if (res.ok) rows = ((await res.json()).values || []).map(r => r.map(v => v == null ? "" : String(v)));
+        else console.warn("Solo sheet: Sheets API answered " + res.status + "; trying CSV.");
+      } catch (e) { console.warn("Solo sheet: Sheets API unreachable; trying CSV.", e); }
+    }
+    if (!rows) {
+      const res = await fetch(`https://docs.google.com/spreadsheets/d/${SOLO_SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(tab)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Solo sheet download failed: " + res.status);
+      rows = parseCSV(await res.text());
+    }
+    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
+    return rows;
+  }
+  let soloP = null;
+  function getSoloNames() {
+    if (!soloP) soloP = Promise.all(["Events", "Skills"].map(t => loadSolo(t).then(rows => listRecords(rows, t)).catch(e => { console.warn(e); return []; })))
+      .then(parts => [].concat(...parts).map(e => ({ ...e, solo: true })));
+    return soloP;
+  }
+
+  return { getRecord, getPlaces, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;

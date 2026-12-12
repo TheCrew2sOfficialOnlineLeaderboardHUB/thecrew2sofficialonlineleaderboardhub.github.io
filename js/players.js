@@ -52,14 +52,35 @@ const HUB_PLAYERS = (function () {
      added back as tied world records for that player (only while the sheet still says "Too many ties"). */
   let allP = null, openP = null;
   function openTies() { all(); return openP; }
-  function all() {
-    if (allP) return allP;
-    const norm = s => String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " ");
-    const byEvent = new Map();
+  const normEv = s => String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " ");
+  let byEventMap = null;
+  const byEventGet = () => {
+    if (byEventMap) return byEventMap;
+    byEventMap = new Map();
     (typeof RACES !== "undefined" ? RACES : []).forEach(r => {
       const D = DISCIPLINES[r.discipline];
-      if (D && r.sheetEvent) byEvent.set([D.tab || "Events", norm(D.section), norm(r.sheetEvent)].join("|"), r);
+      if (D && r.sheetEvent) byEventMap.set([D.tab || "Events", normEv(D.section), normEv(r.sheetEvent)].join("|"), r);
     });
+    return byEventMap;
+  };
+  /* Solo world records (the solo sheet): one entry per player per record, matched to the same races.
+     "A/B" ties count for each player; "Too many ties" rows are left out. */
+  let soloP = null;
+  function solo() {
+    if (soloP) return soloP;
+    const byEvent = byEventGet();
+    soloP = (typeof SHEET_SYNC !== "undefined" && SHEET_SYNC.getSoloNames ? SHEET_SYNC.getSoloNames() : Promise.resolve([])).then(list =>
+      [].concat(...list.filter(e => !e.open && e.name).map(e => {
+        const race = byEvent.get([e.tab, normEv(e.section), normEv(e.event)].join("|")) || null;
+        const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
+        return names.map(n => ({ ...e, race, name: n, key: key(n), tie: names.length > 1 }));
+      })));
+    return soloP;
+  }
+
+  function all() {
+    if (allP) return allP;
+    const norm = normEv, byEvent = byEventGet();
     // Ties are written "Player1/Player2" on the sheet: each player gets the record under their own name
     const raw = (typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([])).then(list => list.map(e =>
       ({ ...e, race: byEvent.get([e.tab, norm(e.section), norm(e.event)].join("|")) || null })));
@@ -144,5 +165,5 @@ const HUB_PLAYERS = (function () {
     }).catch(() => "");
   }
 
-  return { key, linked, forget, all, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
+  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
 })();
