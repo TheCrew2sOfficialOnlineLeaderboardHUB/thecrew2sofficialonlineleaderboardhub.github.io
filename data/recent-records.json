@@ -1,6 +1,17 @@
 {
  "records": [
   {
+   "slug": "hypercar-hollywood-special",
+   "time": "01:55.587",
+   "holder": "Jexziu.",
+   "platform": "PC",
+   "car": "T.50",
+   "link": "https://www.youtube.com/watch?v=d_VwpASmXVg",
+   "prevHolder": "Jexziu",
+   "prevTime": "01:55.924",
+   "at": "2026-12-12T23:47:21.383Z"
+  },
+  {
    "slug": "offroad-escape-waterfalls",
    "time": "20,820",
    "holder": "Flicction",
