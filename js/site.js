@@ -170,7 +170,10 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
 (function () {
   const top = document.querySelector(".hn-top"), wrap = top && top.querySelector(".wrap");
   if (!wrap) return;
-  const steps = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"];   // t6 hides CREDITS (it's in the menu too), t7 narrows the search box
+  // t6 hides CREDITS, t7 narrows the search box, t8 hides LIVE XTREM and BOSS RACES, t9 RANKINGS
+  // (all of them are in the menu too; the one you're on always stays)
+  // order = what goes first: your name on the account button stays as long as possible
+  const steps = ["t1", "t2", "t3", "t4", "t6", "t8", "t7", "t5", "t9"];
   function fitHeader() {
     top.classList.remove(...steps);
     if (innerWidth <= 900) return;
@@ -206,7 +209,18 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
     }
   }
   const group = MENU.find(m => [m.url, m.skills, m.boss && m.boss[1], ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(page));
-  const selected = file === "index.html" ? brand
+  // Live Xtrem pages and its leaderboards light up LIVE XTREM; boss pages and boss leaderboards BOSS RACES
+  let special = null;
+  if (file === "live-xtrem-events.html") special = "live-xtrem-events.html";
+  if (file === "bosses.html") special = "bosses.html";
+  if (file === "race.html" && typeof RACES !== "undefined") {
+    const slug = new URLSearchParams(location.search).get("race");
+    const r = RACES.find(x => x.slug === slug || x.oldSlug === slug), D = r && DISCIPLINES[r.discipline];
+    if (D && D.eventsPage === "live-xtrem-events.html") special = "live-xtrem-events.html";
+    else if (D && D.boss) special = "bosses.html";
+  }
+  const selected = special && nav ? nav.querySelector(`a[href="${special}"]`)
+    : file === "index.html" ? brand
     : file === "rankings.html" ? nav && nav.querySelector('a[href="rankings.html"]')
     : file === "credits.html" ? nav && nav.querySelector('a[href="credits.html"]')
     : group && nav ? nav.querySelector(`a[href="${group.url}"]`) : null;

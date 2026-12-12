@@ -1056,3 +1056,18 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
   .hn-top.t6 .hn-nav a[href="credits.html"]:not(.on) { display: none; }
   .hn-top.t7 .search { min-width: 112px; }
 }
+/* selected top-bar item: a see-through grey highlight behind it, as well as its colored underline */
+.hn-nav a.on, .hn-brand.on { background: rgba(255, 255, 255, .10); }
+.hn-nav a.on { padding-left: 10px; padding-right: 10px; margin: 0 -10px; }
+.hn-brand.on { padding: 0 12px; margin: 0 -12px; }
+@media (min-width: 901px) {
+  .hn-top.t8 .hn-nav a[href="live-xtrem-events.html"]:not(.on), .hn-top.t8 .hn-nav a[href="bosses.html"]:not(.on) { display: none; }
+  .hn-top.t9 .hn-nav a[href="rankings.html"]:not(.on) { display: none; }
+}
+/* top bar underlines: LIVE XTREM green, BOSS RACES the four section colors in a row */
+.hn-nav a[href="live-xtrem-events.html"] { --c: #09c83d; }
+.hn-nav a[href="bosses.html"] { position: relative; }
+.hn-nav a[href="bosses.html"]:hover, .hn-nav a[href="bosses.html"].on { border-bottom-color: transparent; }
+.hn-nav a[href="bosses.html"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; opacity: 0;
+  background: linear-gradient(90deg, #ffcf1a 0 25%, #fb841d 25% 50%, #fd2375 50% 75%, #29cbf2 75% 100%); }
+.hn-nav a[href="bosses.html"]:hover::after, .hn-nav a[href="bosses.html"].on::after { opacity: 1; }
