@@ -26,5 +26,19 @@
    "link": "https://youtu.be/r038tgAMWgI?si=0j6-7CbLCNfO9Jt2",
    "until": "2026-12-11T05:55:17.819Z"
   }
+ ],
+ "offroad-escape-waterfalls": [
+  {
+   "name": "EMCDUD_YT-ALT",
+   "platform": "PC",
+   "time": "20,494",
+   "time2": "18,740",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false,
+   "link": "https://www.youtube.com/watch?v=ynLp-jaDEIM",
+   "until": "2026-12-12T02:45:51.893Z"
+  }
  ]
 }
