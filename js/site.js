@@ -164,3 +164,25 @@ input.addEventListener("keydown", e => {
   }
 });
 document.addEventListener("click", e => { if (!e.target.closest(".search")) results.classList.remove("open"); });
+
+/* Top bar: make room for the search box and the account button instead of cutting them off
+   (css: .hn-top.t1 … t5). Runs on load, on resize and when the account button appears. */
+(function () {
+  const top = document.querySelector(".hn-top"), wrap = top && top.querySelector(".wrap");
+  if (!wrap) return;
+  const steps = ["t1", "t2", "t3", "t4", "t5"];
+  function fitHeader() {
+    top.classList.remove(...steps);
+    if (innerWidth <= 900) return;
+    for (const s of steps) {
+      if (wrap.scrollWidth <= wrap.clientWidth + 1) break;
+      top.classList.add(s);
+    }
+  }
+  let raf = 0;
+  const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitHeader); };
+  addEventListener("resize", soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  new MutationObserver(soon).observe(wrap, { childList: true, subtree: true, characterData: true });
+  soon();
+})();

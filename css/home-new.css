@@ -1007,3 +1007,21 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .rr-bin:hover{background:#e13b3b}
 .rr-bin.sure{background:#e13b3b}.rr-bin.sure span{display:inline}
 .rr-bin.err{background:#ff9c0a}
+.d-tile.xt { border-left-color: #09c83d; }   /* Live Xtrem: green line */
+/* Top bar: the search box and the account button never get cut off. js/site.js (fitHeader) makes room
+   step by step only when the bar is too full: t1 hides "LEADERBOARD HUB", t2 the YouTube/Discord icons,
+   t3 tightens the gaps, t4 shrinks the menu words, t5 shows just the picture on the account button. */
+.hn-acct, .hn-me, .hn-signin { flex-shrink: 0; }
+.hn-me span { max-width: none; overflow: visible; text-overflow: clip; }
+.hn-top .search { min-width: 150px; }
+@media (min-width: 901px) {
+  .hn-me span, .hn-signin span { display: inline; }
+  .hn-me { padding-right: 10px; }
+  .hn-social { display: flex; }
+  .hn-brand span { display: inline; }
+  .hn-top.t1 .hn-brand span { display: none; }
+  .hn-top.t2 .hn-social { display: none; }
+  .hn-top.t3 .wrap { gap: 12px; } .hn-top.t3 .hn-nav { gap: 12px; }
+  .hn-top.t4 .hn-nav { font-size: 13px; gap: 10px; }
+  .hn-top.t5 .hn-me span, .hn-top.t5 .hn-signin span { display: none; } .hn-top.t5 .hn-me { padding-right: 4px; }
+}
