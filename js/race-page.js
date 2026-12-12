@@ -147,7 +147,7 @@
   const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.key(p.name)) : null;
   /* "Is this you?" on names nobody has verified yet: links to the account page with the name filled in */
   const claimPrompt = (p, l) => !linksReady || l || !p.name || p.tied || /\/|^too many ties$/i.test(p.name) ? ""
-    : `<a class="lb-claim" href="account.html?claim=${encodeURIComponent(p.name)}" title="Claim this name on your account">Is this you? <b>Claim it</b></a>`;
+    : `<a class="lb-claim" href="account.html?claim=${encodeURIComponent(p.name)}" title="Is this you? Claim this name on your account"><span>Is this you? </span><b>Claim it</b></a>`;
   const verifiedMark = l => l ? `<span class="lb-verified" title="Verified player${l.discord_name ? " · Discord: " + esc(l.discord_name) : ""}" aria-label="Verified player">✓</span>` : "";
 
   /* Points races: The Big Sheet writes "54,021PTS" but the 2-10 sheet just "50,759". A race counts as
@@ -197,7 +197,24 @@
     body.style.setProperty("--cw", cw.toFixed(1) + "px");
     body.style.setProperty("--ch", (cw / slope).toFixed(1) + "px");
   }
-  addEventListener("resize", () => requestAnimationFrame(alignCorner));
+  addEventListener("resize", () => requestAnimationFrame(() => { alignCorner(); fitNames(); }));
+
+  /* Names always show in full, never cut off with "…". When a name (with its flag, ✓ and claim box) is too
+     long for its bar: first the claim box shortens to "CLAIM IT", then the font gets smaller (down to 65%),
+     and only a very long name finally wraps onto a second line. */
+  function fitNames() {
+    const over = el => el.scrollWidth > el.clientWidth + 1;
+    box.querySelectorAll(".lb-name").forEach(el => {
+      el.style.fontSize = ""; el.classList.remove("wrap", "short");
+      if (!over(el)) return;
+      if (el.querySelector(".lb-claim")) { el.classList.add("short"); if (!over(el)) return; }
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      let size = base;
+      while (over(el) && size > base * 0.65) { size -= base * 0.035; el.style.fontSize = size.toFixed(2) + "px"; }
+      if (over(el)) el.classList.add("wrap");
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitNames());
   if (document.fonts) document.fonts.ready.then(alignCorner);
 
   /* Opening animation (css: #content.lb-intro). Starts when the page is actually shown: a page Chrome
@@ -218,7 +235,7 @@
 
   function render(players) {
     lastBoard = players;
-    setTimeout(() => { wireShare(); alignCorner(); });
+    setTimeout(() => { wireShare(); alignCorner(); fitNames(); });
     const top = players[0];
     const pts = isPointsBoard(players);
     const shown = t => pts ? String(t || "").replace(/\s*\([^)]*\)/g, "").replace(PTS_RE, "") : unitsOf(t);

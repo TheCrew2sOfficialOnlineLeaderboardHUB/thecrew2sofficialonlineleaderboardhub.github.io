@@ -787,3 +787,9 @@ html.hub-arriving::after { animation: hubCoverOut .26s ease-in .04s both; }
 .lb-row:hover .lb-claim, .lb-row:focus-within .lb-claim { opacity: 1; pointer-events: auto; }
 .lb-name .lb-claim:hover { background: #4752c4; }
 @media (max-width: 900px) { .lb-name .lb-claim { font-size: 10.5px; vertical-align: .15em; } }
+/* names are never cut off with "…": race-page.js shrinks long ones to fit; the claim box always shows */
+.lb-name { text-overflow: clip; }
+.lb-name.wrap { white-space: normal; line-height: 1.05; }
+.lb-name .lb-claim { opacity: 1; pointer-events: auto; white-space: nowrap; }
+.lb-name.short .lb-claim span { display: none; }
+.lb-name.short .lb-claim { margin-left: .45em; }
