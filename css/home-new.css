@@ -1025,3 +1025,16 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
   .hn-top.t4 .hn-nav { font-size: 13px; gap: 10px; }
   .hn-top.t5 .hn-me span, .hn-top.t5 .hn-signin span { display: none; } .hn-top.t5 .hn-me { padding-right: 4px; }
 }
+/* tie requests: summit wording + run links */
+.ti-line{grid-template-columns:minmax(130px,1fr) minmax(0,1.6fr) 150px minmax(0,1.2fr)}
+.ti-line-h{background:none;border-left-color:transparent;padding-top:0;padding-bottom:0;color:#8a9096;font:700 10.5px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.ti-run,.ti-edit .ti-run{background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 10px;font:500 13.5px/1.2 'Inter',sans-serif;min-width:0;width:100%;box-sizing:border-box}
+.ti-run:focus{outline:none;border-color:#ffcf1a}
+.ti-edit .ti-run{flex:1 1 220px;width:auto}
+.ti-sum{min-width:0}
+.ti-runlink{color:#ff4d6d;font:700 12px/1 'Montserrat',sans-serif;text-decoration:none;white-space:nowrap}
+.ti-runlink:hover{text-decoration:underline}
+@media (max-width:760px){
+  .ti-line{grid-template-columns:1fr 1fr}.ti-line .ti-line-n{grid-column:1/-1}.ti-line .ti-veh{grid-column:1/-1;grid-row:auto}
+  .ti-line-h{display:none}
+}
