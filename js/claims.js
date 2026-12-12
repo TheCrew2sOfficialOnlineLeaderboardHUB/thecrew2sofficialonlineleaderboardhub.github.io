@@ -400,29 +400,63 @@ const HUB_CLAIMS = (function () {
      add evidence and send them in one request. The details are shown on the tied leaderboard rows. */
   const PLATFORMS = ["PC", "Playstation", "Xbox"];
   const classLabel = c => { const d = Object.values(DISCIPLINES).find(x => x.badge === c && !x.badgeFromCar); return d ? d.label : c === "A" ? "Alpha GP" : c; };
-  function vehicleOptions(list) {
-    const groups = new Map();
-    list.forEach(v => { const g = v.cls ? `${v.cls} · ${classLabel(v.cls)}` : "Other"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); });
-    return `<option value="">Choose a vehicle…</option>` + [...groups].map(([g, vs]) =>
-      `<optgroup label="${esc(g)}">${vs.map(v => `<option value="${esc(v.full)}">${esc(v.cls ? `[${v.cls}] ${v.name}` : v.name)}</option>`).join("")}</optgroup>`).join("")
-      + `<option value="__other">Another vehicle (type it)…</option>`;
-  }
-  // a vehicle picker: <select> of every leaderboard vehicle + "type it" box for anything missing
-  const vehiclePicker = (opts, value = "") => `<span class="ti-veh"><select class="ti-vsel">${opts}</select><input class="ti-vother" type="text" maxlength="80" placeholder="Vehicle, e.g. [DR] Stingray" hidden></span>`;
-  function setVehicle(box, value) {
-    const sel = box.querySelector(".ti-vsel"), other = box.querySelector(".ti-vother");
-    if (!value) { sel.value = ""; other.hidden = true; return; }
-    sel.value = value;
-    if (sel.value !== value) { sel.value = "__other"; other.hidden = false; other.value = value; } else other.hidden = true;
-  }
-  function getVehicle(box) {
-    const sel = box.querySelector(".ti-vsel"), other = box.querySelector(".ti-vother");
-    return sel.value === "__other" ? other.value.trim() : sel.value;
-  }
+  /* Vehicle box: type to narrow the list ("sting" → [DR] Stingray, [SR] Stingray…) or open it with the arrow.
+     The list holds every vehicle used on the leaderboards, grouped by class. Anything typed that isn't on
+     the list is used as written, for vehicles nobody has set a record with yet. */
+  let VEHICLES = [];   // filled by HUB_PLAYERS.vehicles() in mountTies
+  const vehiclePicker = () => `<span class="ti-veh vcb"><input class="ti-vin" type="text" maxlength="80" role="combobox" aria-autocomplete="list" aria-expanded="false"
+    aria-label="Vehicle" autocomplete="off" spellcheck="false" placeholder="Type or choose a vehicle…"><span class="loc-arrow" aria-hidden="true"></span><ul class="loc-list vlist" role="listbox" hidden></ul></span>`;
+  const setVehicle = (box, value) => { box.querySelector(".ti-vin").value = value || ""; };
+  const getVehicle = box => box.querySelector(".ti-vin").value.trim().replace(/\s+/g, " ");
   function wireVehicle(box, onChange) {
-    const sel = box.querySelector(".ti-vsel"), other = box.querySelector(".ti-vother");
-    sel.addEventListener("change", () => { other.hidden = sel.value !== "__other"; if (!other.hidden) other.focus(); onChange && onChange(); });
-    other.addEventListener("input", () => onChange && onChange());
+    const input = box.querySelector(".ti-vin"), ul = box.querySelector(".vlist");
+    const fold = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\[\]]/g, "").trim();
+    let items = [], active = -1, before = "";
+    function draw(text) {
+      const q = fold(text || "");
+      const hit = v => { const f = fold(v.full), n = fold(v.name); return !q || n.startsWith(q) || f.startsWith(q) ? 2 : f.includes(q) ? 1 : 0; };
+      items = VEHICLES.map(v => [v, hit(v)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      if (q) items = items.slice(0, 200);
+      active = q && items.length ? 0 : -1;
+      let html = "", group = null;
+      items.forEach((v, i) => {
+        const g = v.cls ? `${v.cls} · ${classLabel(v.cls)}` : "Other";
+        if (!q && g !== group) { group = g; html += `<li class="vgrp">${esc(g)}</li>`; }
+        html += `<li role="option" data-i="${i}" class="${i === active ? "on" : ""}">${v.cls ? `<b class="vcls">${esc(v.cls)}</b>` : ""}<span>${esc(v.name)}</span></li>`;
+      });
+      if (q && !VEHICLES.some(v => fold(v.full) === q || fold(v.name) === q))
+        html += `<li class="vfree" data-free="1">Use “${esc(text.trim())}” as written</li>`;
+      ul.innerHTML = html || `<li class="empty">${VEHICLES.length ? "No vehicle matches" : "Loading vehicles…"}</li>`;
+    }
+    const openList = t => { ul.hidden = false; input.setAttribute("aria-expanded", "true"); draw(t); };
+    const closeList = () => { ul.hidden = true; input.setAttribute("aria-expanded", "false"); };
+    const pick = v => { input.value = v; closeList(); onChange && onChange(); };
+    const mark = () => { ul.querySelectorAll("li[data-i]").forEach(li => li.classList.toggle("on", +li.dataset.i === active)); const on = ul.querySelector("li.on"); if (on) on.scrollIntoView({ block: "nearest" }); };
+    input.addEventListener("focus", () => { before = input.value; input.select(); openList(""); });
+    input.addEventListener("click", () => { if (ul.hidden) openList(""); });
+    input.addEventListener("input", () => { openList(input.value); onChange && onChange(); });
+    input.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); if (ul.hidden) return openList(input.value);
+        if (!items.length) return;
+        active = Math.max(0, Math.min(items.length - 1, active + (e.key === "ArrowDown" ? 1 : -1))); mark();
+      } else if (e.key === "Enter") {
+        if (!ul.hidden) { e.preventDefault(); items[active] ? pick(items[active].full) : pick(getVehicle(box)); }
+      } else if (e.key === "Escape") {
+        if (!ul.hidden) { e.preventDefault(); input.value = before; closeList(); }
+      }
+    });
+    ul.addEventListener("mousedown", e => {
+      const li = e.target.closest("li[data-i], li[data-free]"); if (!li) return;
+      e.preventDefault(); pick(li.dataset.free ? getVehicle(box) : items[+li.dataset.i].full);
+    });
+    input.addEventListener("blur", () => {
+      if (ul.hidden) return;
+      const t = fold(input.value), exact = VEHICLES.find(v => fold(v.full) === t || fold(v.name) === t);
+      if (exact) input.value = exact.full;
+      closeList(); onChange && onChange();
+    });
+    box.querySelector(".loc-arrow").addEventListener("mousedown", e => { e.preventDefault(); if (ul.hidden) input.focus(); else closeList(); });
   }
   // Summit: was the run set during a Summit event? (shown as SUMMIT YES / NO on the leaderboard)
   const summitSelect = (v = "No") => `<select class="ti-sum" title="Was this run set during a Summit? Shown in the SUMMIT column on the leaderboard." aria-label="Set during a Summit?">${[["No", "Not in a Summit"], ["Yes", "Set in a Summit"]].map(([x, t]) => `<option value="${x}"${x === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
@@ -463,7 +497,7 @@ const HUB_CLAIMS = (function () {
           <div class="ti-defaults">
             ${names.length > 1 ? `<label><span>Your name for these records</span><select name="name">${names.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}
             <label><span>Platform</span>${platformSelect()}<small class="ti-hint" hidden></small></label>
-            <label class="ti-wide"><span>Vehicle</span><span class="ti-vdef">${vehiclePicker(`<option value="">Loading vehicles…</option>`)}</span><small>Used for every record you tick. You can change it for single records below.</small></label>
+            <label class="ti-wide"><span>Vehicle</span><span class="ti-vdef">${vehiclePicker()}</span><small>Used for every record you tick. You can change it for single records below.</small></label>
             <label><span>Summit</span>${summitSelect()}<small>Was it set during a Summit event? Shown in the leaderboard's SUMMIT column.</small></label>
           </div>
           <div class="ti-each" hidden>
@@ -484,7 +518,7 @@ const HUB_CLAIMS = (function () {
     const each = form.querySelector(".ti-each"), eachList = form.querySelector(".ti-each-list");
     const defVeh = form.querySelector(".ti-vdef"), defSum = form.querySelector(".ti-defaults .ti-sum"), defPlat = form.querySelector(".ti-defaults .ti-plat");
     const ev = evidenceBox(form.querySelector(".ti-evidence"), { sb, user, required: true });
-    let open = [], mine = [], vOpts = `<option value="">Loading vehicles…</option>`;
+    let open = [], mine = [];
 
     const selected = () => [...pick.querySelectorAll("input[type=checkbox][data-slug]:checked")].map(c => c.dataset.slug);
     const recOf = slug => open.find(x => x.race.slug === slug);
@@ -498,7 +532,7 @@ const HUB_CLAIMS = (function () {
         if (!row) {
           row = document.createElement("div"); row.className = "ti-line"; row.dataset.slug = slug;
           const rec = recOf(slug);
-          row.innerHTML = `<span class="ti-line-n">${esc(rec ? (rec.race.sheetEvent || rec.race.name) : slug)}<small>${esc(rec ? tieLabel(rec).split(" · ")[1] : "")}</small></span>${vehiclePicker(vOpts)}${summitSelect(defSum.value)}${linkInput()}`;
+          row.innerHTML = `<span class="ti-line-n">${esc(rec ? (rec.race.sheetEvent || rec.race.name) : slug)}<small>${esc(rec ? tieLabel(rec).split(" · ")[1] : "")}</small></span>${vehiclePicker()}${summitSelect(defSum.value)}${linkInput()}`;
           setVehicle(row, getVehicle(defVeh));
           wireVehicle(row, () => { row.dataset.own = "1"; });
           row.querySelector(".ti-sum").addEventListener("change", () => { row.dataset.ownSum = "1"; });
@@ -548,7 +582,7 @@ const HUB_CLAIMS = (function () {
     function editDetails(li, t) {
       if (li.querySelector(".ti-edit")) return;
       const box = document.createElement("div"); box.className = "ti-edit";
-      box.innerHTML = `${vehiclePicker(vOpts)}${platformSelect(t.platform || defPlat.value)}${summitSelect(t.summit || "No")}${linkInput(t.run_link || "")}
+      box.innerHTML = `${vehiclePicker()}${platformSelect(t.platform || defPlat.value)}${summitSelect(t.summit || "No")}${linkInput(t.run_link || "")}
         <button type="button" class="pf-btn ti-save">Save</button><button type="button" class="ti-x ti-cancel">Cancel</button><span class="cl-msg"></span>`;
       li.appendChild(box);
       setVehicle(box, t.vehicle || ""); wireVehicle(box);
@@ -612,10 +646,7 @@ const HUB_CLAIMS = (function () {
 
     P.openTies().then(o => { open = (o || []).slice().sort((a, b) => tieLabel(a).localeCompare(tieLabel(b))); fillPick(); });
     P.vehicles().then(vs => {
-      vOpts = vehicleOptions(vs);
-      const keep = getVehicle(defVeh);
-      defVeh.querySelector(".ti-vsel").innerHTML = vOpts; setVehicle(defVeh, keep);
-      eachList.querySelectorAll(".ti-line").forEach(r => { const v = getVehicle(r); r.querySelector(".ti-vsel").innerHTML = vOpts; setVehicle(r, v); });
+      VEHICLES = vs;   // every vehicle box reads this list when it opens
     });
     // platform: taken from the player's places on the leaderboards when there are any
     P.platformFor(names.map(P.key)).then(pf => {
