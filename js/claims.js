@@ -921,6 +921,7 @@ const HUB_CLAIMS = (function () {
       btn.disabled = false;
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
       if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name
+      if (!error && window.HUB_ACCOUNT && window.HUB_ACCOUNT.setDisplay) { p.display_name = display || null; window.HUB_ACCOUNT.setDisplay(display || null, user); }
     });
   }
 

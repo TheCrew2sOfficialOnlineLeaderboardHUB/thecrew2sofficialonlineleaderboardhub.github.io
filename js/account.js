@@ -35,11 +35,13 @@
     if (bar) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
 
     let myPicture = null;   // the player's own uploaded picture (replaces the Discord one everywhere)
+    let myDisplay = null;   // the display name they set (replaces the Discord name in the top bar and on the account page)
     function who(user) {
       const m = (user && user.user_metadata) || {};
       const c = m.custom_claims || {};
       return {
         name: c.global_name || m.full_name || m.name || m.preferred_username || "Player",
+        shown: myDisplay || c.global_name || m.full_name || m.name || m.preferred_username || "Player",
         handle: (m.preferred_username || m.user_name || m.name || "").replace(/#0$/, ""),
         avatar: myPicture || m.avatar_url || m.picture || "",
         discordAvatar: m.avatar_url || m.picture || ""
@@ -47,14 +49,14 @@
     }
     const avatarHtml = (u, cls) => u.avatar
       ? `<img class="${cls}" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`
-      : `<i class="${cls}">${esc(u.name.slice(0, 2).toUpperCase())}</i>`;
+      : `<i class="${cls}">${esc(u.shown.slice(0, 2).toUpperCase())}</i>`;
 
     function drawBar(user) {
       drawMenu(user);
       if (!user) { slot.innerHTML = `<button type="button" class="hn-signin"><img src="images/discord.png" alt=""><span>Sign in</span></button>`;
         slot.querySelector("button").onclick = signIn; return; }
       const u = who(user);
-      slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.name)}</span></a>`;
+      slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.shown)}</span></a>`;
     }
 
     /* ---------- the gear menu: Sign in, or your avatar + Account ---------- */
@@ -93,7 +95,8 @@
         try {
           profile = await loadProfile(user);
           myPicture = profile.avatar_path && typeof HUB_PLAYERS !== "undefined" ? HUB_PLAYERS.pictureUrl(profile.avatar_path) : null;
-          if (myPicture) drawBar(user);
+          myDisplay = profile.display_name || null;
+          if (myPicture || myDisplay) drawBar(user);
           HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
         } catch (e) { console.warn("Account not loaded", e); }
       }
@@ -103,7 +106,9 @@
       if (adminPage && typeof HUB_CLAIMS !== "undefined") HUB_CLAIMS.mountAdmin(adminPage, { sb, user, signIn });
     }
     // for other scripts: the client, and a way to swap the picture in the top bar after an upload
-    window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); } };
+    window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); },
+      // after saving a new display name: update the top bar and the name at the top of the account page
+      setDisplay(name, user) { myDisplay = name || null; drawBar(user); const h = document.querySelector("#account .pf-name, .pf-card .pf-name"); if (h) h.textContent = who(user).shown; } };
     // Supabase reports SIGNED_IN again whenever the tab comes back into view. Only redraw when the account
     // really changed (signed in, signed out, or a different account), so half-written bios, claims and tie
     // requests aren't wiped by switching tabs. Refreshing the page still starts fresh.
@@ -139,8 +144,8 @@
       const seg = (key, opts) => `<div class="pf-seg" data-key="${key}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${s[key] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
       page.innerHTML = `
         <div class="pf-card">
-          <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.name.slice(0, 2).toUpperCase())}</div>
-          <div><h1 class="pf-name">${esc(u.name)}</h1>
+          <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.shown.slice(0, 2).toUpperCase())}</div>
+          <div><h1 class="pf-name">${esc(u.shown)}</h1>
             <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · <span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
             <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div>
             <div class="hb-row" id="acBadges" hidden></div></div>
