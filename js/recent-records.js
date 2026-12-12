@@ -44,17 +44,17 @@
   const items = list.map(s => {
     const r = RACES.find(x => x.slug === s.slug); if (!r) return null;
     const D = DISCIPLINES[r.discipline];
-    return Object.assign({}, s, { at: typeof s.at === "string" ? Date.parse(s.at) : s.at, race: r, D,
+    return Object.assign({}, s, { key: s.slug + "|" + s.at, at: typeof s.at === "string" ? Date.parse(s.at) : s.at, race: r, D,
       color: CLASS_COLORS[D.badge] || "#ffcf1a", time: show(s.time, D), beat: beat(s, D) });
   }).filter(Boolean);
-  if (!items.length) return;
+  if (!items.length) { host.hidden = true; return; }
   const link = it => `race.html?race=${encodeURIComponent(it.race.slug)}`;
   const tag = it => `<span class="rr-tag" style="--c:${it.color}">${esc(it.D.label)}</span>`;
 
   let body = "";
   if (variant === "1") {
     body = `<div class="rr-row">${items.slice(0, 5).map(it => `
-      <a class="rr-card" href="${link(it)}" style="--c:${it.color}">
+      <a class="rr-card" data-key="${esc(it.key)}" href="${link(it)}" style="--c:${it.color}">
         <div class="rr-art"><img src="${esc(it.race.image)}" alt="" loading="lazy"><span class="rr-ago">${ago(it.at)}</span></div>
         <div class="rr-info">${tag(it)}
           <div class="rr-ev">${esc(it.race.sheetEvent)}</div>
@@ -63,14 +63,14 @@
           <div class="rr-beat">${it.beat}</div></div></a>`).join("")}</div>`;
   } else if (variant === "2") {
     body = `<div class="rr-scroll"><button class="rr-arrow prev" type="button" aria-label="Earlier records">&#9664;</button><div class="rr-panels">${items.slice(0, 25).map(it => `
-      <a class="rr-panel" href="${link(it)}" style="--c:${it.color}">
+      <a class="rr-panel" data-key="${esc(it.key)}" href="${link(it)}" style="--c:${it.color}">
         <span class="rr-new">NEW · ${ago(it.at)}</span>
         <div class="rec-card"><img src="${esc(it.race.image)}" alt="${esc(it.race.sheetEvent)}" loading="lazy"><span class="rec-text${it.time.length > 17 ? " longest" : it.time.length > 15 ? " longer" : it.time.length > 12 ? " long" : ""}">${esc(it.time)}</span></div>
         <div class="rr-plate"><b>${esc(it.holder)}</b><span>${it.beat}</span></div></a>`).join("")}</div><button class="rr-arrow next" type="button" aria-label="More records">&#9654;</button></div>`;
   } else {
     const [top, ...rest] = items;
     body = `<div class="rr-spot">
-      <a class="rr-hero" href="${link(top)}" style="--c:${top.color}">
+      <a class="rr-hero" data-key="${esc(top.key)}" href="${link(top)}" style="--c:${top.color}">
         <div class="rec-card rr-hero-panel"><img src="${esc(top.race.image)}" alt=""><span class="rec-text">${esc(top.time)}</span></div>
         <div class="rr-hero-info"><span class="rr-label">Latest world record · ${ago(top.at)}</span>${tag(top)}
           <h3>${esc(top.race.sheetEvent)}</h3>
@@ -79,12 +79,13 @@
           <div class="rr-beat">${top.beat}</div>
           <span class="rr-btn">View leaderboard →</span></div></a>
       <div class="rr-list">${rest.slice(0, 4).map(it => `
-        <a class="rr-mini" href="${link(it)}" style="--c:${it.color}"><img src="${esc(it.race.image)}" alt="" loading="lazy">
+        <a class="rr-mini" data-key="${esc(it.key)}" href="${link(it)}" style="--c:${it.color}"><img src="${esc(it.race.image)}" alt="" loading="lazy">
           <div>${tag(it)}<div class="rr-ev">${esc(it.race.sheetEvent)}</div><div class="rr-time${it.time.length > 11 ? " long" : ""}">${esc(it.time)}</div>
           <div class="rr-who">${esc(it.holder)} · <span>${ago(it.at)}</span></div></div></a>`).join("")}</div></div>`;
   }
   host.innerHTML = `<div class="d-head"><h2>Latest world records</h2><p><span class="live-dot"></span> Updated automatically from The Big Sheet</p></div>${body}`;
   host.hidden = false;
+  addBins(list);
   const track = host.querySelector(".rr-panels");
   if (track) {
     const prev = host.querySelector(".rr-arrow.prev"), next = host.querySelector(".rr-arrow.next");
@@ -101,7 +102,42 @@
   }
   }
 
+  /* Records a community manager removed from this list (Supabase table hidden_recent, see
+     supabase/hidden-records.sql). Only the homepage list changes, never the sheets or leaderboards. */
+  const cfg = typeof HUB_ACCOUNTS !== "undefined" ? HUB_ACCOUNTS : null;
+  const hiddenP = cfg && cfg.url ? fetch(cfg.url + "/rest/v1/hidden_recent?select=rec_key", { headers: { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey } })
+    .then(r => r.ok ? r.json() : []).then(rows => new Set(rows.map(x => x.rec_key))).catch(() => new Set()) : Promise.resolve(new Set());
+
+  // Community managers: a trash bin on every record. First click arms it, second click removes the record.
+  let isCM = null;
+  function addBins(list) {
+    const withSb = (fn, tries = 0) => window.HUB_ACCOUNT && window.HUB_ACCOUNT.sb ? fn(window.HUB_ACCOUNT.sb) : tries < 60 && setTimeout(() => withSb(fn, tries + 1), 250);
+    withSb(async sb => {
+      if (isCM === null) {
+        const { data: { session } } = await sb.auth.getSession();
+        isCM = !!session && !!(await sb.rpc("is_admin")).data;
+      }
+      if (!isCM) return;
+      host.querySelectorAll("[data-key]").forEach(card => {
+        if (card.querySelector(".rr-bin")) return;
+        const bin = document.createElement("button");
+        bin.type = "button"; bin.className = "rr-bin"; bin.title = "Remove from Latest world records (community managers)";
+        bin.setAttribute("aria-label", "Remove this record from the list"); bin.dataset.nosound = "";
+        bin.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"/></svg><span>Remove?</span>`;
+        bin.addEventListener("click", async e => {
+          e.preventDefault(); e.stopPropagation();
+          if (!bin.classList.contains("sure")) { bin.classList.add("sure"); setTimeout(() => bin.classList.remove("sure"), 4000); return; }
+          bin.disabled = true;
+          const { error } = await sb.from("hidden_recent").insert({ rec_key: card.dataset.key });
+          if (error && error.code !== "23505") { bin.disabled = false; bin.title = "Couldn't remove it: " + (/hidden_recent/.test(error.message || "") ? "run Supabase hidden records.sql first" : error.message); bin.classList.add("err"); return; }
+          render(list.filter(x => x.slug + "|" + x.at !== card.dataset.key));
+        });
+        card.appendChild(bin);
+      });
+    });
+  }
+
   if (/[?&]demo-recent\b/.test(location.search)) render(SAMPLE);
-  else fetch("data/recent-records.json?t=" + Math.floor(now / 300e3), { cache: "no-cache" })
-    .then(r => r.ok ? r.json() : null).then(d => d && render(d.records || [])).catch(() => {});
+  else Promise.all([fetch("data/recent-records.json?t=" + Math.floor(now / 300e3), { cache: "no-cache" }).then(r => r.ok ? r.json() : null), hiddenP])
+    .then(([d, hidden]) => d && render((d.records || []).filter(s => !hidden.has(s.slug + "|" + s.at)))).catch(() => {});
 })();

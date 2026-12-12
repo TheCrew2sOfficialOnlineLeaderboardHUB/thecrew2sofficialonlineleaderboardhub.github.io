@@ -999,3 +999,11 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .rk-solo .rk-head,.rk-solo .rk-r{grid-template-columns:64px minmax(0,1fr) 140px}
 .rk-solo .rk-head span:nth-child(4),.rk-solo .rk-top{display:none}
 @media (max-width:520px){.rk-solo .rk-head,.rk-solo .rk-r{grid-template-columns:38px minmax(0,1fr) 54px}.rk-row2 .rk-search{margin-left:0;width:100%}}
+/* Latest world records: community managers' trash bin (top right of each record) */
+.rr-panel,.rr-card,.rr-hero,.rr-mini{position:relative}
+.rr-bin{position:absolute;top:6px;right:6px;z-index:5;display:inline-flex;align-items:center;gap:5px;height:28px;min-width:28px;padding:0 6px;border:0;background:rgba(15,17,19,.82);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:background .15s}
+.rr-bin svg{width:16px;height:16px;fill:currentColor;flex:none}
+.rr-bin span{display:none;font:800 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.rr-bin:hover{background:#e13b3b}
+.rr-bin.sure{background:#e13b3b}.rr-bin.sure span{display:inline}
+.rr-bin.err{background:#ff9c0a}
