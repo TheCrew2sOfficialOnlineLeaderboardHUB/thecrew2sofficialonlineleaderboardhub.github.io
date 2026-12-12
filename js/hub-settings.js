@@ -26,6 +26,7 @@ const HUB_SETTINGS = (function () {
     if (!s.anim) document.querySelectorAll(".d-hero .bgvid iframe").forEach(f => f.remove());
   }
   document.addEventListener("DOMContentLoaded", () => { favFirst(); stillVideo(); });
+  document.addEventListener("hub:page", () => { favFirst(); stillVideo(); });   // page swapped in by js/softnav.js
 
   return {
     DEFAULTS,

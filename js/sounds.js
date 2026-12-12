@@ -117,7 +117,9 @@
     if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
     if (url.pathname === location.pathname && url.search === location.search) return;   // jump on the same page
     e.preventDefault();
-    try { sessionStorage.setItem("hub-sfx-carry", "1"); } catch (e2) {}               // next page: fade in from dark
+    // js/softnav.js swaps the page in without unloading the tab, so the sound plays on to the end
+    if (window.HUB_SOFTNAV) { window.HUB_SOFTNAV.go(url.href); return; }
+    try { sessionStorage.setItem("hub-sfx-carry", "1"); } catch (e2) {}               // (fallback) next page: fade in from dark
     document.documentElement.classList.add("hub-leaving");
     const pressAge = Math.min(performance.now() - selectAt, leaveMs);                 // the sound began at the press
     const wait = Math.max(150, leaveMs - pressAge);
@@ -125,7 +127,7 @@
     setTimeout(() => { location.href = url.href; }, wait);
   });
   // While the page is changing, ignore other clicks and Enter / Space (css: html.hub-leaving body)
-  const busy = e => { if (document.documentElement.classList.contains("hub-leaving")) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  const busy = e => { const c = document.documentElement.classList; if (c.contains("hub-leaving") || c.contains("hub-loading")) { e.preventDefault(); e.stopImmediatePropagation(); } };
   ["pointerdown", "click", "auxclick"].forEach(t => addEventListener(t, busy, true));
   addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") busy(e); }, true);
   // Coming back with the Back button can show this page exactly as it was left: take the dark cover off
@@ -145,4 +147,5 @@
   }
   const startScrollers = () => document.querySelectorAll("#raceViewport, [data-sfx-scroll]").forEach(watchScroller);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startScrollers); else startScrollers();
+  document.addEventListener("hub:page", () => { current = null; startScrollers(); });   // a new page was swapped in (js/softnav.js)
 })();

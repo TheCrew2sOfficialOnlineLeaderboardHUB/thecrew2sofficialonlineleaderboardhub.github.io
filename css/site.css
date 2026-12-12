@@ -800,3 +800,5 @@ html.hub-arriving::after { animation: hubCoverOut .26s ease-in .04s both; }
 
 /* While a page is changing (the dark cut, js/sounds.js), nothing else can be clicked */
 html.hub-leaving body { pointer-events: none; }
+/* page being swapped in (js/softnav.js): other clicks wait */
+html.hub-loading body { pointer-events: none; cursor: progress; }

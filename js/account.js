@@ -15,11 +15,14 @@
   }
 
   // Load the Supabase library only on sites with accounts switched on
-  const lib = document.createElement("script");
-  lib.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-  lib.onload = start;
-  lib.onerror = () => { if (page) page.innerHTML = `<div class="ac-box"><h2>Couldn't load accounts</h2><p>Check your connection and refresh the page.</p></div>`; };
-  document.head.appendChild(lib);
+  if (window.supabase && window.supabase.createClient) setTimeout(start);   // already loaded (page swapped in by js/softnav.js)
+  else {
+    const lib = document.createElement("script");
+    lib.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    lib.onload = start;
+    lib.onerror = () => { if (page) page.innerHTML = `<div class="ac-box"><h2>Couldn't load accounts</h2><p>Check your connection and refresh the page.</p></div>`; };
+    document.head.appendChild(lib);
+  }
 
   function start() {
     const sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
