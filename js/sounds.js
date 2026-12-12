@@ -1,13 +1,12 @@
-/* Menu sounds, like the game's menus.
-   sounds/hover.mp3  – hovering over (or keyboard-focusing) a panel, menu item or button, and each panel
-                       that passes while scrolling an events list
-   sounds/select.mp3 – pressing / opening one (plays the moment the mouse button goes down)
-   sounds/back.mp3   – leaving: BACK buttons, going up through the breadcrumbs, closing the menu or a
-                       dialog (also with Esc), and the browser's own Back / Forward buttons
-   sounds/nav1.mp3 / nav2.mp3 – plain site navigation (top bar, the menu's links, the Rankings filters),
-                       one of the two picked at random each time. These buttons make no hover sound.
-   sounds/blocked.mp3 – trying to move past 1st or 10th place with the arrow keys on a leaderboard
-                       (js/race-page.js)
+/* Menu sounds, like the game's menus. Only on the homepage panels, discipline / event tiles, leaderboard
+   rows, the top bar and the menu (see PANELS / ROWS / NAV below); everything else is silent.
+   sounds/hover.mp3   – hovering over (or keyboard-focusing) a panel or leaderboard row, and each panel
+                        that passes while scrolling an events list
+   sounds/select.mp3  – pressing / opening a panel (plays the moment the mouse button goes down)
+   sounds/nav1.mp3 / nav2.mp3 – the top bar and the menu's links, one of the two picked at random each time
+   sounds/blocked.mp3 – trying to move past 1st or last place with the arrow keys on a leaderboard
+                        (js/race-page.js)
+   sounds/back.mp3    – the ← BACK buttons
    Turned off with the "Sound effects" setting (HUB_SETTINGS.sfx). Browsers only allow sound after the
    visitor's first click, tap or key press on the page, so hovering before that stays silent.
 
@@ -17,11 +16,17 @@
    head), so it appears straight away. */
 (function () {
   const VOLUME = { hover: 0.35, select: 0.45, back: 0.45, blocked: 0.28, nav1: 0.4, nav2: 0.4 };
-  const HOVER = 'a[href], button, [role="button"], summary, select, .lb-row, .pf-tg';
-  const SELECT = 'a[href], button, [role="button"], summary, .pf-tg';
-  const SKIP = "p a, input, textarea, [data-nosound]";
-  const BACK = '.dp-back, .back-btn, .crumbs a, .drawer-close, #menuClose, .close, .ac-cancel, [data-sound="back"]';
-  const NAV = ".hn-nav a, .hn-brand, #menu .drawer-home, #menu .dz-head, #menu .dz-body a, #menu .drawer-more a, .rk-chips button, .rk-kinds button, [data-sound=\"nav\"]";
+  /* Sounds only on these (everything else on the site is silent):
+     PANELS – homepage panels, discipline / event / boss tiles, the other-sheets tiles: hover sound + select sound
+     ROWS   – leaderboard rows: hover sound (and the arrow keys / "blocked" sound in race-page.js)
+     NAV    – the top bar and the menu's links: one of the two navigation sounds when clicked, no hover sound */
+  const PANELS = ".d-card, .bslot, .blab, .d-tile, .d-sheet, .tile, .race-tile, .sheet-tile:not(.empty), [data-sound=\"panel\"]";
+  const ROWS = ".lb-row";
+  const NAV = ".hn-nav a, .hn-brand, #menu .drawer-home, #menu .dz-head, #menu .dz-body a, #menu .drawer-more a, [data-sound=\"nav\"]";
+  const BACK = ".dp-back, .back-btn, [data-sound=\"back\"]";        // ← BACK buttons: the exit sound
+  const HOVER = PANELS + ", " + ROWS;
+  const SELECT = PANELS + ", " + NAV + ", " + BACK;
+  const SKIP = "[data-nosound]";
   const kindOf = el => el.matches(BACK) ? "back" : el.matches(NAV) ? "nav" : "select";
   const LEAVE_MS = 420;          // how long the dark cut lasts before the next page opens
   const FADE_MS = 120;           // the select sound fades out over the last part of that
@@ -102,28 +107,6 @@
     const el = e.target.closest(SELECT);
     if (usable(el)) play(kindOf(el));
   }, true);
-  // Esc closes the menu or a dialog
-  addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    const menu = document.getElementById("menu");
-    if ((menu && menu.getAttribute("aria-hidden") === "false") || document.querySelector(".ac-modal")) play("back");
-  }, true);
-  // The browser's Back / Forward buttons (only heard where the browser allows sound on arrival)
-  function arrivedBack() {
-    if (!ctx || !on()) return;
-    const until = performance.now() + 1200;               // too late after this: stay quiet rather than play out of nowhere
-    const tryPlay = () => {
-      if (performance.now() > until) return;
-      if (!buffers.back) return setTimeout(tryPlay, 40);
-      if (ctx.state === "running") return play("back");
-      ctx.resume().then(() => { if (ctx.state === "running" && performance.now() <= until) play("back"); }).catch(() => {});
-    };
-    tryPlay();
-  }
-  const navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-  if (navEntry && navEntry.type === "back_forward" && !document.prerendering) arrivedBack();   // page loaded again
-  addEventListener("pageshow", e => { if (e.persisted) arrivedBack(); });                    // page kept in memory
-
   /* ---------- opening another page ---------- */
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
