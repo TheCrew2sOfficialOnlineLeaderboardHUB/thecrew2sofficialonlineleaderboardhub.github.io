@@ -1066,10 +1066,8 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 }
 /* top bar underlines: LIVE XTREM green, BOSS RACES the four section colors in a row */
 .hn-nav a[href="live-xtrem-events.html"] { --c: #09c83d; }
-.hn-nav a[href="bosses.html"] { position: relative; }
-.hn-nav a[href="bosses.html"]:hover, .hn-nav a[href="bosses.html"].on { border-bottom-color: transparent; }
-.hn-nav a[href="bosses.html"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; opacity: 0;
-  background: linear-gradient(90deg, #ffcf1a 0 25%, #fb841d 25% 50%, #fd2375 50% 75%, #29cbf2 75% 100%); }
-.hn-nav a[href="bosses.html"]:hover::after, .hn-nav a[href="bosses.html"].on::after { opacity: 1; }
+/* drawn as the link's own bottom border (like the other underlines), so it sits exactly where they do */
+.hn-nav a[href="bosses.html"]:hover, .hn-nav a[href="bosses.html"].on {
+  border-image: linear-gradient(90deg, #ffcf1a 0 25%, #fb841d 25% 50%, #fd2375 50% 75%, #29cbf2 75% 100%) 0 0 1 0 / 0 0 3px 0 stretch; }
 /* top bar spans the whole window: logo … CREDITS on the left, search … gear on the right */
 .hn .hn-top .wrap, .hn-top .wrap { max-width: none; }
