@@ -34,7 +34,7 @@
   const SOURCES = [["main", "Main"], ["solo", "Solo"]];
   let source = q.get("s") === "solo" ? "solo" : "main";
   // Live Xtrem is solo by default, so it only has the Main records (no Solo button there)
-  if (group === "live") source = "main";
+  if (group === "live") { source = "main"; kind = "all"; }   // …and has no skills: just one "Events" button
   let search = "", shown = PAGE, entries = [], linked = new Map(), mainEntries = null, soloEntries = null, soloFailed = false;
 
   el.innerHTML = `<div class="rk-loading">Counting every record…</div>`;
@@ -49,7 +49,7 @@
       if (source === want) { entries = list; draw(); }
     }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load the rankings</h2><p>Refresh the page to try again.</p></div>`; });
   }
-  if (group === "live" && q.get("s") === "solo") remember();   // tidy the address
+  if (group === "live" && (q.get("s") === "solo" || q.get("k"))) remember();   // tidy the address
   load();
 
   function table() {
@@ -107,7 +107,7 @@
           `<button type="button" data-g="${g.key}" class="${g.key === group ? "on" : ""}" style="--c:${g.color}">${g.name}</button>`).join("")}</div>
         <div class="rk-row2">
           <div class="rk-kinds rk-src" aria-label="Records">${SOURCES.filter(([k]) => k === "main" || group !== "live").map(([k, n]) => `<button type="button" data-s="${k}" class="${k === source ? "on" : ""}">${n}</button>`).join("")}</div>
-          <div class="rk-kinds">${KINDS.map(([k, n]) => `<button type="button" data-k="${k}" class="${k === kind ? "on" : ""}">${n}</button>`).join("")}</div>
+          <div class="rk-kinds">${(group === "live" ? [["all", "Events"]] : KINDS).map(([k, n]) => `<button type="button" data-k="${k}" class="${k === kind ? "on" : ""}">${n}</button>`).join("")}</div>
           <input class="rk-search" type="search" placeholder="Find a player" value="${esc(search)}" aria-label="Find a player">
         </div>
       </div>
@@ -132,6 +132,7 @@
       <p class="rk-note">${source === "solo" ? "Solo: world records from the solo leaderboards sheet." : "Ranked by world records, then by other places in the top 10."} Ties count for every player in them. Names linked to one account are counted together, once per race. ✓ = verified player.</p>`;
     el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
       group = b.dataset.g; shown = PAGE;
+      if (group === "live") kind = "all";
       if (group === "live" && source === "solo") { source = "main"; remember(); load(); return; }
       remember(); draw();
     });
