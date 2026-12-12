@@ -124,6 +124,10 @@
     setTimeout(() => fadeSelect(FADE_MS), Math.max(0, wait - FADE_MS));
     setTimeout(() => { location.href = url.href; }, wait);
   });
+  // While the page is changing, ignore other clicks and Enter / Space (css: html.hub-leaving body)
+  const busy = e => { if (document.documentElement.classList.contains("hub-leaving")) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  ["pointerdown", "click", "auxclick"].forEach(t => addEventListener(t, busy, true));
+  addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") busy(e); }, true);
   // Coming back with the Back button can show this page exactly as it was left: take the dark cover off
   addEventListener("pageshow", () => document.documentElement.classList.remove("hub-leaving"));
 
