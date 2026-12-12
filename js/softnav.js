@@ -59,6 +59,29 @@
     }).catch(e => { cache.delete(k); throw e; }));
     return cache.get(k);
   }
+  /* Pictures the new page shows first: its own <img>s plus, for leaderboards and event lists, the race
+     pictures that its scripts draw. They load (up to a short limit) before the page is swapped in. */
+  function picturesFor(href, doc) {
+    const list = [...doc.querySelectorAll("img[src]")].slice(0, 24).map(i => i.getAttribute("src"));
+    try {
+      const u = new URL(href, location.href), file = u.pathname.split("/").pop() || "index.html";
+      if (typeof RACES !== "undefined" && typeof DISCIPLINES !== "undefined") {
+        if (file === "race.html") { const r = RACES.find(x => x.slug === u.searchParams.get("race")); if (r) list.push(r.image); }
+        else RACES.filter(r => (DISCIPLINES[r.discipline] || {}).eventsPage === file).slice(0, 12).forEach(r => list.push(r.image));
+      }
+    } catch (e) {}
+    return [...new Set(list.filter(Boolean))];
+  }
+  const preloaded = new Map();
+  function preload(srcs, limitMs) {
+    const all = srcs.map(src => {
+      const k = new URL(src, location.href).href;
+      if (!preloaded.has(k)) preloaded.set(k, new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = k; if (im.decode) im.decode().then(ok, ok); }));
+      return preloaded.get(k);
+    });
+    return Promise.race([Promise.all(all), new Promise(ok => setTimeout(ok, limitMs))]);
+  }
+
   const scriptText = new Map();
   const getScript = src => { if (!scriptText.has(src)) scriptText.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(src); return r.text(); })); return scriptText.get(src); };
   const loadedOnce = new Set();   // every script file that has run in this tab
@@ -81,6 +104,7 @@
     try {
       const html = await fetchPage(href);
       const doc = new DOMParser().parseFromString(html, "text/html");
+      await preload(picturesFor(href, doc), 700);   // a short loading buffer so the pictures are there when the page appears
       const scripts = [...doc.body.querySelectorAll("script")].map(s => ({ src: s.getAttribute("src"), type: s.type, code: s.textContent }));
       doc.body.querySelectorAll("script").forEach(s => s.remove());
       // remember where we were, then move on
@@ -91,7 +115,11 @@
       const meta = doc.querySelector('meta[name="description"]'), here = D.querySelector('meta[name="description"]');
       if (meta && here) here.setAttribute("content", meta.getAttribute("content"));
       const body = D.importNode(doc.body, true);
+      D.documentElement.classList.remove("hub-enter");
       D.documentElement.replaceChild(body, D.body);
+      // like the game's tabs: the new page appears dark straight away and brightens in (css: html.hub-enter)
+      void body.offsetWidth; D.documentElement.classList.add("hub-enter");
+      clearTimeout(go.enterT); go.enterT = setTimeout(() => D.documentElement.classList.remove("hub-enter"), 400);
       const u = new URL(href, location.href);
       if (u.hash && D.getElementById(u.hash.slice(1))) D.getElementById(u.hash.slice(1)).scrollIntoView();
       else scrollTo(0, scroll);
@@ -126,7 +154,11 @@
   try { history.replaceState({ ...(history.state || {}), y: scrollY }, ""); } catch (e) {}
   wAdd("popstate", e => { go(location.href, { push: false, scroll: (e.state && e.state.y) || 0 }); });
   // fetch a page ahead of time when the pointer rests on its link
-  dAdd("pointerover", e => { const a = e.target.closest && e.target.closest("a[href]"); const u = sameSite(a); if (u && pageUrl(u) !== pageUrl(location.href)) fetchPage(u.href).catch(() => {}); }, { passive: true });
+  dAdd("pointerover", e => {
+    const a = e.target.closest && e.target.closest("a[href]"); const u = sameSite(a);
+    if (!u || pageUrl(u) === pageUrl(location.href)) return;
+    fetchPage(u.href).then(html => preload(picturesFor(u.href, new DOMParser().parseFromString(html, "text/html")), 3000)).catch(() => {});
+  }, { passive: true });
   history.scrollRestoration = "manual";
 
   window.HUB_SOFTNAV = { go, sameSite, get busy() { return busy; }, get watching() { return tracked.length; } };
