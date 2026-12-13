@@ -95,9 +95,11 @@
   }
 
   /* ---------- swapping in a page ---------- */
-  let busy = false;
-  async function go(href, { push = true, scroll = 0 } = {}) {
+  let busy = false, here = location.href;
+  async function go(href, { push = true, scroll = 0, force = false } = {}) {
     if (busy) return true;
+    // a page with unsaved changes (the account page's profile form) can hold the visitor here: it shows its own box
+    if (!force && typeof window.HUB_LEAVE_GUARD === "function" && window.HUB_LEAVE_GUARD(href)) return true;
     busy = true;
     D.documentElement.classList.add("hub-loading");
     noteScripts();   // the scripts of the page we're leaving (the first page's are only known now)
@@ -117,6 +119,7 @@
       if (push) { try { history.replaceState({ ...(history.state || {}), y: scrollY }, ""); } catch (e) {} history.pushState({ y: 0 }, "", href); }
       const old = gen; gen++;
       cleanup(old);
+      window.HUB_LEAVE_GUARD = null; here = new URL(href, location.href).href;
       D.title = doc.title;
       const meta = doc.querySelector('meta[name="description"]'), here = D.querySelector('meta[name="description"]');
       if (meta && here) here.setAttribute("content", meta.getAttribute("content"));
@@ -168,7 +171,14 @@
 
   // Back / Forward
   try { history.replaceState({ ...(history.state || {}), y: scrollY }, ""); } catch (e) {}
-  wAdd("popstate", e => { go(location.href, { push: false, scroll: (e.state && e.state.y) || 0 }); });
+  wAdd("popstate", e => {
+    const target = location.href;
+    if (typeof window.HUB_LEAVE_GUARD === "function" && window.HUB_LEAVE_GUARD(target)) {   // unsaved changes: stay, the box is showing
+      try { history.pushState({ y: scrollY }, "", here); } catch (e2) {}
+      return;
+    }
+    go(target, { push: false, scroll: (e.state && e.state.y) || 0, force: true });
+  });
   // fetch a page ahead of time when the pointer rests on its link
   dAdd("pointerover", e => {
     const a = e.target.closest && e.target.closest("a[href]"); const u = sameSite(a);

@@ -115,7 +115,7 @@ const XT_LINES = [
 ];
 document.querySelectorAll(".xt").forEach(tile => {
   const cv = tile.querySelector(".xt-canvas"), logo = tile.querySelector(".xt-title"), ctx = cv.getContext("2d");
-  const still = o.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W, H, s, ox, oy, D;
   const lanes = XT_LINES.map(([x1, y1, x2, y2, c, w, st, v]) => {
     // stripes that touch the picture's edge carry on past it, so they still reach the tile's edge
@@ -203,7 +203,5 @@ document.querySelectorAll(".xt").forEach(tile => {
   }
   size();
   if (still) frame(0); else runWhenVisible(tile, 30, frame);
-  let rt; const later = () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (still) frame(0); }, 150); };
-  addEventListener("resize", later);
-  if (o.fit && "ResizeObserver" in window) { let lastH = box.clientHeight; new ResizeObserver(() => { if (Math.abs(box.clientHeight - lastH) > 40) { lastH = box.clientHeight; later(); } }).observe(box); }   // follow the page as it grows
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
 });

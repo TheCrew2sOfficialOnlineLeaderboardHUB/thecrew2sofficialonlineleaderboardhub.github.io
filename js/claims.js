@@ -1072,11 +1072,14 @@ const HUB_CLAIMS = (function () {
           <small class="ev-hint">PNG, JPG or WEBP, up to 15 MB. Wide pictures work best, like a screenshot from the game. It's made smaller before it's uploaded.</small>
           <p class="ev-err pp-pic-msg pp-bg-msg" aria-live="polite"></p>
         </div>
+        <div class="pp-pc-wrap">
+          ${ncEditorHtml("Block color", "the panels on your public profile: the card at the top, the stat blocks and your name sections · Default is dark grey", " pp-pc")}
+          <div class="cl-row"><button type="button" class="pf-btn pp-pc-save">Save block color</button><span class="cl-msg pp-pc-msg" aria-live="polite"></span></div>
+        </div>
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
           ${ncEditorHtml("Display name color", "your name at the top of your profile, your account page and the top bar · pick colors or type hex codes")}
-          ${ncEditorHtml("Block color", "the panels on your public profile: the card at the top, the stat blocks and your name sections · Default is dark grey", " pp-pc")}
           <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
             <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
             <span class="loc-cb"><input class="loc-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Location" autocomplete="off" spellcheck="false"
@@ -1093,20 +1096,33 @@ const HUB_CLAIMS = (function () {
           <div class="cl-row"><button type="submit" class="pf-btn">Save profile</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
       </div>`;
-    const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
+    const f = el.querySelector("form"), msg = f.querySelector(".cl-msg");
     wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
     wireBackground(el.querySelector(".pp-bg"), { sb, user, p });
     const nc = nameColorEditor(f.querySelector(".pp-nc:not(.pp-pc)"), p, () => f.elements.display.value.trim() || p.discord_name || "Player");
-    const pcBox = f.querySelector(".pp-pc");
+    const pcBox = el.querySelector(".pp-pc");
     pcBox.querySelector(".pp-nc-warn").textContent = "Light colors make the white text hard to read";
     const pc = nameColorEditor(pcBox, p, () => "121 World records", { keys: ["panel_color", "panel_color2", "panel_color3"], defaults: ["#1b1e21", "#3a1d5c", "#0d4a63"],
       paint: (el, c1, c2, c3) => { el.style.background = P.panelBg(c1, c2, c3) || ""; },
       warnIf: (c, lum) => c.reduce((a, x) => a + lum(x), 0) / c.length > .4 });
+    // block color has its own Save button (it sits up with the picture and background, away from the form)
+    const pcBtn = el.querySelector(".pp-pc-save"), pcMsg = el.querySelector(".pp-pc-msg");
+    async function savePc() {
+      const v = pc.value();
+      if (v.bad) { pcMsg.textContent = "Block colors need a hex code like #3a1d5c."; return false; }
+      pcBtn.disabled = true; pcMsg.textContent = "Saving…";
+      const { error } = await sb.from("profiles").update({ panel_color: v.c1, panel_color2: v.c2, panel_color3: v.c3, updated_at: new Date().toISOString() }).eq("id", user.id);
+      pcBtn.disabled = false;
+      if (error) { pcMsg.textContent = /panel_color/i.test(error.message || "") ? "Block colors aren't switched on yet (Supabase profile backgrounds update needed)." : "Couldn't save it. Try again."; return false; }
+      p.panel_color = v.c1; p.panel_color2 = v.c2; p.panel_color3 = v.c3;
+      pcMsg.textContent = "Saved ✓"; savedPc = snapPc();
+      return true;
+    }
+    pcBtn.onclick = () => savePc();
     if (f.querySelector(".loc-cb")) locationPicker(f.querySelector(".loc-cb"), code => {
       f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(code) : "";
     });
-    f.addEventListener("submit", async e => {
-      e.preventDefault();
+    async function saveForm() {
       let display = f.elements.display.value.trim().replace(/\s+/g, " ");
       if (display === (p.discord_name || "")) display = "";   // same as Discord: keep following the Discord name
       if (/[<>]/.test(display)) { msg.textContent = "Display names can't contain < or >."; return; }
@@ -1121,7 +1137,7 @@ const HUB_CLAIMS = (function () {
         f.elements[k].value = v;                                   // show the clean link that gets saved
         if ((v || null) !== (p[k] || null)) socials[k] = v || null;   // only send what changed
       }
-      const btn = f.querySelector("button"); btn.disabled = true; msg.textContent = "Saving…";
+      const btn = f.querySelector("button[type=submit]"); btn.disabled = true; msg.textContent = "Saving…";
       const location = f.elements.location ? f.elements.location.value || null : undefined;
       const changes = { display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, ...socials, updated_at: new Date().toISOString() };
       if (location !== undefined && location !== (p.location || null)) changes.location = location;
@@ -1129,13 +1145,7 @@ const HUB_CLAIMS = (function () {
       if (col.bad) { msg.textContent = "Name colors need a hex code like #ff3c58."; btn.disabled = false; return; }
       const colorChanged = col.c1 !== (p.name_color || null) || col.c2 !== (p.name_color2 || null) || col.c3 !== (p.name_color3 || null);
       if (colorChanged) { changes.name_color = col.c1; changes.name_color2 = col.c2; if (col.c3 || p.name_color3) changes.name_color3 = col.c3; }   // only sent when changed
-      const pcol = pc.value();
-      if (pcol.bad) { msg.textContent = "Block colors need a hex code like #3a1d5c."; btn.disabled = false; return; }
-      const panelChanged = pcol.c1 !== (p.panel_color || null) || pcol.c2 !== (p.panel_color2 || null) || pcol.c3 !== (p.panel_color3 || null);
-      if (panelChanged) { changes.panel_color = pcol.c1; changes.panel_color2 = pcol.c2; changes.panel_color3 = pcol.c3; }
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
-      if (error && panelChanged && /panel_color/i.test(error.message || "")) { msg.textContent = "Block colors aren't switched on yet (Supabase profile backgrounds update needed)."; btn.disabled = false; return; }
-      if (!error && panelChanged) { p.panel_color = pcol.c1; p.panel_color2 = pcol.c2; p.panel_color3 = pcol.c3; }
       if (error && colorChanged && /name_color/i.test(error.message || "")) { msg.textContent = "Name colors aren't switched on yet (Supabase name colors update needed)."; btn.disabled = false; return; }
       if (!error && colorChanged) { p.name_color = col.c1; p.name_color2 = col.c2; p.name_color3 = col.c3; if (window.HUB_ACCOUNT && window.HUB_ACCOUNT.setNameColor) window.HUB_ACCOUNT.setNameColor(col.c1, col.c2, col.c3, user); }
       if (!error && "location" in changes) {
@@ -1149,7 +1159,53 @@ const HUB_CLAIMS = (function () {
       msg.textContent = error ? "Couldn't save. Check the links and try again." : "Saved ✓";
       if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name
       if (!error && window.HUB_ACCOUNT && window.HUB_ACCOUNT.setDisplay) { p.display_name = display || null; window.HUB_ACCOUNT.setDisplay(display || null, user); }
-    });
+      if (!error) savedForm = snapForm();
+      return !error;
+    }
+    f.addEventListener("submit", e => { e.preventDefault(); saveForm(); });
+
+    /* Unsaved changes: leaving the page (a link, Back, reload or closing the tab) while the profile form or the
+       block color has changes that weren't saved asks first: save and leave, leave without saving, or stay. */
+    const snapForm = () => JSON.stringify([...new FormData(f)].concat([["nc", JSON.stringify(nc.value())]]));
+    const snapPc = () => JSON.stringify(pc.value());
+    let savedForm = snapForm(), savedPc = snapPc(), leaving = false;
+    const changed = () => el.isConnected ? [snapForm() !== savedForm && "your public profile details", snapPc() !== savedPc && "your block color"].filter(Boolean) : [];
+    window.HUB_LEAVE_GUARD = href => {
+      if (leaving || !changed().length) return false;
+      if (!document.querySelector(".ac-modal.unsaved")) unsavedBox(href);
+      return true;
+    };
+    window.addEventListener("beforeunload", e => { if (!leaving && changed().length) { e.preventDefault(); e.returnValue = ""; } });
+    function unsavedBox(href) {
+      const what = changed();
+      const m = document.createElement("div");
+      m.className = "ac-modal unsaved";
+      m.innerHTML = `<div class="ac-dialog" role="alertdialog" aria-modal="true" aria-labelledby="unsTitle" aria-describedby="unsText">
+          <h2 id="unsTitle">You haven't saved</h2>
+          <p id="unsText">You changed ${esc(what.join(" and "))} but didn't save. If you leave now, those changes are lost.</p>
+          <p class="ac-err" aria-live="polite"></p>
+          <div class="ac-actions"><button type="button" class="ac-cancel">Stay on this page</button><button type="button" class="ac-leave">Leave without saving</button><button type="button" class="ac-save">Save and leave</button></div>
+        </div>`;
+      document.body.appendChild(m);
+      const close = () => { m.remove(); document.removeEventListener("keydown", key); };
+      const key = e => { if (e.key === "Escape") close(); };
+      document.addEventListener("keydown", key);
+      m.addEventListener("click", e => { if (e.target === m) close(); });
+      const leave = () => { leaving = true; close(); if (window.HUB_SOFTNAV) window.HUB_SOFTNAV.go(href, { force: true }); else location.href = href; };
+      m.querySelector(".ac-cancel").onclick = close;
+      m.querySelector(".ac-leave").onclick = leave;
+      const sv = m.querySelector(".ac-save");
+      sv.onclick = async () => {
+        sv.disabled = true; sv.textContent = "Saving…";
+        let ok = true;
+        if (snapForm() !== savedForm) ok = (await saveForm()) && ok;
+        if (snapPc() !== savedPc) ok = (await savePc()) && ok;
+        if (ok) return leave();
+        sv.disabled = false; sv.textContent = "Save and leave";
+        m.querySelector(".ac-err").textContent = "Couldn't save: " + [msg.textContent, pcMsg.textContent].filter(t => t && !/Saved|Saving/.test(t)).join(" ") ;
+      };
+      m.querySelector(".ac-save").focus();
+    }
   }
 
   /* Name color editor markup: Default, one color, or a gradient of two or three. Used for the display name
@@ -1266,14 +1322,32 @@ const HUB_CLAIMS = (function () {
       const th = own.querySelector(".pp-bg-th");
       th.style.backgroundImage = p.bg_path ? `url("${P.pictureUrl(p.bg_path).replace(/"/g, "%22")}")` : "";
       th.classList.toggle("has", !!p.bg_path);
+      bin.hidden = !p.bg_path;
     };
+    // trash bin on your own picture (top right, like the one on Latest world records): click twice to delete it
+    const cell = document.createElement("span"); cell.className = "pp-bg-cell";
+    own.replaceWith(cell); cell.appendChild(own);
+    const bin = document.createElement("button");
+    bin.type = "button"; bin.className = "rr-bin pp-bg-bin"; bin.title = "Delete your background picture";
+    bin.setAttribute("aria-label", "Delete your background picture"); bin.dataset.nosound = "";
+    bin.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"/></svg><span>Delete?</span>`;
+    cell.appendChild(bin);
+    bin.addEventListener("click", async e => {
+      e.preventDefault(); e.stopPropagation();
+      if (!bin.classList.contains("sure")) { bin.classList.add("sure"); setTimeout(() => bin.classList.remove("sure"), 4000); return; }
+      bin.disabled = true; msg.textContent = "Deleting…";
+      const wasOn = p.bg_style === "custom";
+      const ok = await save(wasOn ? "" : p.bg_style, null);   // also removes the file from storage
+      bin.disabled = false; bin.classList.remove("sure");
+      if (ok) msg.textContent = wasOn ? "Background picture deleted ✓ Your page is back to Default." : "Background picture deleted ✓";
+    });
     draw();
     async function save(style, path) {
       const changes = { bg_style: style || null, updated_at: new Date().toISOString() };
       if (path !== undefined) changes.bg_path = path;
+      const old = p.bg_path;
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
       if (error) { msg.textContent = /bg_/i.test(error.message || "") ? "Backgrounds aren't switched on yet (Supabase profile backgrounds update needed)." : "Couldn't save it. Try again."; return false; }
-      const old = p.bg_path;
       p.bg_style = style || null;
       if (path !== undefined) { p.bg_path = path; if (old && old !== path) sb.storage.from("avatars").remove([old]).catch(() => {}); }
       draw();
