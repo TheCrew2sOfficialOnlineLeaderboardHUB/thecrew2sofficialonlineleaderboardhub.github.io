@@ -221,8 +221,8 @@
           <section>
             <div class="ac-pane" data-pane="profile"><div id="publicBox"></div></div>
             <div class="ac-pane" data-pane="records"><div id="claimsBox"></div>
-            <div id="hitBox"></div>
             <div id="starBox"></div>
+            <div id="hitBox"></div>
             <div id="tiesBox"></div></div>
             <div class="ac-pane" data-pane="settings">
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
