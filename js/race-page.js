@@ -264,7 +264,7 @@
   // the account's name color (one color or a gradient) on its verified names
   const HEXC = /^#[0-9a-f]{6}$/i;
   const ncClass = l => l && HEXC.test(l.name_color || "") ? (HEXC.test(l.name_color2 || "") ? " nc-grad" : " nc-solid") : "";
-  const ncStyle = l => ncClass(l) ? ` style="--nc1:${l.name_color};${HEXC.test(l.name_color2 || "") ? `--nc2:${l.name_color2}` : ""}"` : "";
+  const ncStyle = l => ncClass(l) ? ` style="--nc1:${l.name_color};${HEXC.test(l.name_color2 || "") ? `--nc2:${l.name_color2};` : ""}${HEXC.test(l.name_color2 || "") && HEXC.test(l.name_color3 || "") ? `--ncg:linear-gradient(90deg,${l.name_color},${l.name_color2},${l.name_color3},${l.name_color2},${l.name_color})` : ""}"` : "";
 
   function moreFor(p, l) {
     if (!p.name) return "";

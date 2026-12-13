@@ -39,7 +39,7 @@
     if (bar && !slot.parentNode) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
 
     let myPicture = null;   // the player's own uploaded picture (replaces the Discord one everywhere)
-    let myColors = [null, null];   // display name color(s): one, or two for a gradient
+    let myColors = [null, null, null];   // display name color(s): one, or two / three for a gradient
     let myDisplay = null;   // the display name they set (replaces the Discord name in the top bar and on the account page)
     function who(user) {
       const m = (user && user.user_metadata) || {};
@@ -62,7 +62,7 @@
         slot.querySelector("button").onclick = signIn; return; }
       const u = who(user);
       slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.shown)}</span></a>`;
-      HUB_SETTINGS.paintName(slot.querySelector(".hn-me span"), myColors[0], myColors[1]);
+      HUB_SETTINGS.paintName(slot.querySelector(".hn-me span"), ...myColors);
     }
 
     /* ---------- the gear menu: Sign in, or your avatar + Account ---------- */
@@ -102,7 +102,7 @@
           profile = await loadProfile(user);
           myPicture = profile.avatar_path && typeof HUB_PLAYERS !== "undefined" ? HUB_PLAYERS.pictureUrl(profile.avatar_path) : null;
           myDisplay = profile.display_name || null;
-          myColors = [profile.name_color || null, profile.name_color2 || null];
+          myColors = [profile.name_color || null, profile.name_color2 || null, profile.name_color3 || null];
           if (myPicture || myDisplay || myColors[0]) drawBar(user);
           HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
         } catch (e) { console.warn("Account not loaded", e); }
@@ -117,7 +117,7 @@
       // after saving a new display name: update the top bar and the name at the top of the account page
       setDisplay(name, user) { myDisplay = name || null; drawBar(user); const h = document.querySelector("#account .pf-name, .pf-card .pf-name"); if (h) { h.textContent = who(user).shown; h.classList.toggle("fancy", /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(h.textContent)); } },
       // after saving name colors: the top bar and the name at the top of the account page
-      setNameColor(c1, c2, user) { myColors = [c1 || null, c2 || null]; drawBar(user); HUB_SETTINGS.paintName(document.querySelector("#accountPage .pf-name"), c1, c2); } };
+      setNameColor(c1, c2, c3, user) { myColors = [c1 || null, c2 || null, c3 || null]; drawBar(user); HUB_SETTINGS.paintName(document.querySelector("#accountPage .pf-name"), ...myColors); } };
     // Supabase reports SIGNED_IN again whenever the tab comes back into view. Only redraw when the account
     // really changed (signed in, signed out, or a different account), so half-written bios, claims and tie
     // requests aren't wiped by switching tabs. Refreshing the page still starts fresh.
@@ -181,7 +181,7 @@
             <div class="pf-box">
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
               <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
-              <div class="pf-set"><span>Homepage animations<small>Moving stripes, flag, Live Xtrem lines and video</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Homepage animations"></button></div>
+              <div class="pf-set"><span>Animations<small>Moving stripes, flag, Live Xtrem lines and video on the homepage, and flowing gradient names</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Animations"></button></div>
               <div class="pf-set"><span>Discord alerts<small>Your bot DMs you when someone beats one of your verified records</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
               <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
               <div class="pf-set"><span>New record markers<small>A NEW tag on records set since your last visit, on leaderboards, event lists and latest world records</small></span><button type="button" class="pf-tg${s.newMarks !== false ? " on" : ""}" data-key="newMarks" aria-pressed="${s.newMarks !== false}" aria-label="New record markers"></button></div>
@@ -200,7 +200,7 @@
           </aside>
         </div>`;
 
-      HUB_SETTINGS.paintName(page.querySelector(".pf-name"), myColors[0], myColors[1]);
+      HUB_SETTINGS.paintName(page.querySelector(".pf-name"), ...myColors);
       // phones: one section at a time (css/mobile.css). Claim links open Records; the last tab is remembered.
       const tabs = page.querySelector(".ac-tabs");
       const showPane = (k, scroll) => {

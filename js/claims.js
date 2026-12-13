@@ -230,6 +230,7 @@ const HUB_CLAIMS = (function () {
       list.innerHTML = mine.map((c, i) => `
         <div class="cl-item s-${c.status}" data-id="${c.id}">
           <div class="cl-top"><b class="cl-name">${esc(c.player_name)}</b><span class="cl-st">${STATUS[c.status]}</span>
+            ${c.status === "approved" ? `<button type="button" class="cl-colorbtn" title="Choose how this name looks on the leaderboards"><i class="cl-sw" style="background:${c.name_color ? (c.name_color2 ? `linear-gradient(90deg,${[c.name_color, c.name_color2, c.name_color3].filter(Boolean).join(",")})` : c.name_color) : "#f1f1f1"}"></i>Leaderboard color</button><button type="button" class="cl-colorbtn cl-picbtn" title="Choose this name's picture on the leaderboards"><i class="cl-pthumb"></i>Leaderboard picture</button>` : ""}
             ${c.status === "approved" && approved.length > 1 ? (c.name_key === mainKey ? `<span class="cl-main">★ Main name</span>` : `<button type="button" class="cl-makemain" data-key="${esc(c.name_key)}">Make main</button>`) : ""}
             <button type="button" class="cl-remove">${c.status === "approved" ? "Unlink" : c.status === "pending" ? "Cancel claim" : "Remove"}</button></div>
           <div class="cl-meta">${c.status === "pending" ? "Sent " + day(c.created_at) + " · waiting to be checked"
@@ -239,6 +240,72 @@ const HUB_CLAIMS = (function () {
           ${c.status === "approved" && recs[i].length ? chips(recs[i], 12) : ""}
         </div>`).join("");
       wireMore(list);
+      // each verified name's own color on the leaderboards
+      list.querySelectorAll(".cl-item").forEach(it => {
+        const c = mine.find(x => String(x.id) === it.dataset.id);
+        if (c && typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.paintName(it.querySelector(".cl-name"), c.name_color, c.name_color2, c.name_color3);
+      });
+      // each verified name's own picture on the leaderboards (default: the account's picture)
+      const accountPic = () => { const a = document.querySelector(".pf-card .pf-av img"); return a ? a.src : ""; };
+      const picFor = c => c.avatar_path ? P.pictureUrl(c.avatar_path) : accountPic();
+      list.querySelectorAll(".cl-item").forEach(it => {
+        const c = mine.find(x => String(x.id) === it.dataset.id), th = it.querySelector(".cl-pthumb");
+        if (c && th) { const u = picFor(c); th.innerHTML = u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : ""; }
+      });
+      list.querySelectorAll(".cl-picbtn").forEach(b => b.onclick = () => {
+        const it = b.closest(".cl-item"), c = mine.find(x => String(x.id) === it.dataset.id);
+        const open = it.querySelector(".cl-pic"); if (open) { open.remove(); return; }
+        it.querySelector(".cl-top").insertAdjacentHTML("afterend", `<div class="cl-nc cl-pic">
+          <span class="pp-nc-h">Leaderboard picture for ${esc(c.player_name)} <small>shown next to this name on every leaderboard · without one, your account picture is used</small></span>
+          <div class="cl-pic-row"><span class="cl-pic-prev"></span>
+            <div class="cl-pic-act"><label class="pf-btn cl-pic-up">Upload a picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+              <button type="button" class="ti-x cl-pic-reset">Use my account picture</button><button type="button" class="ti-x cl-nc-cancel">Close</button>
+              <p class="cl-msg" aria-live="polite">PNG, JPG, WEBP or GIF, up to 10 MB. It's cropped to a square.</p></div></div></div>`);
+        const box = it.querySelector(".cl-pic"), prev = box.querySelector(".cl-pic-prev"), m = box.querySelector(".cl-msg"), reset = box.querySelector(".cl-pic-reset");
+        const draw = () => { const u = picFor(c); prev.innerHTML = u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc(c.player_name.slice(0, 2).toUpperCase())}</i>`; reset.hidden = !c.avatar_path;
+          const th = it.querySelector(".cl-pthumb"); if (th) th.innerHTML = u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : ""; };
+        draw();
+        const setPath = async path => {
+          const old = c.avatar_path;
+          const { error } = await sb.rpc("set_name_picture", { claim_id: c.id, path });
+          if (error) { m.textContent = /set_name_picture|function|avatar_path/i.test(error.message || "") ? "Leaderboard pictures aren't switched on yet (Supabase name colors update needed)." : friendly(error); return false; }
+          c.avatar_path = path;
+          if (old && old !== path) sb.storage.from("avatars").remove([old]).catch(() => {});
+          P.forget(); draw(); return true;
+        };
+        box.querySelector(".cl-nc-cancel").onclick = () => box.remove();
+        box.querySelector(".cl-pic-up input").onchange = async e => {
+          const file = e.target.files[0]; e.target.value = "";
+          if (!file) return;
+          if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { m.textContent = "Use a PNG, JPG, WEBP or GIF picture."; return; }
+          if (file.size > 10 * 1048576) { m.textContent = "That picture is bigger than 10 MB. Try a smaller one."; return; }
+          m.textContent = "Uploading…";
+          let blob; try { blob = await shrinkPicture(file); } catch (err) { m.textContent = "Couldn't read that picture. Try another one."; return; }
+          const path = `${user.id}/name-${c.id}-${Date.now()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+          const { error } = await sb.storage.from("avatars").upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: "31536000" });
+          if (error) { m.textContent = "Couldn't upload it. Try again."; return; }
+          if (await setPath(path)) m.textContent = "Saved ✓ It can take a few minutes to show on the leaderboards.";
+          else sb.storage.from("avatars").remove([path]).catch(() => {});
+        };
+        reset.onclick = async () => { m.textContent = "Saving…"; if (await setPath(null)) m.textContent = "Back to your account picture ✓"; };
+      });
+      list.querySelectorAll(".cl-colorbtn:not(.cl-picbtn)").forEach(b => b.onclick = () => {
+        const it = b.closest(".cl-item"), c = mine.find(x => String(x.id) === it.dataset.id);
+        const open = it.querySelector(".cl-nc");
+        if (open) { open.remove(); return; }
+        it.querySelector(".cl-top").insertAdjacentHTML("afterend", `<div class="cl-nc">${ncEditorHtml("Leaderboard color for " + esc(c.player_name), "how this name looks on every leaderboard · pick colors or type hex codes", " lb-pv")}
+          <div class="cl-row"><button type="button" class="pf-btn cl-nc-save">Save color</button><button type="button" class="ti-x cl-nc-cancel">Cancel</button><span class="cl-msg" aria-live="polite"></span></div></div>`);
+        const box = it.querySelector(".cl-nc"), ed = nameColorEditor(box.querySelector(".pp-nc"), c, () => c.player_name, { lightRow: true });
+        box.querySelector(".cl-nc-cancel").onclick = () => box.remove();
+        box.querySelector(".cl-nc-save").onclick = async () => {
+          const v = ed.value(), m = box.querySelector(".cl-msg");
+          if (v.bad) { m.textContent = "Colors need a hex code like #ff3c58."; return; }
+          m.textContent = "Saving…";
+          const { error } = await sb.rpc("set_name_color", { claim_id: c.id, c1: v.c1, c2: v.c2, c3: v.c3 });
+          if (error) { m.textContent = /set_name_color|function|name_color/i.test(error.message || "") ? "Leaderboard colors aren't switched on yet (Supabase name colors update needed)." : friendly(error); return; }
+          P.forget(); load();
+        };
+      });
       list.querySelectorAll(".cl-makemain").forEach(b => b.onclick = async () => {
         b.disabled = true; b.textContent = "Saving…";
         const { error } = await sb.from("profiles").update({ main_name: b.dataset.key, updated_at: new Date().toISOString() }).eq("id", user.id);
@@ -992,15 +1059,7 @@ const HUB_CLAIMS = (function () {
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
-          <div class="pp-nc"><span class="pp-nc-h">Name color <small>how your display name looks on your profile and in the top bar · pick a color or type a hex code</small></span>
-            <div class="pp-nc-mode" role="radiogroup" aria-label="Name color">${[["", "Default"], ["solid", "One color"], ["grad", "Gradient"]].map(([v, l]) =>
-              `<button type="button" role="radio" data-m="${v}">${l}</button>`).join("")}</div>
-            <div class="pp-nc-row">
-              ${[1, 2].map(i => `<span class="pp-nc-c" data-i="${i}"><input type="color" aria-label="${i === 1 ? "First" : "Second"} color"><input type="text" class="pp-nc-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${i === 1 ? "First" : "Second"} color hex code" placeholder="#ffcf1a"></span>`).join(`<span class="pp-nc-to" aria-hidden="true">→</span>`)}
-              <button type="button" class="pp-nc-swap" title="Swap the two colors" aria-label="Swap the two colors">⇄</button>
-            </div>
-            <div class="pp-nc-pv"><span>Preview</span><b class="pp-nc-name"></b><em class="pp-nc-warn" hidden>Hard to read on the dark background</em></div>
-          </div>
+          ${ncEditorHtml("Display name color", "your name at the top of your profile, your account page and the top bar · pick colors or type hex codes")}
           <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
             <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
             <span class="loc-cb"><input class="loc-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Location" autocomplete="off" spellcheck="false"
@@ -1045,11 +1104,11 @@ const HUB_CLAIMS = (function () {
       if (location !== undefined && location !== (p.location || null)) changes.location = location;
       const col = nc.value();
       if (col.bad) { msg.textContent = "Name colors need a hex code like #ff3c58."; btn.disabled = false; return; }
-      const colorChanged = col.c1 !== (p.name_color || null) || col.c2 !== (p.name_color2 || null);
-      if (colorChanged) { changes.name_color = col.c1; changes.name_color2 = col.c2; }   // only sent when changed
+      const colorChanged = col.c1 !== (p.name_color || null) || col.c2 !== (p.name_color2 || null) || col.c3 !== (p.name_color3 || null);
+      if (colorChanged) { changes.name_color = col.c1; changes.name_color2 = col.c2; if (col.c3 || p.name_color3) changes.name_color3 = col.c3; }   // only sent when changed
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
       if (error && colorChanged && /name_color/i.test(error.message || "")) { msg.textContent = "Name colors aren't switched on yet (Supabase name colors update needed)."; btn.disabled = false; return; }
-      if (!error && colorChanged) { p.name_color = col.c1; p.name_color2 = col.c2; if (window.HUB_ACCOUNT && window.HUB_ACCOUNT.setNameColor) window.HUB_ACCOUNT.setNameColor(col.c1, col.c2, user); }
+      if (!error && colorChanged) { p.name_color = col.c1; p.name_color2 = col.c2; p.name_color3 = col.c3; if (window.HUB_ACCOUNT && window.HUB_ACCOUNT.setNameColor) window.HUB_ACCOUNT.setNameColor(col.c1, col.c2, col.c3, user); }
       if (!error && "location" in changes) {
         p.location = location; if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.forget();
         const line = document.querySelector(".ac-loc"); if (line && window.HUB_LOCLINE) line.innerHTML = window.HUB_LOCLINE(location);   // the flag under your name at the top
@@ -1064,18 +1123,32 @@ const HUB_CLAIMS = (function () {
     });
   }
 
+  /* Name color editor markup: Default, one color, or a gradient of two or three. Used for the display name
+     (public profile form) and for each verified leaderboard name (Leaderboard names). */
+  const ncEditorHtml = (title, hint, extra = "") => `
+          <div class="pp-nc${extra}"><span class="pp-nc-h">${title} <small>${hint}</small></span>
+            <div class="pp-nc-mode" role="radiogroup" aria-label="${title}">${[["", "Default"], ["solid", "One color"], ["grad", "Gradient"], ["grad3", "3-color gradient"]].map(([v, l]) =>
+              `<button type="button" role="radio" data-m="${v}">${l}</button>`).join("")}</div>
+            <div class="pp-nc-row">
+              ${[1, 2, 3].map(i => `${i > 1 ? `<span class="pp-nc-to${i === 3 ? " t2" : ""}" aria-hidden="true">→</span>` : ""}<span class="pp-nc-c" data-i="${i}"><input type="color" aria-label="${["First", "Second", "Third"][i - 1]} color"><input type="text" class="pp-nc-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${["First", "Second", "Third"][i - 1]} color hex code" placeholder="#ffcf1a"></span>`).join("")}
+              <button type="button" class="pp-nc-swap" title="Reverse the colors" aria-label="Reverse the colors">⇄</button>
+            </div>
+            <div class="pp-nc-pv"><span>Preview</span><b class="pp-nc-name"></b><em class="pp-nc-warn" hidden>Hard to read on the dark background</em></div>
+          </div>`;
+
   /* ================= Name color (account page) =================
      Default (white), one color, or a gradient between two. Each color has a color picker and a hex box
      that stay in step; the preview shows the name as it will look. */
-  function nameColorEditor(box, p, nameNow) {
+  function nameColorEditor(box, p, nameNow, { lightRow = false } = {}) {
     const HEX = /^#?[0-9a-f]{6}$/i, norm = v => { v = String(v || "").trim().toLowerCase(); if (/^[0-9a-f]{6}$/.test(v)) v = "#" + v; return /^#[0-9a-f]{6}$/.test(v) ? v : null; };
     const picks = [...box.querySelectorAll(".pp-nc-c")], pv = box.querySelector(".pp-nc-name"), warn = box.querySelector(".pp-nc-warn");
-    let mode = p.name_color ? (p.name_color2 ? "grad" : "solid") : "";
-    const cols = [p.name_color || "#ffcf1a", p.name_color2 || "#ff3c58"];
+    let mode = p.name_color ? (p.name_color3 ? "grad3" : p.name_color2 ? "grad" : "solid") : "";
+    const cols = [p.name_color || "#ffcf1a", p.name_color2 || "#ff3c58", p.name_color3 || "#29cbf2"];
+    const count = () => mode === "grad3" ? 3 : mode === "grad" ? 2 : 1;
     const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
     function draw() {
       box.querySelectorAll(".pp-nc-mode button").forEach(b => { const on = b.dataset.m === mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-      box.classList.toggle("off", !mode); box.classList.toggle("grad", mode === "grad");
+      box.classList.toggle("off", !mode); box.classList.toggle("grad", mode === "grad" || mode === "grad3"); box.classList.toggle("grad3", mode === "grad3");
       picks.forEach((pk, i) => {
         const [color, hex] = pk.querySelectorAll("input");
         if (document.activeElement !== hex) hex.value = cols[i];
@@ -1083,9 +1156,9 @@ const HUB_CLAIMS = (function () {
         hex.classList.toggle("bad", !norm(cols[i]));
       });
       pv.textContent = nameNow();
-      const c1 = norm(cols[0]), c2 = norm(cols[1]);
-      if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.paintName(pv, mode ? c1 : null, mode === "grad" ? c2 : null);
-      warn.hidden = !mode || ![c1, mode === "grad" ? c2 : null].some(c => c && lum(c) < .05);
+      const c = cols.map(norm).slice(0, count());
+      if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.paintName(pv, mode ? c[0] : null, c[1] || null, c[2] || null);
+      warn.hidden = lightRow || !mode || !c.some(x => x && lum(x) < .05);
     }
     box.querySelector(".pp-nc-mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; draw(); } });
     picks.forEach((pk, i) => {
@@ -1094,15 +1167,15 @@ const HUB_CLAIMS = (function () {
       hex.addEventListener("input", () => { cols[i] = hex.value.trim(); if (norm(cols[i]) && !mode) mode = "solid"; draw(); });
       hex.addEventListener("blur", () => { const n = norm(hex.value); if (n) { cols[i] = n; draw(); } });
     });
-    box.querySelector(".pp-nc-swap").addEventListener("click", () => { cols.reverse(); draw(); });
-    const disp = box.closest("form").elements.display; if (disp) disp.addEventListener("input", draw);
+    box.querySelector(".pp-nc-swap").addEventListener("click", () => { const n = count(); cols.splice(0, n, ...cols.slice(0, n).reverse()); draw(); });
+    const form = box.closest("form"), disp = form && form.elements.display; if (disp) disp.addEventListener("input", draw);
     draw();
     return {
       value() {
-        if (!mode) return { c1: null, c2: null };
-        const c1 = norm(cols[0]), c2 = mode === "grad" ? norm(cols[1]) : null;
-        if (!c1 || (mode === "grad" && !c2)) return { bad: true };
-        return { c1, c2 };
+        if (!mode) return { c1: null, c2: null, c3: null };
+        const c = cols.map(norm).slice(0, count());
+        if (c.some(x => !x)) return { bad: true };
+        return { c1: c[0], c2: c[1] || null, c3: c[2] || null };
       }
     };
   }
@@ -1110,6 +1183,24 @@ const HUB_CLAIMS = (function () {
   /* ================= Profile picture (account page) =================
      The picture is cropped to a square and shrunk to 256 x 256 in the browser before it's uploaded,
      so it's small and quick to load on the leaderboards. Without one, the Discord picture is used. */
+  // a picture file -> a 256 x 256 square (WEBP, or JPG where WEBP can't be made)
+  function shrinkPicture(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), src = URL.createObjectURL(file);
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
+        c.width = c.height = 256;
+        const g = c.getContext("2d");
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+        URL.revokeObjectURL(src);
+        c.toBlob(b => b && b.type === "image/webp" ? resolve(b) : c.toBlob(j => j ? resolve(j) : reject(new Error("no image")), "image/jpeg", 0.9), "image/webp", 0.88);
+      };
+      img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("unreadable")); };
+      img.src = src;
+    });
+  }
+
   function wirePicture(box, { sb, user, p }) {
     const prev = box.querySelector(".pp-pic-prev"), msg = box.querySelector(".pp-pic-msg");
     const up = box.querySelector("input[type=file]"), reset = box.querySelector(".pp-pic-reset");
@@ -1125,22 +1216,7 @@ const HUB_CLAIMS = (function () {
     };
     draw();
 
-    function shrink(file) {
-      return new Promise((resolve, reject) => {
-        const img = new Image(), src = URL.createObjectURL(file);
-        img.onload = () => {
-          const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
-          c.width = c.height = 256;
-          const g = c.getContext("2d");
-          g.imageSmoothingQuality = "high";
-          g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
-          URL.revokeObjectURL(src);
-          c.toBlob(b => b && b.type === "image/webp" ? resolve(b) : c.toBlob(j => j ? resolve(j) : reject(new Error("no image")), "image/jpeg", 0.9), "image/webp", 0.88);
-        };
-        img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("unreadable")); };
-        img.src = src;
-      });
-    }
+    const shrink = shrinkPicture;
     async function setPath(path) {
       const old = p.avatar_path;
       const { error } = await sb.from("profiles").update({ avatar_path: path, updated_at: new Date().toISOString() }).eq("id", user.id);

@@ -136,13 +136,16 @@ const HUB_SETTINGS = (function () {
 
   /* Display name colors: one color, or a gradient between two (hex codes from the account's public profile) */
   const HEX = /^#[0-9a-f]{6}$/i;
-  function paintName(el, c1, c2) {
+  function paintName(el, c1, c2, c3) {
     if (!el) return;
     el.classList.remove("nc-solid", "nc-grad");
-    el.style.removeProperty("--nc1"); el.style.removeProperty("--nc2");
+    ["--nc1", "--nc2", "--ncg"].forEach(v => el.style.removeProperty(v));
     if (!HEX.test(c1 || "")) return;
     el.style.setProperty("--nc1", c1);
-    if (HEX.test(c2 || "")) { el.style.setProperty("--nc2", c2); el.classList.add("nc-grad"); }
+    if (HEX.test(c2 || "")) {
+      el.style.setProperty("--nc2", c2); el.classList.add("nc-grad");
+      if (HEX.test(c3 || "")) el.style.setProperty("--ncg", `linear-gradient(90deg, ${c1}, ${c2}, ${c3}, ${c2}, ${c1})`);   // three colors (mirrored so the flowing animation loops smoothly)
+    }
     else el.classList.add("nc-solid");
   }
 

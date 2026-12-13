@@ -107,7 +107,7 @@
       ${sections.map(([n, list]) => `
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
         <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
-    if (typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(el.querySelector(".pf-name"), p.name_color, p.name_color2);
+    if (typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(el.querySelector(".pf-name"), p.name_color, p.name_color2, p.name_color3);
     adminPictureButton(p);
     if (typeof HUB_ACHIEVE !== "undefined") HUB_ACHIEVE.mountBadges(el.querySelector("#ppBadges"), p.names || []);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });

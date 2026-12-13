@@ -7,7 +7,9 @@ const HUB_PLAYERS = (function () {
   const CACHE = "hub-linked-v2", CACHE_MS = 5 * 60 * 1000;
   /* The picture to show for a player: their own upload if they have one, else their Discord picture */
   const pictureUrl = path => cfg.url + "/storage/v1/object/public/avatars/" + String(path).split("/").map(encodeURIComponent).join("/");
-  const avatarFor = x => (x && x.avatar_path && cfg.url ? pictureUrl(x.avatar_path) : (x && x.avatar_url) || "");
+  // a verified name's own leaderboard picture first, then the account's uploaded picture, then Discord's
+  const avatarFor = x => (x && x.name_avatar_path && cfg.url ? pictureUrl(x.name_avatar_path)
+    : x && x.avatar_path && cfg.url ? pictureUrl(x.avatar_path) : (x && x.avatar_url) || "");
 
   /* Map of name key -> { player_name, discord_name, avatar_url } */
   let linkedP = null;
@@ -113,7 +115,7 @@ const HUB_PLAYERS = (function () {
     const by = new Map();
     m.forEach(p => {
       if (!p.user_id) return;
-      const a = by.get(p.user_id) || { user_id: p.user_id, discord_name: p.discord_name, avatar_url: avatarFor(p), names: [] };
+      const a = by.get(p.user_id) || { user_id: p.user_id, discord_name: p.discord_name, avatar_url: avatarFor({ avatar_path: p.avatar_path, avatar_url: p.avatar_url }), names: [] };
       if (p.is_main) a.names.unshift(p.player_name); else a.names.push(p.player_name);   // main name first
       by.set(p.user_id, a);
     });
