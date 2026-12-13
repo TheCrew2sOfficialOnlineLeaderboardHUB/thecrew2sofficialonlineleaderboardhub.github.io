@@ -40,6 +40,28 @@
     });
   }
 
+  /* ---------- phones: swipe through the panels, or see them all in a grid (css/mobile.css) ---------- */
+  const box = viewport.closest(".race-box");
+  if (box && !box.querySelector(".ev-view")) {
+    const VIEW_KEY = "hub-event-view";
+    let view = "swipe";
+    try { view = localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "swipe"; } catch (e) {}
+    const sw = document.createElement("div");
+    sw.className = "ev-view"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "How to show the events");
+    sw.innerHTML = `<span>${list.length} ${list.length === 1 ? "event" : "events"}</span>
+      <button type="button" data-v="swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="1"/><path d="M3 7v10M21 7v10"/></svg>Swipe</button>
+      <button type="button" data-v="grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Grid</button>`;
+    box.parentNode.insertBefore(sw, box);
+    const setView = v => {
+      view = v; box.classList.toggle("ev-grid", v === "grid");
+      sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+      try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+      requestAnimationFrame(() => typeof update === "function" && update());
+    };
+    sw.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.v !== view) setView(b.dataset.v); });
+    setView(view);
+  }
+
   /* ---------- scroll bar ---------- */
   const maxScroll = () => viewport.scrollWidth - viewport.clientWidth;
   function update() {

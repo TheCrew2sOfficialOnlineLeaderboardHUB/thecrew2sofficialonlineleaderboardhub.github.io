@@ -240,3 +240,92 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
   addEventListener("pointerdown", block, true);
   addEventListener("click", block, true);
 })();
+
+/* ---------- Phones and tablets: bottom bar (css/mobile.css shows it at 900px and below) ----------
+   Home · Disciplines · Rankings · Account. "Disciplines" opens a sheet with the six sections. The search
+   bar stays in the top bar. Built again on every page (soft page changes swap the whole body). */
+(function () {
+  if (document.querySelector(".bn") || !document.querySelector(".hn-top")) return;
+  const file = location.pathname.split("/").pop() || "index.html";
+  const slug = file === "race.html" ? new URLSearchParams(location.search).get("race") : null;
+  const r = slug && typeof RACES !== "undefined" ? RACES.find(x => x.slug === slug || x.oldSlug === slug) : null;
+  const D = r ? DISCIPLINES[r.discipline] || {} : null;
+  const inMenu = MENU.some(m => [m.url, m.skills, m.boss && m.boss[1], ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(file + location.search) || [m.url, m.skills, ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(file));
+  const tab = file === "index.html" ? "home"
+    : file === "rankings.html" ? "rank"
+    : ["account.html", "tied-records.html", "admin.html", "ties.html", "accounts.html"].includes(file) ? "acct"
+    : r || inMenu || ["bosses.html", "live-xtrem-events.html"].includes(file) ? "disc" : "";
+  const ico = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    disc: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
+    rank: '<path d="M4 20V11h4v9M10 20V5h4v15M16 20v-6h4v6"/>',
+    acct: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+  };
+  const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+  const item = (k, label, href) => {
+    const on = tab === k, current = href && href === file;
+    return href
+      ? `<a class="bn-i${on ? " on" : ""}" data-t="${k}" href="${href}"${current ? ' aria-current="page" data-nosound' : ""}>${svg(k)}<span>${label}</span></a>`
+      : `<button type="button" class="bn-i${on ? " on" : ""}" data-t="${k}" aria-expanded="false" aria-controls="bnSheet">${svg(k)}<span>${label}</span></button>`;
+  };
+  const sections = [
+    ["Street Racing", "street-race.html", "#ffcf1a", "street"], ["Offroad", "offroad.html", "#fb841d", "offroad"],
+    ["Freestyle", "freestyle.html", "#fd2375", "freestyle"], ["Pro Racing", "pro-racing.html", "#29cbf2", "pro"],
+    ["Live Xtrem", "live-xtrem-events.html", "#09c83d", "xt"], ["Boss Races", "bosses.html", "#ffcf1a", "boss"]];
+  const sectionOf = () => {
+    if (D && D.eventsPage === "live-xtrem-events.html" || file === "live-xtrem-events.html") return "live-xtrem-events.html";
+    if (D && D.boss || file === "bosses.html") return "bosses.html";
+    const g = MENU.find(m => [m.url, m.skills, ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(file === "race.html" && D ? D.eventsPage : file));
+    return g ? g.url : "";
+  };
+  const mine = sectionOf();
+  const bar = document.createElement("nav");
+  bar.className = "bn"; bar.setAttribute("aria-label", "Main");
+  bar.innerHTML = item("home", "Home", "index.html") + item("disc", "Disciplines") + item("rank", "Rankings", "rankings.html") + item("acct", "Account", "account.html");
+  const sheet = document.createElement("div");
+  sheet.className = "bn-sheet"; sheet.id = "bnSheet"; sheet.hidden = true;
+  sheet.innerHTML = `<div class="bn-card" role="dialog" aria-label="Disciplines">
+      <div class="bn-grab" aria-hidden="true"></div>
+      <div class="bn-head"><b>Disciplines</b><button type="button" class="bn-x" aria-label="Close">✕</button></div>
+      <div class="bn-grid">${sections.map(([n, u, c, k]) => `<a class="bn-s bn-${k}${u === mine ? " on" : ""}" href="${u}" style="--c:${c}"${u === file ? ' aria-current="page" data-nosound' : ""}><span>${n}</span></a>`).join("")}</div>
+      <div class="bn-more"><a href="other-sheets.html">Other sheets</a><a href="credits.html">Credits</a><button type="button" class="bn-menu">Full menu</button></div>
+    </div>`;
+  document.body.append(sheet, bar);
+  document.documentElement.classList.add("has-bn");
+
+  const discBtn = bar.querySelector('[data-t="disc"]');
+  let closeT = 0;
+  const open = on => {
+    clearTimeout(closeT);
+    discBtn.setAttribute("aria-expanded", on);
+    if (on) { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add("open")); }
+    else { sheet.classList.remove("open"); closeT = setTimeout(() => { sheet.hidden = true; }, 260); }
+  };
+  discBtn.addEventListener("click", () => open(sheet.hidden || !sheet.classList.contains("open")));
+  sheet.addEventListener("click", e => {
+    if (e.target === sheet || e.target.closest(".bn-x")) open(false);
+    else if (e.target.closest(".bn-menu")) { open(false); const b = document.getElementById("menuBtn"); if (b) b.click(); }
+    else if (e.target.closest("a")) open(false);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) open(false); });
+  // same page: tapping it just scrolls back up
+  bar.addEventListener("click", e => {
+    const a = e.target.closest('a[aria-current="page"]');
+    if (a) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }
+  });
+  // the Account tab shows your picture once you're signed in (copied from the top bar's account button)
+  const acct = bar.querySelector('[data-t="acct"]');
+  const syncAcct = () => {
+    const img = document.querySelector(".hn-top .hn-me .av, .hn-top .hn-me img"), name = document.querySelector(".hn-top .hn-me span");
+    const old = acct.querySelector(".bn-av");
+    if (img) {
+      const av = img.cloneNode(true); av.classList.add("bn-av"); av.removeAttribute("id");
+      if (old) old.replaceWith(av); else acct.querySelector("svg").replaceWith(av);
+      acct.querySelector("span").textContent = "You";
+      acct.title = name ? name.textContent : "Your account";
+    }
+  };
+  const top = document.querySelector(".hn-top");
+  new MutationObserver(syncAcct).observe(top, { childList: true, subtree: true });
+  syncAcct();
+})();

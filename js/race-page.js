@@ -243,6 +243,38 @@
     return { keep() { if (start) box.style.setProperty("--t0", -(performance.now() - start).toFixed(0) + "ms"); } };
   })();
 
+  /* Phones: tapping a row opens this strip under it with everything that doesn't fit on the row
+     (css/mobile.css shows it; on wider screens it stays hidden and the row's own cells show it all). */
+  let stickyObs = null;
+  function mountSticky(players, shown, unitLabel) {
+    const old = document.querySelector(".lb-stick"); if (old) old.remove();
+    if (stickyObs) stickyObs.disconnect();
+    const recs = box.querySelector(".lb-records"); if (!recs || !("IntersectionObserver" in window)) return;
+    const top = players[0];
+    const bar = document.createElement("div"); bar.className = "lb-stick"; bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = `<span class="lb-stick-n">${esc(race.sheetEvent || race.name)}</span>
+      <span class="lb-stick-w"><i>WORLD</i> ${esc(players.tieCount ? players.tieCount + " tied" : top.name || "")}</span>
+      <span class="lb-stick-t">${esc(shown(top.time))}</span><button type="button" class="lb-stick-s" tabindex="-1">SHARE</button>`;
+    bar.querySelector(".lb-stick-s").onclick = () => { const s = box.querySelector(".lb-share"); if (s) s.click(); };
+    document.body.appendChild(bar);
+    stickyObs = new IntersectionObserver(([e]) => bar.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-56px 0px 0px 0px" });
+    stickyObs.observe(recs);
+  }
+
+  function moreFor(p, l) {
+    if (!p.name) return "";
+    const facts = [
+      p.platform ? `<span><i>Platform</i>${esc(p.platform)}</span>` : "",
+      p.summit ? `<span><i>Summit</i>${esc(/^y/i.test(p.summit) ? "Yes" : /^n/i.test(p.summit) ? "No" : p.summit)}</span>` : "",
+      p.assisted ? `<span><i>Run</i>Helped ᯓ➤</span>` : "",
+      p.tied ? `<span><i>Record</i>Tied 1st place</span>` : ""].join("");
+    const claim = claimPrompt(p, l) ? `<a class="lb-m-btn claim" href="account.html?claim=${encodeURIComponent(p.name)}">Is this you? Claim it</a>` : "";
+    const btns = [
+      p.link ? `<a class="lb-m-btn watch" href="${esc(p.link)}" target="_blank" rel="noopener">&#9654; Watch run</a>` : "",
+      l && l.user_id ? `<a class="lb-m-btn" href="${HUB_PLAYERS.profileUrl(l.user_id)}">View profile</a>` : "", claim].join("");
+    return facts || btns ? `<div class="lb-more" hidden><div class="lb-m-facts">${facts}</div>${btns ? `<div class="lb-m-btns">${btns}</div>` : ""}</div>` : "";
+  }
+
   function render(players) {
     lastBoard = players;
     setTimeout(() => { wireShare(); alignCorner(); fitNames(); });
@@ -266,7 +298,7 @@
         <div class="lb-cell lb-platform">${esc((p.platform || "").toUpperCase())}</div>
         <div class="lb-cell lb-summit">${esc((p.summit || "").toUpperCase())}</div>
         <div class="lb-time">${esc(shown(p.time))}</div>
-      </div>`; }).join("");
+      </div>${moreFor(p, l)}`; }).join("");
 
     intro.keep();
     box.innerHTML = `
@@ -289,11 +321,36 @@
       </div>
     </div>`;
 
-    // tap a row on touch screens to highlight it (hover does this with a mouse)
-    box.querySelectorAll(".lb-row").forEach(r => r.addEventListener("touchstart", () => {
-      box.querySelectorAll(".lb-row.active").forEach(x => x !== r && x.classList.remove("active"));
-      r.classList.toggle("active");
-    }, { passive: true }));
+    // tap a row on touch screens to highlight it (hover does this with a mouse); on phones it also opens
+    // the strip with the row's platform, Summit, video, claim and profile
+    const phone = () => matchMedia("(max-width: 900px)").matches;
+    box.querySelectorAll(".lb-row").forEach(r => {
+      if (r.nextElementSibling && r.nextElementSibling.classList.contains("lb-more")) r.classList.add("has-more");
+      r.addEventListener("touchstart", () => {
+        if (phone()) return;
+        box.querySelectorAll(".lb-row.active").forEach(x => x !== r && x.classList.remove("active"));
+        r.classList.toggle("active");
+      }, { passive: true });
+      r.addEventListener("click", e => {
+        if (!phone() || e.target.closest("a")) return;
+        const more = r.classList.contains("has-more") ? r.nextElementSibling : null, open = !r.classList.contains("open");
+        box.querySelectorAll(".lb-row.open").forEach(x => { x.classList.remove("open", "active"); if (x.nextElementSibling) x.nextElementSibling.hidden = true; });
+        r.classList.toggle("open", open); r.classList.toggle("active", open);
+        r.setAttribute("aria-expanded", open);
+        if (more) more.hidden = !open;
+      });
+    });
+    // phones: tap the panel picture to see it full size
+    const card = box.querySelector(".lb-card");
+    if (card) card.addEventListener("click", () => {
+      if (!phone()) return;
+      const z = document.createElement("div"); z.className = "lb-zoom"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Panel picture");
+      z.innerHTML = `<div class="lb-zoom-in">${card.outerHTML}</div><button type="button" class="lb-zoom-x" aria-label="Close">✕</button>`;
+      z.addEventListener("click", () => z.remove());
+      document.body.appendChild(z);
+    });
+    // phones: a slim bar with the record and Share stays under the top bar once the heading scrolls away
+    mountSticky(players, shown, unitLabel);
   }
 
   /* Arrow keys move up and down the places, like the game. Starts from the row you're on (or hovering).

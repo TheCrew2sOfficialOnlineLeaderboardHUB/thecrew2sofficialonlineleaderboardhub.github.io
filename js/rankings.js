@@ -103,6 +103,10 @@
     el.style.setProperty("--rk", G.color);
     el.innerHTML = `
       <div class="rk-filters">
+        <div class="rk-msel">
+          <label class="rk-sel" style="--c:${G.color}"><span>Discipline</span><select class="rk-dsel" aria-label="Discipline">${GROUPS.map(g => `<option value="${g.key}"${g.key === group ? " selected" : ""}>${g.name}</option>`).join("")}</select></label>
+          <label class="rk-sel"><span>Records</span><select class="rk-ksel" aria-label="Records">${(group === "live" ? [["all", "Events"]] : KINDS).map(([k, n]) => `<option value="${k}"${k === kind ? " selected" : ""}>${k === "all" && group !== "live" ? "All" : n}</option>`).join("")}</select></label>
+        </div>
         <div class="rk-chips" role="tablist" aria-label="Discipline">${GROUPS.map(g =>
           `<button type="button" data-g="${g.key}" class="${g.key === group ? "on" : ""}" style="--c:${g.color}">${g.name}</button>`).join("")}</div>
         <div class="rk-row2">
@@ -136,6 +140,9 @@
       if (group === "live" && source === "solo") { source = "main"; remember(); load(); return; }
       remember(); draw();
     });
+    // phones: the same choices as dropdowns
+    el.querySelector(".rk-dsel").onchange = e => { const b = el.querySelector(`[data-g="${e.target.value}"]`); if (b) b.click(); };
+    el.querySelector(".rk-ksel").onchange = e => { const b = el.querySelector(`[data-k="${e.target.value}"]`); if (b) b.click(); };
     el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; shown = PAGE; remember(); draw(); });
     el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { if (source === b.dataset.s) return; source = b.dataset.s; shown = PAGE; remember(); load(); });
     const box = el.querySelector(".rk-search");

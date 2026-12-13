@@ -806,14 +806,14 @@ html.hub-loading body { pointer-events: none; cursor: progress; }
 /* Page change (js/softnav.js), like the game's tab switch. The top bar stays. The old page darkens
    and drifts a little to the left, there is a short black beat, then the new page slides in from the
    right while it brightens out of the dark. */
-html.hub-exit body > *:not(.hn-top):not(#menu):not(script) {
+html.hub-exit body > *:not(.hn-top):not(#menu):not(script):not(.bn):not(.bn-sheet) {
   transition: transform .2s cubic-bezier(.5, 0, .9, .4), filter .16s linear, opacity .2s linear;
   transform: translateX(-28px); filter: brightness(0); opacity: 0;
 }
 body::before { content: ""; position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: -1; }
 html.hub-exit body::before { opacity: 1; transition: opacity .16s linear; }
 html.hub-enter body::before { animation: hubBgIn .42s cubic-bezier(.3, 0, .3, 1) both; }
-html.hub-enter body > *:not(.hn-top):not(#menu):not(script) { animation: hubEnter .44s cubic-bezier(.12, .7, .2, 1) both; }
+html.hub-enter body > *:not(.hn-top):not(#menu):not(script):not(.bn):not(.bn-sheet) { animation: hubEnter .44s cubic-bezier(.12, .7, .2, 1) both; }
 @keyframes hubBgIn { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hubEnter {
   0%   { transform: translateX(72px); filter: brightness(0); opacity: 0; }

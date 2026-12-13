@@ -155,12 +155,16 @@
             <div class="hb-row" id="acBadges" hidden></div></div>
           <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
         </div>
+        <div class="ac-tabs" role="tablist" aria-label="Account sections">
+          <button type="button" role="tab" data-pane="profile">Profile</button><button type="button" role="tab" data-pane="records">Records</button><button type="button" role="tab" data-pane="settings">Settings</button><button type="button" role="tab" data-pane="account">Account</button>
+        </div>
         <div class="ac-cols">
           <section>
-            <div id="publicBox"></div>
-            <div id="claimsBox"></div>
+            <div class="ac-pane" data-pane="profile"><div id="publicBox"></div></div>
+            <div class="ac-pane" data-pane="records"><div id="claimsBox"></div>
             <div id="hitBox"></div>
-            <div id="tiesBox"></div>
+            <div id="tiesBox"></div></div>
+            <div class="ac-pane" data-pane="settings">
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
@@ -169,9 +173,9 @@
               <div class="pf-set"><span>Discord alerts<small>Your bot DMs you when someone beats one of your verified records</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
               <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
               <div class="pf-set"><span>Favorite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street Racing"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro Racing"]])}</div>
-            </div>
+            </div></div>
           </section>
-          <aside>
+          <aside class="ac-pane" data-pane="account">
             <div id="adminBox"></div>
             <div class="pf-h"><h2>Your account</h2></div>
             <div class="pf-box ac-info">
@@ -181,6 +185,22 @@
             </div>
           </aside>
         </div>`;
+
+      // phones: one section at a time (css/mobile.css). Claim links open Records; the last tab is remembered.
+      const tabs = page.querySelector(".ac-tabs");
+      const showPane = (k, scroll) => {
+        page.querySelector(".ac-cols").dataset.show = k;
+        tabs.querySelectorAll("button").forEach(b => { b.setAttribute("aria-selected", b.dataset.pane === k); b.classList.toggle("on", b.dataset.pane === k); });
+        try { sessionStorage.setItem("hub-ac-tab", k); } catch (e) {}
+        if (scroll && tabs.getBoundingClientRect().top < 56) tabs.scrollIntoView({ block: "start" });
+      };
+      let first = "profile";
+      try { first = sessionStorage.getItem("hub-ac-tab") || first; } catch (e) {}
+      const want = new URLSearchParams(location.search);
+      if (want.get("claim") || location.hash === "#claims") first = "records";
+      if (want.get("tab")) first = want.get("tab");
+      tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) showPane(b.dataset.pane, true); });
+      showPane(["profile", "records", "settings", "account"].includes(first) ? first : "profile");
 
       if (typeof HUB_CLAIMS !== "undefined") {
         HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user, profile });
