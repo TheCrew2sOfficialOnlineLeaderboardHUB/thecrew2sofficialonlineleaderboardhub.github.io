@@ -72,22 +72,34 @@ const HUB_SETTINGS = (function () {
     let recentP = null;
     const recent = () => recentP || (recentP = fetch("data/recent-records.json?t=" + Math.floor(Date.now() / 300000))
       .then(r => r.ok ? r.json() : {}).then(d => d.records || []).catch(() => []));
+    // records community managers removed from Latest world records don't count
+    let hiddenP = null;
+    const hidden = () => hiddenP || (hiddenP = (typeof HUB_ACCOUNTS !== "undefined" && HUB_ACCOUNTS.url
+      ? fetch(HUB_ACCOUNTS.url + "/rest/v1/hidden_recent?select=rec_key", { headers: { apikey: HUB_ACCOUNTS.anonKey, Authorization: "Bearer " + HUB_ACCOUNTS.anonKey } })
+          .then(r => r.ok ? r.json() : []).then(rows => new Set(rows.map(x => x.rec_key))).catch(() => new Set())
+      : Promise.resolve(new Set())));
+    /* A record is new while it's in Latest world records (its 25 newest, minus any a community manager
+       removed): its panel gets NEW RECORD and its discipline / skill category gets "!". */
+    const SHOWN = 25;
     // race slug -> time of its newest new record
     async function newRaces() {
       const m = new Map();
       if (s.newMarks === false || typeof RACES === "undefined") return m;
-      (await recent()).forEach(r => {
-        const t = Date.parse(r.at); if (!(t > since)) return;
+      const [list, hid] = await Promise.all([recent(), hidden()]);
+      list.filter(r => !hid.has(r.slug + "|" + r.at)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, SHOWN).forEach(r => {
+        const t = Date.parse(r.at);
         const race = RACES.find(x => x.slug === r.slug || x.oldSlug === r.slug);
         if (race) m.set(race.slug, Math.max(m.get(race.slug) || 0, t));
       });
       return m;
     }
     const pageOf = h => { try { const u = new URL(h, location.href); return { file: u.pathname.split("/").pop() || "index.html", race: u.searchParams.get("race") }; } catch (e) { return {}; } };
-    const badge = (el, text) => {
+    const badge = (el, text, tip) => {
       if (el.querySelector(":scope > .new-badge")) return;
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
-      const b = document.createElement("span"); b.className = "new-badge"; b.textContent = text; el.appendChild(b);
+      const b = document.createElement("span"); b.className = "new-badge" + (text === "!" ? " bang" : ""); b.textContent = text;
+      if (tip) { b.title = tip; b.setAttribute("aria-label", tip); el.title = el.title || tip; }
+      el.appendChild(b);
     };
     let busy = false;
     async function decorate() {
@@ -103,13 +115,13 @@ const HUB_SETTINGS = (function () {
           add(D.eventsPage);
           const fam = FAMILIES.find(f => f.disc.concat(f.skill).some(x => x[0] === r.discipline));
           if (fam && fam.page !== D.eventsPage) add(fam.page);
+          if (fam && fam.skill.some(x => x[0] === r.discipline)) add(fam.page.replace(".html", "-skills.html").replace("street-race-skills", "street-skills"));   // the family's Skills tile
         });
         document.querySelectorAll("a.race-tile, a.tile, .d-cards a, a.d-card, a.d-tile, a.bn-s").forEach(a => {
           const { file, race } = pageOf(a.getAttribute("href") || "");
           if (race) { const r = RACES.find(x => x.slug === race || x.oldSlug === race); if (r && m.has(r.slug)) badge(a, "New record"); }
-          else if (byPage.has(file)) { const n = byPage.get(file); badge(a, n + (n === 1 ? " new record" : " new records")); }
+          else if (byPage.has(file)) { const n = byPage.get(file); badge(a, "!", n + (n === 1 ? " new record" : " new records") + " in here"); }
         });
-        document.querySelectorAll(".rr-card[data-key], .rr-panel[data-key], .rr-hero[data-key], .rr-mini[data-key]").forEach(c => { const at = c.dataset.key.split("|")[1]; if (Date.parse(at) > since) badge(c, "New record"); });
         const here = pageOf(location.href);
         if (here.file === "race.html") {
           const r = RACES.find(x => x.slug === here.race || x.oldSlug === here.race);
@@ -131,7 +143,7 @@ const HUB_SETTINGS = (function () {
     document.addEventListener("DOMContentLoaded", watch);
     document.addEventListener("hub:page", watch);
     if (document.readyState !== "loading") watch();
-    return { since: () => since, newRaces, isNew: at => s.newMarks !== false && Date.parse(at) > since };
+    return { since: () => since, newRaces };
   })();
 
   /* Display name colors: one color, or a gradient between two (hex codes from the account's public profile) */

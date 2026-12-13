@@ -1252,3 +1252,15 @@ a:hover>.tile-star,a:focus-visible>.tile-star,.tile-star:focus-visible,.tile-sta
 #hlTitle .hl-name.nc-grad{animation:ncFlow 2.6s linear infinite;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--nc1) 45%,transparent))}
 html.still #hlTitle .hl-name.nc-grad{animation:none}
 @media (prefers-reduced-motion:reduce){#hlTitle .hl-name.nc-grad{animation:none}}
+/* "!" on discipline tiles and homepage cards: there are new records inside */
+.new-badge.bang{width:24px;height:24px;padding:0;display:grid;place-items:center;font:900 16px/1 'Montserrat',sans-serif;letter-spacing:0;pointer-events:auto;cursor:inherit}
+/* the "!" floats over the top-left corner of its tile, like the NEW label on Latest world records */
+.new-badge.bang{top:-10px;left:-6px;width:auto;height:auto;min-width:30px;padding:6px 11px 5px;font-size:15px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);animation:none;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.d-card:has(> .new-badge.bang){overflow:visible}
+.d-card:has(> .new-badge.bang) > img,.d-card:has(> .new-badge.bang) > .d-img{clip-path:inset(0)}
+/* NEW RECORD floats over the top-left corner of its panel too, like the NEW label on Latest world records */
+.new-badge:not(.bang){top:-10px;left:-6px;padding:6px 11px 5px;font-size:11px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);animation:none;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.race-tile:has(> .new-badge),a.tile:has(> .new-badge){overflow:visible}
+.race-tile:has(> .new-badge) > img{clip-path:inset(0)}
+/* room above the event-list strip for the floating tags (the panels stay where they were) */
+.race-viewport{padding:12px 0 0 6px;margin:-12px 0 0 -6px}
