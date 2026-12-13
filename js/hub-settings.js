@@ -106,15 +106,15 @@ const HUB_SETTINGS = (function () {
         });
         document.querySelectorAll("a.race-tile, a.tile, .d-cards a, a.d-card, a.d-tile, a.bn-s").forEach(a => {
           const { file, race } = pageOf(a.getAttribute("href") || "");
-          if (race) { const r = RACES.find(x => x.slug === race || x.oldSlug === race); if (r && m.has(r.slug)) badge(a, "NEW"); }
-          else if (byPage.has(file)) badge(a, byPage.get(file) + " NEW");
+          if (race) { const r = RACES.find(x => x.slug === race || x.oldSlug === race); if (r && m.has(r.slug)) badge(a, "New record"); }
+          else if (byPage.has(file)) { const n = byPage.get(file); badge(a, n + (n === 1 ? " new record" : " new records")); }
         });
-        document.querySelectorAll(".rr-card[data-key], .rr-panel[data-key], .rr-hero[data-key], .rr-mini[data-key]").forEach(c => { const at = c.dataset.key.split("|")[1]; if (Date.parse(at) > since) badge(c, "NEW"); });
+        document.querySelectorAll(".rr-card[data-key], .rr-panel[data-key], .rr-hero[data-key], .rr-mini[data-key]").forEach(c => { const at = c.dataset.key.split("|")[1]; if (Date.parse(at) > since) badge(c, "New record"); });
         const here = pageOf(location.href);
         if (here.file === "race.html") {
           const r = RACES.find(x => x.slug === here.race || x.oldSlug === here.race);
           const rec = document.querySelector(".lb-records .lb-rec");
-          if (r && m.has(r.slug) && rec && !rec.querySelector(".new-tag")) rec.insertAdjacentHTML("afterbegin", `<span class="new-tag" title="Set since your last visit">NEW</span>`);
+          if (r && m.has(r.slug) && rec && !rec.querySelector(".new-tag")) rec.insertAdjacentHTML("afterbegin", `<span class="new-tag" title="Set since your last visit">New record</span>`);
         }
       } finally { busy = false; }
     }

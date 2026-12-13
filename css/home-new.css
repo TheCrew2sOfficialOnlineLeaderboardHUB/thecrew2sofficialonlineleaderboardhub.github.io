@@ -1215,3 +1215,20 @@ html.still .nc-grad{animation:none!important}
   .pp-nc .pp-nc-c .pp-nc-hex{width:100%!important;flex:none;height:40px;min-height:0!important;border-left:0;border-top:1px solid #33383d;text-align:center;padding:0 2px;font-size:16px;letter-spacing:-.02em}
   .pp-nc .pp-nc-swap{align-self:stretch;height:auto}
 }
+
+/* Hover star on event / skill / boss panels (personal hit list, js/account.js) */
+.tile-star{position:absolute;top:6px;left:6px;z-index:5;display:inline-flex;align-items:center;gap:5px;height:30px;min-width:30px;padding:0 7px;border:0;background:rgba(15,17,19,.82);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);opacity:0;transform:scale(.9);transition:opacity .15s,transform .15s,background .15s}
+.tile-star svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}
+.tile-star span{display:none;font:800 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+a:hover>.tile-star,a:focus-visible>.tile-star,.tile-star:focus-visible,.tile-star.on,.tile-star.sure{opacity:1;transform:none}
+.tile-star:hover{background:#2c3034;color:#ffcf1a}
+.tile-star.on{color:#ffcf1a}.tile-star.on svg{fill:#ffcf1a;stroke:#ffcf1a}
+.tile-star.sure{background:#e13b3b;color:#fff}.tile-star.sure svg{fill:#fff;stroke:#fff}.tile-star.sure span{display:inline}
+.tile-star.err{background:#ff9c0a}
+.tile-star.pop{animation:starPop .3s ease-out}
+@keyframes starPop{50%{transform:scale(1.25)}}
+@media (hover:none){.tile-star{opacity:.85;transform:none}.tile-star{height:34px;min-width:34px}}
+/* corners: NEW (records since your last visit) top-left, the hit list star top-right */
+.new-badge{left:6px;right:auto}
+.tile-star{left:auto;right:6px}
+.new-badge,.new-tag{text-transform:uppercase;white-space:nowrap}

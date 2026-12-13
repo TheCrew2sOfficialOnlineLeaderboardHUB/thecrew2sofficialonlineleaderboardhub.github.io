@@ -110,8 +110,55 @@
       if (!user) resetToDefaults();   // signed out: back to the defaults (both units)
       refresh.done = true;
       if (page) drawPage(user, profile);
+      if (user) tileStars();
       if (adminPage && typeof HUB_CLAIMS !== "undefined") HUB_CLAIMS.mountAdmin(adminPage, { sb, user, signIn });
     }
+    /* Hover star on event / skill / boss panels: adds the race to your personal hit list in one click
+       (removing asks once more, like the community managers' trash bin on latest world records).
+       Only for signed-in players; starred panels keep a filled star. */
+    async function tileStars() {
+      const SEL = 'a.race-tile[href*="race.html?race="], a.tile[href*="race.html?race="]';
+      let mine;
+      try {
+        const { data, error } = await sb.from("hit_stars").select("race_slug");
+        if (error) return;                                  // stars not switched on in Supabase yet
+        mine = new Set((data || []).map(r => r.race_slug));
+      } catch (e) { return; }
+      const slugOf = a => { try { const q = new URL(a.href).searchParams.get("race"); const r = typeof RACES !== "undefined" && RACES.find(x => x.slug === q || x.oldSlug === q); return r ? r.slug : q; } catch (e) { return null; } };
+      const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
+      const paint = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+        b.title = on ? "On your personal hit list · click to remove" : "Add to your personal hit list"; b.setAttribute("aria-label", b.title); };
+      function decorate() {
+        document.querySelectorAll(SEL).forEach(a => {
+          if (a.querySelector(":scope > .tile-star")) return;
+          const slug = slugOf(a); if (!slug) return;
+          if (getComputedStyle(a).position === "static") a.style.position = "relative";
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "tile-star"; b.dataset.nosound = ""; b.innerHTML = STAR + "<span>Unstar?</span>";
+          paint(b, mine.has(slug));
+          b.addEventListener("pointerdown", e => e.stopPropagation());
+          b.addEventListener("click", async e => {
+            e.preventDefault(); e.stopPropagation();
+            const on = mine.has(slug);
+            if (on && !b.classList.contains("sure")) { b.classList.add("sure"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("sure"), 4000); return; }
+            b.classList.remove("sure"); b.disabled = true;
+            const { data, error } = await sb.rpc("toggle_star", { slug });
+            b.disabled = false;
+            if (error) { b.classList.add("err"); b.title = "Couldn't save: " + (error.message || "try again"); return; }
+            if (data) mine.add(slug); else mine.delete(slug);
+            document.querySelectorAll(SEL).forEach(x => { const s2 = x.querySelector(":scope > .tile-star"); if (s2 && slugOf(x) === slug) paint(s2, !!data); });
+            b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 300);
+          });
+          a.appendChild(b);
+        });
+      }
+      decorate();
+      // panels are drawn after the sheet loads, so look again for a little while
+      let t = 0; const obs = new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; decorate(); }, 250); });
+      obs.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => obs.disconnect(), 20000);
+    }
+
     // for other scripts: the client, and a way to swap the picture in the top bar after an upload
     window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); },
       // after saving a new display name: update the top bar and the name at the top of the account page
