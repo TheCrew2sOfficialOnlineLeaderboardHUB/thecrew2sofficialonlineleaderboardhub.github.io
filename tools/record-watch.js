@@ -67,7 +67,7 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
   if (!old) console.log("First run: saved the current records as the starting point.");
   else if (changes.length > MAX_CHANGES) console.log(`${changes.length} changes at once: treated as a sheet reorganisation, starting point updated.`);
   else if (changes.length) {
-    recent.records = [...changes.map(({ full, ...c }) => c), ...recent.records].slice(0, KEEP);
+    recent.records = [...changes.map(({ full, ...c }) => full && full.time2 ? { ...c, time2: full.time2 } : c), ...recent.records]   // time2: the sheet's own meters / km/h.slice(0, KEEP);
     // A different player took the record: the old holder becomes 2nd (and anyone dethroned before moves down)
     for (const c of changes) {
       const was = old[c.slug];

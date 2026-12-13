@@ -11,7 +11,7 @@
   const ago = t => { const h = Math.floor((now - t) / H); return h < 1 ? "Just now" : h < 24 ? h + "h ago" : Math.round(h / 24) === 1 ? "Yesterday" : Math.round(h / 24) + " days ago"; };
   const unitOf = D => D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "";
   const clean = t => String(t || "").split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/\s*PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
-  const show = (t, D) => { const u = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.panel(t, "", D.format) : null; if (u !== null) return u; return show0(t, D); };
+  const show = (t, D, t2) => { const u = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.panel(t, t2 || "", D.format) : null; if (u !== null) return u; return show0(t, D); };
   const show0 = (t, D) => { t = clean(t); return /^-?[\d.,]+$/.test(t) ? t + (unitOf(D) || "PTS") : t; };
   const num = t => { t = clean(t); const m = t.match(/^(\d+):(\d+(?:\.\d+)?)$/); return m ? { v: +m[1] * 60 + +m[2], clock: true } : { v: parseFloat(t.replace(/[^\d.-]/g, "")), clock: false }; };
   function beat(s, D) {
@@ -24,7 +24,7 @@
     const sys = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS.get().units : "both";
     if (sys === "metric" && D.format === "mph") { dd = d * 1.609344; unit = "KM/H"; }
     if (sys === "metric" && D.format === "yd") { dd = Math.round(d * 0.9144); unit = "m"; }
-    const txt = a.clock ? d.toFixed(3).replace(/^0+(?=\.)/, "0") + "s" : (Number.isInteger(dd) ? dd.toLocaleString("en-US") : dd.toFixed(1)) + " " + unit;
+    const txt = a.clock ? d.toFixed(3).replace(/^0+(?=\.)/, "0") + "s" : (Number.isInteger(dd) ? dd.toLocaleString("en-US").replace(/,/g, unit === "m" ? "." : ",") : dd.toFixed(1)) + " " + unit;
     return `${who} by ${txt}`;
   }
 
@@ -45,7 +45,7 @@
     const r = RACES.find(x => x.slug === s.slug); if (!r) return null;
     const D = DISCIPLINES[r.discipline];
     return Object.assign({}, s, { key: s.slug + "|" + s.at, at: typeof s.at === "string" ? Date.parse(s.at) : s.at, race: r, D,
-      color: CLASS_COLORS[D.badge] || "#ffcf1a", time: show(s.time, D), beat: beat(s, D) });
+      color: CLASS_COLORS[D.badge] || "#ffcf1a", time: show(s.time, D, s.time2), beat: beat(s, D) });
   }).filter(Boolean);
   if (!items.length) { host.hidden = true; return; }
   const link = it => `race.html?race=${encodeURIComponent(it.race.slug)}`;
@@ -139,5 +139,5 @@
 
   if (/[?&]demo-recent\b/.test(location.search)) render(SAMPLE);
   else Promise.all([fetch("data/recent-records.json?t=" + Math.floor(now / 300e3), { cache: "no-cache" }).then(r => r.ok ? r.json() : null), hiddenP])
-    .then(([d, hidden]) => d && render((d.records || []).filter(s => !hidden.has(s.slug + "|" + s.at)))).catch(() => {});
+    .then(([d, hidden]) => d && render((d.records || []).filter(s => !hidden.has(s.slug + "|" + s.at)))).catch(e => console.warn("RRERR", e && e.stack));
 })();

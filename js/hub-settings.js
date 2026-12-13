@@ -70,7 +70,7 @@ const HUB_SETTINGS = (function () {
     if (!b && time2) b = tidy(time2);
     if (a && !b) {
       const n = parseFloat(a.replace(/,/g, ""));
-      if (!isNaN(n)) b = kind === "mph" ? (n * 1.609344).toFixed(1) : Math.round(n * 0.9144).toLocaleString("en-US");
+      if (!isNaN(n)) b = kind === "mph" ? (n * 1.609344).toFixed(1) : Math.round(n * 0.9144).toLocaleString("en-US").replace(/,/g, ".")   /* meters are grouped with dots, like the sheets: 43.924 */;
     }
     return [a || "", b || ""];
   }
