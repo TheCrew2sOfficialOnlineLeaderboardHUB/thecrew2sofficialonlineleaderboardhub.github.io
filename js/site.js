@@ -253,7 +253,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
   const inMenu = MENU.some(m => [m.url, m.skills, m.boss && m.boss[1], ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(file + location.search) || [m.url, m.skills, ...m.events.map(e => e[1]), ...m.skillPages.map(e => e[1])].includes(file));
   const tab = file === "index.html" ? "home"
     : file === "rankings.html" ? "rank"
-    : ["account.html", "tied-records.html", "admin.html", "ties.html", "accounts.html"].includes(file) ? "acct"
+    : ["account.html", "tied-records.html", "hit-list.html", "admin.html", "ties.html", "accounts.html"].includes(file) ? "acct"
     : r || inMenu || ["bosses.html", "live-xtrem-events.html"].includes(file) ? "disc" : "";
   const ico = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',

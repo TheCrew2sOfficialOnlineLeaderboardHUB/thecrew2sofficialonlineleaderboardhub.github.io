@@ -19,7 +19,7 @@
   /* Personal hit list: everyone sees it when it's public; the player always sees their own (and can switch it) */
   async function mountStars(p) {
     const box = el.querySelector("#ppStars");
-    if (!box || typeof HUB_ACHIEVE === "undefined" || !HUB_ACHIEVE.mountStars) return;
+    if (!box || typeof HUB_ACHIEVE === "undefined" || !HUB_ACHIEVE.mountHitLink) return;
     for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
     const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
     if (!sb) return;
@@ -27,11 +27,12 @@
     try { const { data } = await sb.auth.getSession(); me = data && data.session && data.session.user; } catch (e) {}
     const who = p.display_name || p.discord_name || (p.names || [])[0] || "";
     if (me && me.id === p.id) {
-      const { data } = await sb.from("profiles").select("hitlist_public").eq("id", me.id).maybeSingle();
-      return HUB_ACHIEVE.mountStars(box, { sb, owner: true, names: p.names || [], isPublic: !!(data && data.hitlist_public), who });
+      const [{ data }, st] = await Promise.all([sb.from("profiles").select("hitlist_public").eq("id", me.id).maybeSingle(), sb.from("hit_stars").select("race_slug")]);
+      if (!st.error) HUB_ACHIEVE.mountHitLink(box, { count: (st.data || []).length, isPublic: !!(data && data.hitlist_public) });
+      return;
     }
     const { data } = await sb.rpc("public_hit_list", { pid: p.id });
-    if (data && data.length) HUB_ACHIEVE.mountStars(box, { sb, stars: data, names: p.names || [], who });
+    if (data && data.length) HUB_ACHIEVE.mountHitLink(box, { href: "hit-list.html?id=" + encodeURIComponent(p.id), count: data.length, owner: false, who });
   }
 
   /* Admin only: take down an uploaded picture (the player goes back to their Discord picture) */

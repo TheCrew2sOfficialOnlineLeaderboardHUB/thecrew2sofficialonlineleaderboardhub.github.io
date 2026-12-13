@@ -272,9 +272,9 @@
         HUB_CLAIMS.tiesLink(page.querySelector("#tiesBox"), { sb });
         if (typeof HUB_ACHIEVE !== "undefined") {
           HUB_ACHIEVE.mountHitList(page.querySelector("#hitBox"), { sb });
-          if (HUB_ACHIEVE.mountStars) sb.from("claims").select("player_name").eq("status", "approved").then(({ data }) =>
-            HUB_ACHIEVE.mountStars(page.querySelector("#starBox"), { sb, owner: true, names: (data || []).map(c => c.player_name),
-              isPublic: !!(profile && profile.hitlist_public), verified: !!(data && data.length) }));
+          if (HUB_ACHIEVE.mountHitLink) sb.from("hit_stars").select("race_slug").then(({ data, error }) => {
+            if (!error) HUB_ACHIEVE.mountHitLink(page.querySelector("#starBox"), { count: (data || []).length, isPublic: !!(profile && profile.hitlist_public) });
+          });
           sb.from("claims").select("player_name").eq("status", "approved").then(({ data }) =>
             HUB_ACHIEVE.mountBadges(page.querySelector("#acBadges"), (data || []).map(c => c.player_name)));
         }

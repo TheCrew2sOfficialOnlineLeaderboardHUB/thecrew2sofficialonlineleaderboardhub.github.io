@@ -1232,3 +1232,18 @@ a:hover>.tile-star,a:focus-visible>.tile-star,.tile-star:focus-visible,.tile-sta
 .new-badge{left:6px;right:auto}
 .tile-star{left:auto;right:6px}
 .new-badge,.new-tag{text-transform:uppercase;white-space:nowrap}
+
+/* hit-list.html: the starred panels, like an event list grid, with the record and your place under each */
+.hp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:4px 0 18px}
+.hp-count{font:700 13px/1 'Montserrat',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#2b2f33;padding:9px 12px}
+.hp-note{color:#9aa0a6;font-size:13px;flex:1;min-width:200px}
+.hp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px}
+.hp-item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hp-item .race-tile{width:100%;flex:none}
+.hp-info{display:flex;flex-direction:column;gap:4px}
+.hp-info small{font:700 10px/1 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9aa0a6}
+.hp-info .hs-wr{font-size:12.5px}
+.hs-link-box small{max-width:640px}
+@media (max-width:900px){.hp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.hp-bar .hs-vis{width:100%}.hp-bar .hs-vis button{flex:1}}
+@media (min-width:521px) and (max-width:900px){.hp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#hitListPage{width:100%;flex:1 1 100%;min-width:0}

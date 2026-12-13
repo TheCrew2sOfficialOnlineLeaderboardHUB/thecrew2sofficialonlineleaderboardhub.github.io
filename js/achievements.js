@@ -246,3 +246,115 @@ HUB_ACHIEVE.mountStars = async function (el, { sb, owner = false, stars = null, 
   draw();
   if (owner && location.hash === "#stars") setTimeout(() => el.scrollIntoView({ block: "start" }), 300);
 };
+
+/* The link box to a personal hit list (account page and profiles), like the Tied records box */
+HUB_ACHIEVE.mountHitLink = function (el, { href = "hit-list.html", count = 0, isPublic = false, owner = true, who = "" }) {
+  if (!el) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  el.innerHTML = `
+    <div class="pf-h"><h2>Personal hit list</h2></div>
+    <a class="pf-box ti-link hs-link-box" href="${href}">
+      <span><b>${owner ? "Your personal hit list" : esc(who) + "'s personal hit list"}</b><small>${owner
+        ? `Races and skills you starred with ☆ on their leaderboard or panel. ${count ? (count === 1 ? "1 starred" : count + " starred") + " · " : ""}${isPublic ? "Public: shown on your profile." : "🔒 Private: only you can see it."}`
+        : `${count === 1 ? "1 race or skill" : count + " races and skills"} ${esc(who)} is going for.`}</small></span>
+      <i aria-hidden="true">→</i></a>`;
+};
+
+/* hit-list.html: one player's personal hit list, as panels. ?id=<account> for someone else's public list;
+   without it, your own (with the Private / Public switch). */
+HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
+  if (!el) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const box = msg => { el.innerHTML = `<div class="ac-box">${msg}</div>`; };
+  for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
+  const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
+  if (!sb) return box(`<h2>Couldn't load</h2><p>Refresh the page to try again.</p>`);
+  let me = null;
+  try { const { data } = await sb.auth.getSession(); me = data && data.session && data.session.user; } catch (e) {}
+  const id = new URLSearchParams(location.search).get("id");
+  const owner = !id || (me && me.id === id);
+  const setTitle = name => {
+    const t = (name ? name + "'s " : "") + "personal hit list";
+    if (title) title.textContent = t;
+    document.title = t.charAt(0).toUpperCase() + t.slice(1) + " | The Crew 2's Official Online Leaderboard HUB";
+  };
+
+  let stars = [], names = [], who = "", pub = false, verified = false;
+  if (owner) {
+    if (!me) { setTitle(""); return box(`<h2>Sign in to see your personal hit list</h2><p>Star races and skills with ☆ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`); }
+    const [st, pr, cl] = await Promise.all([
+      sb.from("hit_stars").select("race_slug, created_at").order("created_at", { ascending: false }),
+      sb.from("profiles").select("display_name, discord_name, hitlist_public").eq("id", me.id).maybeSingle(),
+      sb.from("claims").select("player_name").eq("status", "approved")]);
+    if (st.error) return box(`<h2>Not switched on yet</h2><p>The personal hit list needs the Supabase personal hit list update.</p>`);
+    stars = st.data || []; names = (cl.data || []).map(c => c.player_name); verified = names.length > 0;
+    const p = pr.data || {}; pub = !!p.hitlist_public;
+    const m = me.user_metadata || {};
+    who = p.display_name || p.discord_name || (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || "Your";
+  } else {
+    const p = await HUB_PLAYERS.profile(id).catch(() => null);
+    if (!p) { setTitle(""); return box(`<h2>Player not found</h2><p>Only verified players have a public profile.</p>`); }
+    who = p.display_name || p.discord_name || (p.names || [])[0] || "Player"; names = p.names || [];
+    if (back) back.href = HUB_PLAYERS.profileUrl(id);
+    if (crumbs) crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${HUB_PLAYERS.profileUrl(id)}">${esc(who)}</a><span>›</span>Personal hit list`;
+    const { data } = await sb.rpc("public_hit_list", { pid: id });
+    stars = data || [];
+    setTitle(who);
+    if (!stars.length) return box(`<h2>This hit list is private</h2><p>${esc(who)} hasn't made their personal hit list public, or hasn't starred anything yet.</p><p><a href="${HUB_PLAYERS.profileUrl(id)}">Back to ${esc(who)}'s profile</a></p>`);
+  }
+  setTitle(who);
+
+  const list = stars.map(s => ({ ...s, race: RACES.find(r => r.slug === s.race_slug || r.oldSlug === s.race_slug) })).filter(s => s.race);
+  const keys = new Set(names.map(HUB_PLAYERS.key));
+  const all = await HUB_PLAYERS.all().catch(() => []);
+  const bySlug = new Map();
+  all.forEach(e => { if (!e.race) return; const a = bySlug.get(e.race.slug) || []; a.push(e); bySlug.set(e.race.slug, a); });
+  const clean = t => String(t || "").replace(/\s*[ᯓ≂➤]+/g, "").trim();
+
+  const panel = s => {
+    const r = s.race, D = DISCIPLINES[r.discipline] || {}, rows = (bySlug.get(r.slug) || []).slice().sort((a, b) => a.place - b.place);
+    const wr = rows.filter(e => e.place === 1), mine = rows.find(e => keys.has(e.key));
+    const fmt = t => { t = clean(t); return typeof HUB_SETTINGS !== "undefined" && D.format ? HUB_SETTINGS.units(t, D.format) : t; };
+    const you = !names.length ? "" : mine ? (mine.place === 1 ? `<span class="hs-you wr">${owner ? "Your" : esc(who) + "'s"} world record${wr.length > 1 ? " (tied)" : ""}</span>` : `<span class="hs-you">${owner ? "You" : esc(who)}: #${mine.place}${mine.time ? " · " + esc(fmt(mine.time)) : ""}</span>`) : `<span class="hs-you none">${owner ? "You're" : esc(who) + " is"} not on the board yet</span>`;
+    return `<div class="hp-item" data-slug="${esc(r.slug)}">
+      <a class="race-tile${r.image !== D.placeholder ? " rec-card" : ""}" href="race.html?race=${encodeURIComponent(r.slug)}" title="${esc(r.sheetEvent || r.name)}"><img src="${esc(r.image)}" alt="${esc(r.sheetEvent || r.name)}" loading="lazy" draggable="false"></a>
+      <div class="hp-info"><small>${esc(D.label || D.section || "")}</small>
+        <span class="hs-wr">${wr.length ? `WR ${esc(wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</div>
+    </div>`;
+  };
+  function draw() {
+    el.innerHTML = `
+      <div class="hp-bar">
+        <span class="hp-count">${list.length === 1 ? "1 starred" : list.length + " starred"}</span>
+        ${owner ? `<span class="hp-note">${pub ? (verified ? "Public: anyone can see this list on your profile." : "Public: it shows on your profile once you have a verified name.") : "Private: only you can see this list."}</span>
+        <div class="hs-vis" role="group" aria-label="Who can see your hit list"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">Public</button></div>` : ""}
+      </div>
+      ${list.length ? `<div class="hp-grid">${list.map(panel).join("")}</div>`
+        : `<div class="ac-box"><h2>Nothing starred yet</h2><p>Hover over any event or skill panel and press the ☆, or use ☆ Star on a leaderboard. Starred races and skills show up here.</p></div>`}`;
+    // the world record on each panel, like the event lists
+    if (typeof SHEET_SYNC !== "undefined") el.querySelectorAll(".hp-item").forEach(it => {
+      const s = list.find(x => x.race.slug === it.dataset.slug), r = s.race, D = DISCIPLINES[r.discipline] || {};
+      if (r.image === D.placeholder || !r.sheetEvent) return;
+      SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events").then(rec => {
+        let t = rec && rec.time ? String(rec.time) : "";
+        const u = typeof HUB_SETTINGS !== "undefined" && rec ? HUB_SETTINGS.panel(rec.time, rec.time2, D.format) : null;
+        if (u !== null) t = u;
+        else t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
+        if (!t) return;
+        if (u === null && /^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "PTS";
+        const span = document.createElement("span");
+        span.className = "rec-text" + (t.length > 17 ? " longest" : t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
+        span.textContent = t;
+        it.querySelector(".race-tile").appendChild(span);
+      }).catch(() => {});
+    });
+    if (!owner) return;
+    el.querySelectorAll(".hs-vis button").forEach(b => b.onclick = async () => {
+      const want = b.dataset.v === "1"; if (want === pub) return;
+      const { error } = await sb.rpc("set_hitlist_public", { make_public: want });
+      if (error) { el.querySelector(".hp-note").textContent = "Couldn't save. Try again."; return; }
+      pub = want; draw();
+    });
+  }
+  draw();
+};
