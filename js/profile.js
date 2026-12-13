@@ -1,5 +1,6 @@
-/* Public player profile (profile.html?id=...). Only verified players (an approved leaderboard
-   name) have one; the database refuses anyone else. */
+/* Public player profile (profile.html?id=...). Verified players (an approved leaderboard name) have a
+   public one. A player without a verified name can still open their own (and community managers can see it);
+   the database refuses everyone else. profile.html with no id opens your own profile when you're signed in. */
 (function () {
   const el = document.getElementById("profilePage");
   if (!el) return;
@@ -13,7 +14,26 @@
     return tag(d, "Favorite discipline") + tag(k, "Favorite skill");
   }
   const FAV = { "street-race": ["Street Racing", "st"], offroad: ["Offroad", "of"], freestyle: ["Freestyle", "fs"], "pro-racing": ["Pro Racing", "pr"] };
-  const id = new URLSearchParams(location.search).get("id");
+  let id = new URLSearchParams(location.search).get("id");
+  const session = async () => {
+    for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
+    const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
+    if (!sb) return null;
+    try { const { data } = await sb.auth.getSession(); return data && data.session ? { sb, user: data.session.user } : null; } catch (e) { return null; }
+  };
+  // the public profile; if there isn't one (no verified name yet), ask again signed in: you see your own, CMs see anyone's
+  let viewer = null;
+  async function loadProfile() {
+    let p = id ? await P.profile(id) : null;
+    if (p) return p;
+    const s = await session();
+    if (!s) return null;
+    viewer = s.user.id;
+    if (!id) { id = s.user.id; try { history.replaceState(history.state, "", P.profileUrl(id)); } catch (e) {} }
+    const { data, error } = await s.sb.rpc("public_profile", { pid: id });
+    if (error) throw error;
+    return (data && data[0]) || null;
+  }
   const notFound = () => { P.applyBg(null); el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
 
   /* Personal hit list: everyone sees it when it's public; the player always sees their own (and can switch it) */
@@ -81,7 +101,7 @@
     };
   }
 
-  P.profile(id).then(async p => {
+  loadProfile().then(async p => {
     if (!p) return notFound();
     P.applyBg(p);   // the player's chosen background
     const shown = p.display_name || p.discord_name || (p.names && p.names[0]) || "Player";   // the player's own display name wins
@@ -127,12 +147,16 @@
         }).join("")}</div></div>`).join("");
     }
 
-    el.innerHTML = `
+    el.innerHTML = `${p.verified === false ? `
+      <div class="pp-private" role="note">${viewer === p.id ? `<b>Only you and community managers can see this page.</b>
+        <span>It goes public once one of your leaderboard names is verified.</span>
+        <a class="pf-btn" href="account.html?claim">Claim your name →</a>` : `<b>This player isn't verified yet.</b>
+        <span>Only they and community managers can see this page.</span>`}</div>` : ""}
       <div class="pf-card">
         <div class="pf-av">${P.avatarFor(p) ? `<img src="${esc(P.avatarFor(p))}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
         <div><h1 class="pf-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(shown) ? " fancy" : ""}">${esc(shown)}</h1>
           <div class="pf-sub">${p.location && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(p.location) ? `${HUB_FLAGS.html(p.location)} ${esc(HUB_FLAGS.name(p.location))} · ` : ""}Member since ${esc(since)}</div>
-          <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${p.is_cm ? `<span class="pf-tag a">Community Manager</span>` : ""}${favTags(p)}</div>
+          <div class="pf-tags">${p.verified === false ? `<span class="pf-tag nv">Not verified yet</span>` : `<span class="pf-tag v">✓ Verified player</span>`}${p.is_cm ? `<span class="pf-tag a">Community Manager</span>` : ""}${favTags(p)}</div>
           <div class="hb-row" id="ppBadges" hidden></div>
           ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>
         <div class="pf-btns">

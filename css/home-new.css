@@ -900,7 +900,7 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .ti-veh input{flex:1;min-width:0}
 .cl-form select,.ti-edit select,.ti-edit input,.ti-veh input{background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 10px;font:500 14px/1.2 'Inter',sans-serif;max-width:100%}
 .ti-each{display:grid;gap:8px}
-.ti-each-list{display:grid;gap:6px;max-height:420px;overflow:auto;padding-right:4px}
+.ti-each-list{display:grid;gap:6px}
 .ti-line{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr) 76px;gap:8px;align-items:center;background:#1b1e21;padding:7px 10px;border-left:3px solid #ffcf1a}
 .ti-line-n{display:grid;gap:3px;color:#fff;font:600 13px/1.2 'Inter',sans-serif}
 .ti-line-n small{color:#8a9096;font-size:11.5px}
@@ -1320,3 +1320,8 @@ html.still .pbgt-animated::before { animation: none; }
 .ac-leave { background: transparent; color: #ff6b6f; box-shadow: inset 0 0 0 2px #e5484d; } .ac-leave:hover { background: #e5484d; color: #fff; }
 .ac-save { background: #ffcf1a; color: #141414; } .ac-save:hover { background: #ffe066; } .ac-save:disabled { opacity: .6; cursor: default; }
 @media (max-width: 520px) { .ac-modal.unsaved .ac-actions button { flex: 1 1 100%; } }
+/* profile of a player with no verified name yet (only they and community managers can open it) */
+.pf-tag.nv { background: #3a3f44; color: #e6e8ea; }
+.pp-private { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: #1b1e21; border-left: 6px solid #ffcf1a; padding: 14px 18px; margin: 0 0 18px; color: #c9ced3; font: 500 14.5px/1.5 'Inter', sans-serif; }
+.pp-private b { color: #fff; font-weight: 700; }
+.pp-private .pf-btn { margin-left: auto; color: #141414; text-decoration: none; }

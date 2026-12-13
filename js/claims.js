@@ -1047,11 +1047,11 @@ const HUB_CLAIMS = (function () {
     const { data: ok } = await sb.from("claims").select("id").eq("status", "approved").limit(1);
     const isPublic = !!(ok && ok.length);
     el.innerHTML = `
-      <div class="pf-h"><h2>Public profile</h2>${isPublic ? `<a href="${P.profileUrl(user.id)}">View your profile →</a>` : ""}</div>
+      <div class="pf-h"><h2>Public profile</h2><a href="${P.profileUrl(user.id)}">View your profile →</a></div>
       <div class="pf-box cl-box">
         <p class="cl-intro">${isPublic
           ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favorite discipline and the details below."
-          : "Your profile becomes public once one of your leaderboard names is verified. Until then nobody else can see it."}</p>
+          : "Your profile becomes public once one of your leaderboard names is verified. Until then only you and community managers can see it."}</p>
         <div class="pp-pic">
           <div class="pp-pic-prev"></div>
           <div class="pp-pic-act">
