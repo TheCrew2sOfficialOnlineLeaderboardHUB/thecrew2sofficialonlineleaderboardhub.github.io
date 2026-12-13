@@ -261,6 +261,11 @@
     stickyObs.observe(recs);
   }
 
+  // the account's name color (one color or a gradient) on its verified names
+  const HEXC = /^#[0-9a-f]{6}$/i;
+  const ncClass = l => l && HEXC.test(l.name_color || "") ? (HEXC.test(l.name_color2 || "") ? " nc-grad" : " nc-solid") : "";
+  const ncStyle = l => ncClass(l) ? ` style="--nc1:${l.name_color};${HEXC.test(l.name_color2 || "") ? `--nc2:${l.name_color2}` : ""}"` : "";
+
   function moreFor(p, l) {
     if (!p.name) return "";
     const facts = [
@@ -286,11 +291,11 @@
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ' title="Tied world record (approved tie request)"' : ""}>
-        <div class="lb-avatar"><img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}></div>
+        ${(img => l && l.user_id ? `<a class="lb-avatar" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View ${esc(p.name)}'s profile" tabindex="-1">${img}</a>` : `<div class="lb-avatar">${img}</div>`)(`<img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}>`)}
         <div class="lb-plate">
           <span class="lb-rank">${p.rank || i + 1}</span>
           <span class="lb-player">
-            <span class="lb-name">${l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "lb-flag") : ""}${p.name ? (l && l.user_id ? `<a class="lb-profile" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile">${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}${claimPrompt(p, l)}</span>
+            <span class="lb-name">${l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "lb-flag") : ""}${p.name ? (l && l.user_id ? `<a class="lb-profile${ncClass(l)}" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile"${ncStyle(l)}>${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}${claimPrompt(p, l)}</span>
             <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
@@ -309,7 +314,7 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount ? `${players.tieCount} ${players.tieCount === 1 ? "PLAYER" : "PLAYERS"} TIED` : esc(top.name)}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount ? `${players.tieCount} ${players.tieCount === 1 ? "PLAYER" : "PLAYERS"} TIED` : `<span class="lb-rec-who${ncClass(linkOf(top))}"${ncStyle(linkOf(top))}>${esc(top.name)}</span>`}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
         </div>
         <div class="lb-list">
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>

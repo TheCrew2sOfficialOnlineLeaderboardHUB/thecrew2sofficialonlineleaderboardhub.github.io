@@ -824,3 +824,10 @@ html.hub-enter body > *:not(.hn-top):not(#menu):not(script):not(.bn):not(.bn-she
   html.hub-exit body > *, html.hub-enter body > *, html.hub-enter body::before { animation: none !important; transition: none !important; transform: none !important; filter: none !important; opacity: 1 !important; }
   html.hub-exit body::before { opacity: 0 !important; }
 }
+/* name colors on leaderboards: a thin dark outline keeps light colors readable on the light rows */
+.lb-name .nc-solid, .lb-name .nc-grad { filter: drop-shadow(0 0 .5px rgba(8, 8, 10, .95)) drop-shadow(0 0 .5px rgba(8, 8, 10, .95)) drop-shadow(0 0 .5px rgba(8, 8, 10, .8)); }
+.lb-name .nc-grad { padding-right: .08em; }
+/* the picture opens the profile too */
+a.lb-avatar { display: block; cursor: pointer; }
+a.lb-avatar img { transition: transform .15s; }
+a.lb-avatar:hover img, a.lb-avatar:focus-visible img { transform: scale(1.08); }
