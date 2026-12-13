@@ -107,7 +107,7 @@
         const m = String(t.vehicle || "").match(/^\s*\[([A-Z]+)\]\s*(.*)$/);
         return { ...EMPTY, name: t.player_name, car: m ? m[2].trim() : (t.vehicle || "").trim(), carClass: m ? m[1] : (t.vehicle ? "" : live.carClass || ""),
                  platform: t.platform || "", summit: t.summit || "", time: formatResult(live.time, live.time2), rank: 1, tied: true,
-                 link: /^https:\/\//.test(t.run_link || "") ? t.run_link : "" };
+                 link: /^https:\/\//.test(t.run_link || "") ? t.run_link : "", assisted: !!t.helped };
       });
     if (!tied.length) return board;
     const others = board.slice(1).filter(p => p.name && !seen.has(key(p.name)) && !isOpenTie(p))

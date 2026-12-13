@@ -464,10 +464,11 @@ const HUB_CLAIMS = (function () {
   // Summit: was the run set during a Summit event? (shown as SUMMIT YES / NO on the leaderboard)
   const summitSelect = (v = "No") => `<select class="ti-sum" title="Was this run set during a Summit? Shown in the SUMMIT column on the leaderboard." aria-label="Set during a Summit?">${[["No", "Not in a Summit"], ["Yes", "Set in a Summit"]].map(([x, t]) => `<option value="${x}"${x === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
   // link to the run (YouTube, Twitch, Medal…): shown as WATCH RUN on the leaderboard
+  const helpedSelect = (v = false) => `<select class="ti-help" title="Was the run helped by other players? Helped runs get the assisted mark (ᯓ➤) on the leaderboard." aria-label="Helped run?"><option value="no"${v ? "" : " selected"}>Solo run</option><option value="yes"${v ? " selected" : ""}>Helped</option></select>`;
   const linkInput = (v = "") => `<input class="ti-run" type="url" maxlength="300" value="${esc(v)}" placeholder="Link to your run (optional)" title="YouTube, Twitch, Medal… shown as WATCH RUN on the leaderboard" aria-label="Link to your run">`;
   const cleanLink = v => { v = String(v || "").trim(); if (!v) return ""; if (!/^https?:\/\//i.test(v)) v = "https://" + v; v = v.replace(/^http:\/\//i, "https://"); return /^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(v) && v.length <= 300 ? v : null; };
   const platformSelect = (v = "") => `<select class="ti-plat"><option value="">Choose…</option>${PLATFORMS.map(x => `<option${x === v ? " selected" : ""}>${x}</option>`).join("")}</select>`;
-  const detailText = t => [t.vehicle, t.platform, t.summit === "Yes" ? "Set in a Summit" : t.summit === "No" ? "Not in a Summit" : ""].filter(Boolean).join(" · ");
+  const detailText = t => [t.vehicle, t.platform, t.summit === "Yes" ? "Set in a Summit" : t.summit === "No" ? "Not in a Summit" : "", t.helped ? "Helped" : ""].filter(Boolean).join(" · ");
 
   // Account page: a box that opens the Tied records page (only for players with a verified name)
   async function tiesLink(el, { sb }) {
@@ -506,10 +507,11 @@ const HUB_CLAIMS = (function () {
             <label><span>Platform</span>${platformSelect()}<small class="ti-hint" hidden></small></label>
             <label class="ti-wide"><span>Vehicle</span><span class="ti-vdef">${vehiclePicker()}</span><small>Used for every record you tick. You can change it for single records below.</small></label>
             <label><span>Summit</span>${summitSelect()}<small>Was it set during a Summit event? Shown in the leaderboard's SUMMIT column.</small></label>
+            <label><span>Helped</span>${helpedSelect()}<small>Did other players help with the run? Helped runs get the assisted mark (ᯓ➤) on the leaderboard.</small></label>
           </div>
           <div class="ti-each" hidden>
-            <div class="ti-pick-h"><span>Each record</span><small>change the vehicle or Summit for any record that's different, and add a link to each run if you have one</small></div>
-            <div class="ti-line ti-line-h" aria-hidden="true"><span>Record</span><span>Vehicle</span><span>Summit</span><span>Run link</span></div>
+            <div class="ti-pick-h"><span>Each record</span><small>change the vehicle, Summit or Helped for any record that's different, and add a link to each run if you have one</small></div>
+            <div class="ti-line ti-line-h" aria-hidden="true"><span>Record</span><span>Vehicle</span><span>Summit</span><span>Helped</span><span>Run link</span></div>
             <div class="ti-each-list"></div>
           </div>
 
@@ -525,7 +527,7 @@ const HUB_CLAIMS = (function () {
     const list = el.querySelector(".ti-list"), form = el.querySelector(".ti-form"), msg = form.querySelector(".cl-msg");
     const pick = form.querySelector(".ti-pick"), countEl = form.querySelector(".ti-count");
     const each = form.querySelector(".ti-each"), eachList = form.querySelector(".ti-each-list");
-    const defVeh = form.querySelector(".ti-vdef"), defSum = form.querySelector(".ti-defaults .ti-sum"), defPlat = form.querySelector(".ti-defaults .ti-plat");
+    const defVeh = form.querySelector(".ti-vdef"), defSum = form.querySelector(".ti-defaults .ti-sum"), defPlat = form.querySelector(".ti-defaults .ti-plat"), defHelp = form.querySelector(".ti-defaults .ti-help");
     const ev = evidenceBox(form.querySelector(".ti-evidence"), { sb, user, required: true });
     let open = [], mine = [];
 
@@ -541,10 +543,11 @@ const HUB_CLAIMS = (function () {
         if (!row) {
           row = document.createElement("div"); row.className = "ti-line"; row.dataset.slug = slug;
           const rec = recOf(slug);
-          row.innerHTML = `<span class="ti-line-n">${esc(rec ? (rec.race.sheetEvent || rec.race.name) : slug)}<small>${esc(rec ? tieLabel(rec).split(" · ")[1] : "")}</small></span>${vehiclePicker()}${summitSelect(defSum.value)}${linkInput()}`;
+          row.innerHTML = `<span class="ti-line-n">${esc(rec ? (rec.race.sheetEvent || rec.race.name) : slug)}<small>${esc(rec ? tieLabel(rec).split(" · ")[1] : "")}</small></span>${vehiclePicker()}${summitSelect(defSum.value)}${helpedSelect(defHelp.value === "yes")}${linkInput()}`;
           setVehicle(row, getVehicle(defVeh));
           wireVehicle(row, () => { row.dataset.own = "1"; });
           row.querySelector(".ti-sum").addEventListener("change", () => { row.dataset.ownSum = "1"; });
+          row.querySelector(".ti-help").addEventListener("change", () => { row.dataset.ownHelp = "1"; });
         }
         eachList.appendChild(row);
       });
@@ -553,9 +556,11 @@ const HUB_CLAIMS = (function () {
     const applyDefaults = () => eachList.querySelectorAll(".ti-line").forEach(r => {
       if (!r.dataset.own) setVehicle(r, getVehicle(defVeh));
       if (!r.dataset.ownSum) r.querySelector(".ti-sum").value = defSum.value;
+      if (!r.dataset.ownHelp) r.querySelector(".ti-help").value = defHelp.value;
     });
     wireVehicle(defVeh, applyDefaults);
     defSum.addEventListener("change", applyDefaults);
+    defHelp.addEventListener("change", applyDefaults);
 
     const updateCount = () => {
       const n = selected().length; countEl.textContent = n + " selected";
@@ -591,8 +596,8 @@ const HUB_CLAIMS = (function () {
     function editDetails(li, t) {
       if (li.querySelector(".ti-edit")) return;
       const box = document.createElement("div"); box.className = "ti-edit";
-      const w = t.edit_at ? { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit, run_link: t.edit_run_link } : t;   // continue a waiting edit
-      box.innerHTML = `${vehiclePicker()}${platformSelect(w.platform || defPlat.value)}${summitSelect(w.summit || "No")}${linkInput(w.run_link || "")}
+      const w = t.edit_at ? { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit, run_link: t.edit_run_link, helped: t.edit_helped ?? t.helped } : t;   // continue a waiting edit
+      box.innerHTML = `${vehiclePicker()}${platformSelect(w.platform || defPlat.value)}${summitSelect(w.summit || "No")}${helpedSelect(!!w.helped)}${linkInput(w.run_link || "")}
         <button type="button" class="pf-btn ti-save">Save</button><button type="button" class="ti-x ti-cancel">Cancel</button><span class="cl-msg"></span>`;
       li.appendChild(box);
       setVehicle(box, w.vehicle || ""); wireVehicle(box);
@@ -605,8 +610,11 @@ const HUB_CLAIMS = (function () {
         m.textContent = "Saving…";
         const runLink = cleanLink(box.querySelector(".ti-run").value);
         if (runLink === null) { m.textContent = "That run link doesn't look right. Paste the full link, e.g. https://youtu.be/…"; return; }
-        const { data: res, error } = await sb.rpc("set_tie_details", { tie_id: t.id, new_vehicle: vehicle, new_platform: platform, new_summit: box.querySelector(".ti-sum").value, new_run_link: runLink });
-        if (error) { m.textContent = /set_tie_details|function|run_link/i.test(error.message || "") ? "Editing ties needs the Supabase update (Supabase tie edits.sql)." : friendly(error); return; }
+        const helped = box.querySelector(".ti-help").value === "yes";
+        const args = { tie_id: t.id, new_vehicle: vehicle, new_platform: platform, new_summit: box.querySelector(".ti-sum").value, new_run_link: runLink };
+        if (helped || w.helped || "helped" in t) args.new_helped = helped;   // older databases (before the helped update) don't take it
+        const { data: res, error } = await sb.rpc("set_tie_details", args);
+        if (error) { m.textContent = /set_tie_details|function|run_link|helped/i.test(error.message || "") ? "Editing ties needs the Supabase updates (Supabase tie edits.sql, then Supabase tie helped runs.sql)." : friendly(error); return; }
         if (t.status === "approved" && res !== "requested") { m.textContent = "Editing counted ties needs the Supabase update (Supabase tie edits.sql)."; P.forget(); return; }
         flash = { id: t.id, text: res === "requested" ? "Sent. A community manager will check the change." : "Saved." };
         P.forget(); load();
@@ -661,7 +669,7 @@ const HUB_CLAIMS = (function () {
       sumLine.textContent = ties.length ? [counted ? counted + " counted" : "", ties.length - counted ? (ties.length - counted) + " waiting" : "", noLink ? noLink + " without a run link" : ""].filter(Boolean).join(" · ") : "";
       if (!ties.length) { mineEl.innerHTML = `<li class="cl-dim">No tied records yet. Send your first ones below.</li>`; return; }
       mineEl.innerHTML = ties.map(t => {
-        const e = t.edit_at ? { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit } : null;
+        const e = t.edit_at ? { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit, helped: t.edit_helped ?? t.helped } : null;
         return `
         <li class="s-${t.status}" data-id="${t.id}"><a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
           <span class="ti-det${detailText(t) ? "" : " none"}">${detailText(t) ? esc(detailText(t)) : "No vehicle or platform yet"}</span>
@@ -706,7 +714,7 @@ const HUB_CLAIMS = (function () {
       const details = slugs.map(slug => {
         const row = eachList.querySelector(`.ti-line[data-slug="${CSS.escape(slug)}"]`);
         return { slug, vehicle: row ? getVehicle(row) : getVehicle(defVeh), summit: row ? row.querySelector(".ti-sum").value : defSum.value,
-                 runLink: row ? cleanLink(row.querySelector(".ti-run").value) : "" };
+                 runLink: row ? cleanLink(row.querySelector(".ti-run").value) : "", helped: (row ? row.querySelector(".ti-help") : defHelp).value === "yes" };
       });
       if (details.some(d => d.runLink === null)) { msg.textContent = "One of the run links doesn't look right. Paste the full link, e.g. https://youtu.be/…"; return; }
       const missing = details.filter(d => !d.vehicle);
@@ -716,12 +724,13 @@ const HUB_CLAIMS = (function () {
       if (got.error) { btn.disabled = false; msg.textContent = got.error; return; }
       const proof = got.text;
       const request_id = uuid();
-      const rows = details.map(d => { const rec = recOf(d.slug); return { user_id: user.id, request_id, player_name: name, race_slug: d.slug, race_label: tieLabel(rec), proof, vehicle: d.vehicle, platform, summit: d.summit, ...(d.runLink ? { run_link: d.runLink } : {}) }; });
+      const rows = details.map(d => { const rec = recOf(d.slug); return { user_id: user.id, request_id, player_name: name, race_slug: d.slug, race_label: tieLabel(rec), proof, vehicle: d.vehicle, platform, summit: d.summit, ...(d.runLink ? { run_link: d.runLink } : {}), ...(d.helped ? { helped: true } : {}) }; });
       msg.textContent = "Sending…";
       const { error } = await sb.from("tie_claims").insert(rows);
       btn.disabled = false;
       if (error) {
         msg.textContent = error.code === "23505" ? "One of those records was already sent. Refresh and try again."
+          : /helped/i.test(error.message || "") ? "Helped runs need the Supabase update (Supabase tie helped runs.sql)."
           : /run_link/i.test(error.message || "") ? "Run links need the Supabase update (Supabase tie run links.sql)."
           : /vehicle|platform|summit/i.test(error.message || "") ? "Tie details aren't switched on yet (Supabase update needed)." : friendly(error);
         return;
@@ -804,7 +813,7 @@ const HUB_CLAIMS = (function () {
       const edits = rows.filter(t => t.edit_at).sort((a, b) => String(a.edit_at).localeCompare(String(b.edit_at)));
       const runA = l => l ? `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer nofollow">▶ Run</a>` : "no run link";
       const editCards = () => `<div class="cl-cards ti-cards">${edits.length ? edits.map(t => {
-        const e = { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit };
+        const e = { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit, helped: t.edit_helped ?? t.helped };
         return `
         <div class="cl-card s-pending" data-id="${t.id}">
           <div class="cl-who">

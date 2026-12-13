@@ -1026,7 +1026,7 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
   .hn-top.t5 .hn-me span, .hn-top.t5 .hn-signin span { display: none; } .hn-top.t5 .hn-me { padding-right: 4px; }
 }
 /* tie requests: summit wording + run links */
-.ti-line{grid-template-columns:minmax(130px,1fr) minmax(0,1.6fr) 150px minmax(0,1.2fr)}
+.ti-line{grid-template-columns:minmax(130px,1fr) minmax(0,1.6fr) 150px 116px minmax(0,1.2fr)}
 .ti-line-h{background:none;border-left-color:transparent;padding-top:0;padding-bottom:0;color:#8a9096;font:700 10.5px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.06em}
 .ti-run,.ti-edit .ti-run{background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 10px;font:500 13.5px/1.2 'Inter',sans-serif;min-width:0;width:100%;box-sizing:border-box}
 .ti-run:focus{outline:none;border-color:#ffcf1a}
@@ -1087,3 +1087,6 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 .ti-cmp{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;background:#1b1e21;padding:10px 12px;margin:8px 0}
 .ti-cmp>span{color:#8b9197;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding-top:2px}
 .ti-cmp a{color:#ffcf1a}
+
+/* Helped (assisted) choice on tied records */
+.ti-help{background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 10px;font:500 14px/1.2 'Inter',sans-serif;max-width:100%}
