@@ -1193,3 +1193,25 @@ html.still .nc-grad{animation:none!important}
 .hs-unstar:hover{background:#2b2f33}
 .hs-unstar.sure{font:700 11px/1 'Montserrat',sans-serif;background:#e13b3b;color:#fff;text-transform:uppercase}
 @media (max-width:900px){.hs-grid{grid-template-columns:1fr}.hs-vis{margin-left:0}.hs-vis button{min-height:40px}.hs-unstar{min-width:40px;height:40px}}
+/* color boxes: just wide enough for a hex code, so a 3-color gradient fits on one row */
+.pp-nc .pp-nc-row{flex-wrap:nowrap}
+.pp-nc .pp-nc-c{flex:none}
+.pp-nc .pp-nc-c .pp-nc-hex{width:80px!important;min-width:0;flex:none;padding:0 8px;box-sizing:border-box}
+.pp-nc .pp-nc-c input[type=color]{width:38px;flex:none}
+.pp-nc .pp-nc-to{flex:none;font-size:15px}
+@media (max-width:900px){
+  .pp-nc .pp-nc-row{gap:6px}
+  .pp-nc .pp-nc-to{display:none!important}
+  .pp-nc .pp-nc-c{flex:1 1 0;min-width:0}
+  .pp-nc{grid-template-columns:minmax(0,1fr);min-width:0}
+  .pp-nc .pp-nc-row{min-width:0}
+  .pp-nc .pp-nc-c .pp-nc-hex{width:0!important;flex:1 1 0;min-width:0;padding:0 6px;font-size:16px}
+  .pp-nc .pp-nc-c input[type=color]{width:34px}
+  .pp-nc .pp-nc-swap{flex:none;width:40px}
+}
+@media (max-width:900px){
+  .pp-nc .pp-nc-c{flex-direction:column;align-items:stretch}
+  .pp-nc .pp-nc-c input[type=color]{width:100%;height:30px;min-height:0!important}
+  .pp-nc .pp-nc-c .pp-nc-hex{width:100%!important;flex:none;height:40px;min-height:0!important;border-left:0;border-top:1px solid #33383d;text-align:center;padding:0 2px;font-size:16px;letter-spacing:-.02em}
+  .pp-nc .pp-nc-swap{align-self:stretch;height:auto}
+}
