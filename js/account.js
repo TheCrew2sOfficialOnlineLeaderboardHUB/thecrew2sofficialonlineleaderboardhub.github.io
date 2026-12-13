@@ -33,9 +33,10 @@
 
     /* ---------- top bar: Sign in button or the avatar chip ---------- */
     const bar = document.querySelector(".hn-top .wrap");
-    const slot = document.createElement("div");
+    // after a page change the old button is carried over (js/softnav.js) so the bar doesn't jump; reuse it
+    const slot = (bar && bar.querySelector(".hn-acct")) || document.createElement("div");
     slot.className = "hn-acct";
-    if (bar) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
+    if (bar && !slot.parentNode) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
 
     let myPicture = null;   // the player's own uploaded picture (replaces the Discord one everywhere)
     let myDisplay = null;   // the display name they set (replaces the Discord name in the top bar and on the account page)

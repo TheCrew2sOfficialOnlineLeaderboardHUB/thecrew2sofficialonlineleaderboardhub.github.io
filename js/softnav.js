@@ -101,10 +101,16 @@
     busy = true;
     D.documentElement.classList.add("hub-loading");
     noteScripts();   // the scripts of the page we're leaving (the first page's are only known now)
+    // like the game's tabs: the old page darkens and drifts left (css: html.hub-exit) while the new one loads
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    D.documentElement.classList.remove("hub-enter");
+    if (!calm) D.documentElement.classList.add("hub-exit");
+    const exitDone = new Promise(ok => setTimeout(ok, calm ? 0 : 210));
     try {
       const html = await fetchPage(href);
       const doc = new DOMParser().parseFromString(html, "text/html");
       await preload(picturesFor(href, doc), 700);   // a short loading buffer so the pictures are there when the page appears
+      await exitDone;
       const scripts = [...doc.body.querySelectorAll("script")].map(s => ({ src: s.getAttribute("src"), type: s.type, code: s.textContent }));
       doc.body.querySelectorAll("script").forEach(s => s.remove());
       // remember where we were, then move on
@@ -115,11 +121,20 @@
       const meta = doc.querySelector('meta[name="description"]'), here = D.querySelector('meta[name="description"]');
       if (meta && here) here.setAttribute("content", meta.getAttribute("content"));
       const body = D.importNode(doc.body, true);
-      D.documentElement.classList.remove("hub-enter");
+      // keep the top bar exactly as it is: same fitted size and the account button carried over
+      const oldTop = D.querySelector(".hn-top"), newTop = body.querySelector(".hn-top");
+      if (oldTop && newTop) {
+        oldTop.classList.forEach(c => { if (/^t\d$/.test(c)) newTop.classList.add(c); });
+        const acct = oldTop.querySelector(".hn-acct"), w = newTop.querySelector(".wrap");
+        if (acct && w && !w.querySelector(".hn-acct")) w.insertBefore(acct.cloneNode(true), w.querySelector(".hn-social") || null);
+      }
       D.documentElement.replaceChild(body, D.body);
-      // like the game's tabs: the new page appears dark straight away and brightens in (css: html.hub-enter)
-      void body.offsetWidth; D.documentElement.classList.add("hub-enter");
-      clearTimeout(go.enterT); go.enterT = setTimeout(() => D.documentElement.classList.remove("hub-enter"), 400);
+      // ...then the new page slides in from the right out of the dark (css: html.hub-enter)
+      D.documentElement.classList.remove("hub-exit");
+      if (!calm) {
+        void body.offsetWidth; D.documentElement.classList.add("hub-enter");
+        clearTimeout(go.enterT); go.enterT = setTimeout(() => D.documentElement.classList.remove("hub-enter"), 480);
+      }
       const u = new URL(href, location.href);
       if (u.hash && D.getElementById(u.hash.slice(1))) D.getElementById(u.hash.slice(1)).scrollIntoView();
       else scrollTo(0, scroll);
@@ -142,6 +157,7 @@
       return true;
     } catch (e) {
       console.warn("Soft page change failed, loading normally:", e);
+      D.documentElement.classList.remove("hub-exit");
       location.href = href;
       return false;
     } finally {
