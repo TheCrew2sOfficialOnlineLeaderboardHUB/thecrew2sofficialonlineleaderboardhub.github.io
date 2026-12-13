@@ -160,12 +160,20 @@ const HUB_CLAIMS = (function () {
     const ev = evidenceBox(form.querySelector(".cl-evidence"), { sb, user, required: false });
     let known = null, linked = new Map(), mine = [];
 
+    // the suggestions: names on the leaderboards that can still be claimed (not verified to any account,
+    // and not one you've already sent)
+    let allNames = [], linkedReady = false;
+    function fillList() {
+      if (!allNames.length || !linkedReady) return;
+      const mineKeys = new Set(mine.filter(c => c.status !== "rejected").map(c => c.name_key));
+      el.querySelector("#clNames").innerHTML = allNames.filter(x => !linked.has(x.key) && !mineKeys.has(x.key))
+        .map(x => `<option value="${esc(x.name)}">`).join("");
+    }
     P.names().then(n => {
-      known = new Map(n.map(x => [x.key, x]));
-      el.querySelector("#clNames").innerHTML = n.map(x => `<option value="${esc(x.name)}">`).join("");
-      check();
+      known = new Map(n.map(x => [x.key, x])); allNames = n;
+      fillList(); check();
     }).catch(() => { known = null; });
-    P.linked().then(m => { linked = m; check(); });
+    P.linked().then(m => { linked = m; linkedReady = true; fillList(); check(); }).catch(() => { linkedReady = true; fillList(); });
 
     function check() {
       const k = P.key(input.value);
@@ -214,7 +222,7 @@ const HUB_CLAIMS = (function () {
     async function load() {
       const { data, error } = await sb.from("claims").select("*").order("created_at", { ascending: false });
       if (error) { list.innerHTML = `<p class="cl-dim">Couldn't load your names. Refresh the page to try again.</p>`; return; }
-      mine = data || [];
+      mine = data || []; fillList();
       // tags on the profile card
       const tags = document.querySelector(".pf-tags");
       if (tags && mine.some(c => c.status === "approved") && !tags.querySelector(".v")) tags.insertAdjacentHTML("afterbegin", `<span class="pf-tag v">✓ Verified player</span>`);
