@@ -16,6 +16,24 @@
   const id = new URLSearchParams(location.search).get("id");
   const notFound = () => { el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
 
+  /* Personal hit list: everyone sees it when it's public; the player always sees their own (and can switch it) */
+  async function mountStars(p) {
+    const box = el.querySelector("#ppStars");
+    if (!box || typeof HUB_ACHIEVE === "undefined" || !HUB_ACHIEVE.mountStars) return;
+    for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
+    const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
+    if (!sb) return;
+    let me = null;
+    try { const { data } = await sb.auth.getSession(); me = data && data.session && data.session.user; } catch (e) {}
+    const who = p.display_name || p.discord_name || (p.names || [])[0] || "";
+    if (me && me.id === p.id) {
+      const { data } = await sb.from("profiles").select("hitlist_public").eq("id", me.id).maybeSingle();
+      return HUB_ACHIEVE.mountStars(box, { sb, owner: true, names: p.names || [], isPublic: !!(data && data.hitlist_public), who });
+    }
+    const { data } = await sb.rpc("public_hit_list", { pid: p.id });
+    if (data && data.length) HUB_ACHIEVE.mountStars(box, { sb, stars: data, names: p.names || [], who });
+  }
+
   /* Admin only: take down an uploaded picture (the player goes back to their Discord picture) */
   async function adminPictureButton(p) {
     if (!p.avatar_path) return;
@@ -104,11 +122,13 @@
         <div><b>${other}</b><span>Other top 10 places</span></div>
         <div><b>${disc}</b><span>${discLabel}</span></div>
       </div>
+      <div id="ppStars"></div>
       ${sections.map(([n, list]) => `
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
         <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
     if (typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(el.querySelector(".pf-name"), p.name_color, p.name_color2, p.name_color3);
     adminPictureButton(p);
+    mountStars(p);
     if (typeof HUB_ACHIEVE !== "undefined") HUB_ACHIEVE.mountBadges(el.querySelector("#ppBadges"), p.names || []);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });
 })();

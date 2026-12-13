@@ -175,6 +175,7 @@
             <div class="ac-pane" data-pane="profile"><div id="publicBox"></div></div>
             <div class="ac-pane" data-pane="records"><div id="claimsBox"></div>
             <div id="hitBox"></div>
+            <div id="starBox"></div>
             <div id="tiesBox"></div></div>
             <div class="ac-pane" data-pane="settings">
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
@@ -224,6 +225,9 @@
         HUB_CLAIMS.tiesLink(page.querySelector("#tiesBox"), { sb });
         if (typeof HUB_ACHIEVE !== "undefined") {
           HUB_ACHIEVE.mountHitList(page.querySelector("#hitBox"), { sb });
+          if (HUB_ACHIEVE.mountStars) sb.from("claims").select("player_name").eq("status", "approved").then(({ data }) =>
+            HUB_ACHIEVE.mountStars(page.querySelector("#starBox"), { sb, owner: true, names: (data || []).map(c => c.player_name),
+              isPublic: !!(profile && profile.hitlist_public), verified: !!(data && data.length) }));
           sb.from("claims").select("player_name").eq("status", "approved").then(({ data }) =>
             HUB_ACHIEVE.mountBadges(page.querySelector("#acBadges"), (data || []).map(c => c.player_name)));
         }

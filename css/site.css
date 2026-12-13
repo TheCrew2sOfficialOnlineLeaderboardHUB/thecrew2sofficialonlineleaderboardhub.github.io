@@ -831,3 +831,11 @@ html.hub-enter body > *:not(.hn-top):not(#menu):not(script):not(.bn):not(.bn-she
 a.lb-avatar { display: block; cursor: pointer; }
 a.lb-avatar img { transition: transform .15s; }
 a.lb-avatar:hover img, a.lb-avatar:focus-visible img { transform: scale(1.08); }
+/* ☆ Star (personal hit list) next to Share */
+.lb-star { margin-left: calc(10 * var(--s)); background: #2c3034; color: #ffcf1a; border: 0; cursor: pointer; font: 700 calc(17 * var(--s))/1 'Montserrat', sans-serif; letter-spacing: .06em; padding: calc(9 * var(--s)) calc(14 * var(--s)); vertical-align: middle; position: relative; top: calc(-6 * var(--s)); }
+.lb-star:hover { background: #3a3f44; }
+.lb-star.on { background: #ffcf1a; color: #141414; }
+.lb-star:disabled { opacity: .6; }
+.lb-star-note { margin-top: 10px; display: inline-block; padding: 8px 12px; background: #1b1e21; border-left: 3px solid #ffcf1a; color: #e6e6e6; font: 500 13px/1.35 'Inter', sans-serif; }
+.lb-star-note a { color: #ffcf1a; }
+@media (max-width: 900px) { .lb-star { font-size: 11px; padding: 6px 9px; margin-left: 6px; top: -3px; } }

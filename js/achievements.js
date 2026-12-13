@@ -140,7 +140,7 @@ const HUB_ACHIEVE = (function () {
 /* Account page: "Your hit list" (claims.js isn't needed: reads the player's verified names itself) */
 HUB_ACHIEVE.mountHitList = async function (el, { sb }) {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const head = extra => `<div class="pf-h"><h2>Your hit list</h2>${extra ? `<span class="pp-count">${extra}</span>` : ""}</div>`;
+  const head = extra => `<div class="pf-h"><h2>Records within reach</h2>${extra ? `<span class="pp-count">${extra}</span>` : ""}</div>`;
   const { data: claims } = await sb.from("claims").select("player_name").eq("status", "approved");
   const names = (claims || []).map(c => c.player_name);
   if (!names.length) {
@@ -176,4 +176,73 @@ HUB_ACHIEVE.mountHitList = async function (el, { sb }) {
 HUB_ACHIEVE.mountBadges = function (el, names) {
   if (!el || !names || !names.length) return;
   HUB_ACHIEVE.badges(names.map(HUB_PLAYERS.key)).then(b => { el.innerHTML = HUB_ACHIEVE.badgeHtml(b); el.hidden = !b.length; }).catch(() => {});
+};
+
+/* Personal hit list: the races and skills a player starred (☆ on a leaderboard), with the world record and
+   the player's own place on each. Private until the player makes it public.
+   owner: true on your own account page / profile (remove stars, switch public or private)
+   stars: [{ race_slug, created_at }] for someone else's public list (from public_hit_list) */
+HUB_ACHIEVE.mountStars = async function (el, { sb, owner = false, stars = null, names = [], isPublic = false, verified = true, who = "" }) {
+  if (!el) return;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  el.id = el.id || "stars";
+  let list = stars;
+  if (owner) {
+    const { data, error } = await sb.from("hit_stars").select("race_slug, created_at").order("created_at", { ascending: false });
+    if (error) {
+      el.innerHTML = `<div class="pf-h"><h2>Personal hit list</h2></div><div class="pf-box"><p class="cl-dim">${/hit_stars|relation|does not exist/i.test(error.message || "") ? "The personal hit list isn't switched on yet (Supabase personal hit list update needed)." : "Couldn't load your hit list. Refresh to try again."}</p></div>`;
+      return;
+    }
+    list = data || [];
+  }
+  list = (list || []).map(s => ({ ...s, race: RACES.find(r => r.slug === s.race_slug || r.oldSlug === s.race_slug) })).filter(s => s.race);
+  if (!owner && !list.length) { el.innerHTML = ""; return; }   // private, or nothing starred
+
+  const keys = new Set(names.map(HUB_PLAYERS.key));
+  const all = await HUB_PLAYERS.all().catch(() => []);
+  const bySlug = new Map();
+  all.forEach(e => { if (!e.race) return; const a = bySlug.get(e.race.slug) || []; a.push(e); bySlug.set(e.race.slug, a); });
+
+  const FAM_C = { st: "#ffcf1a", of: "#fb841d", fs: "#fd2375", pr: "#29cbf2", xt: "#09c83d" };
+  const famColor = d => { const f = typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.FAMILIES.find(f => f.disc.concat(f.skill).some(x => x[0] === d)); return f ? FAM_C[f.cls] : "#ffcf1a"; };
+  const card = s => {
+    const r = s.race, D = DISCIPLINES[r.discipline] || {}, rows = (bySlug.get(r.slug) || []).slice().sort((a, b) => a.place - b.place);
+    const wr = rows.filter(e => e.place === 1), mine = rows.find(e => keys.has(e.key));
+    const fmt = t => { t = String(t || "").replace(/\s*[ᯓ≂➤]+/g, "").trim(); return typeof HUB_SETTINGS !== "undefined" && D.format ? HUB_SETTINGS.units(t, D.format) : t; };
+    const you = !names.length ? "" : mine ? (mine.place === 1 ? `<span class="hs-you wr">World record${wr.length > 1 ? " (tied)" : ""}</span>` : `<span class="hs-you">#${mine.place}${mine.time ? " · " + esc(fmt(mine.time)) : ""}</span>`) : `<span class="hs-you none">Not on the board yet</span>`;
+    return `<div class="hs-card" data-slug="${esc(r.slug)}">
+      <a class="hs-link" href="race.html?race=${encodeURIComponent(r.slug)}">
+        <span class="hs-img"><img src="${esc(r.image)}" alt="" loading="lazy"></span>
+        <span class="hs-txt"><small style="--c:${famColor(r.discipline)}">${esc(D.label || D.section || "")}</small><b>${esc(r.sheetEvent || r.name)}</b>
+          <span class="hs-wr">${wr.length ? `WR ${esc(wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</span></a>
+      ${owner ? `<button type="button" class="hs-unstar" title="Remove from your hit list" aria-label="Remove ${esc(r.sheetEvent || r.name)} from your hit list">★</button>` : ""}
+    </div>`;
+  };
+  let pub = isPublic;
+  function draw() {
+    const count = `${list.length} starred`;
+    el.innerHTML = `<div class="pf-h"><h2>Personal hit list</h2><span class="pp-count">${count}</span>
+        ${owner ? `<div class="hs-vis" role="group" aria-label="Who can see your hit list"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">Public</button></div>` : ""}</div>
+      <div class="pf-box hs-box">
+        ${owner ? `<p class="hs-intro">${pub ? (verified ? "Public: anyone can see this list on your profile." : "Public: it shows on your profile once you have a verified name.") : "Private: only you can see this list."} Star any race or skill with <b>☆ Star</b> on its leaderboard to add it.</p>` : `<p class="hs-intro">Races and skills ${esc(who || "this player")} is going for.</p>`}
+        ${list.length ? `<div class="hs-grid">${list.map(card).join("")}</div>` : `<p class="cl-dim">Nothing starred yet. Open any leaderboard and press ☆ Star.</p>`}
+      </div>`;
+    if (!owner) return;
+    el.querySelectorAll(".hs-vis button").forEach(b => b.onclick = async () => {
+      const want = b.dataset.v === "1"; if (want === pub) return;
+      const { error } = await sb.rpc("set_hitlist_public", { make_public: want });
+      if (error) { el.querySelector(".hs-intro").textContent = /set_hitlist_public|function/i.test(error.message || "") ? "Switching it public needs the Supabase personal hit list update." : "Couldn't save. Try again."; return; }
+      pub = want; draw();
+    });
+    el.querySelectorAll(".hs-unstar").forEach(b => b.onclick = async () => {
+      const slug = b.closest(".hs-card").dataset.slug;
+      if (!b.dataset.sure) { b.dataset.sure = "1"; b.classList.add("sure"); b.textContent = "Remove?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.classList.remove("sure"); b.textContent = "★"; } }, 3000); return; }
+      b.disabled = true;
+      const { data, error } = await sb.rpc("toggle_star", { slug });
+      if (error || data) { b.disabled = false; return; }
+      list = list.filter(s => s.race.slug !== slug); draw();
+    });
+  }
+  draw();
+  if (owner && location.hash === "#stars") setTimeout(() => el.scrollIntoView({ block: "start" }), 300);
 };
