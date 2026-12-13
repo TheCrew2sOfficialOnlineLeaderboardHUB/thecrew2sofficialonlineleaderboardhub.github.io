@@ -112,7 +112,7 @@
     // for other scripts: the client, and a way to swap the picture in the top bar after an upload
     window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); },
       // after saving a new display name: update the top bar and the name at the top of the account page
-      setDisplay(name, user) { myDisplay = name || null; drawBar(user); const h = document.querySelector("#account .pf-name, .pf-card .pf-name"); if (h) h.textContent = who(user).shown; } };
+      setDisplay(name, user) { myDisplay = name || null; drawBar(user); const h = document.querySelector("#account .pf-name, .pf-card .pf-name"); if (h) { h.textContent = who(user).shown; h.classList.toggle("fancy", /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(h.textContent)); } } };
     // Supabase reports SIGNED_IN again whenever the tab comes back into view. Only redraw when the account
     // really changed (signed in, signed out, or a different account), so half-written bios, claims and tie
     // requests aren't wiped by switching tabs. Refreshing the page still starts fresh.
@@ -149,7 +149,7 @@
       page.innerHTML = `
         <div class="pf-card">
           <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.shown.slice(0, 2).toUpperCase())}</div>
-          <div><h1 class="pf-name">${esc(u.shown)}</h1>
+          <div><h1 class="pf-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(u.shown) ? " fancy" : ""}">${esc(u.shown)}</h1>
             <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · <span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
             <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div>
             <div class="hb-row" id="acBadges" hidden></div></div>

@@ -1071,3 +1071,19 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
   border-image: linear-gradient(90deg, #ffcf1a 0 25%, #fb841d 25% 50%, #fd2375 50% 75%, #29cbf2 75% 100%) 0 0 1 0 / 0 0 3px 0 stretch; }
 /* top bar spans the whole window: logo … CREDITS on the left, search … gear on the right */
 .hn .hn-top .wrap, .hn-top .wrap { max-width: none; }
+
+/* names written in styled Unicode letters (𝐁𝐨𝐥𝐝, 𝘐𝘵𝘢𝘭𝘪𝘤, Ⓒⓘⓡⓒⓛⓔ…) come from a fallback font: keep them as typed, no extra slant */
+.pf-name.fancy{font-style:normal;text-transform:none}
+
+/* Tied records page: your tied records + waiting edits; Tie review: edits */
+.ti-mine li .ti-ed{margin-left:auto}
+.ti-mine li .ti-st{order:0}
+.ti-nolink{color:#8b9197;font-size:12px}
+.ti-wait,.ti-flash{flex-basis:100%;font-size:12.5px;padding:6px 8px;background:#2a2615;color:#f3e3a0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ti-wait span{font-weight:700}.ti-wait a{color:#ffcf1a}.ti-wait .ti-x{margin-left:auto}
+.ti-flash{background:#15291d;color:#9ff0bd}
+.ti-mine-help{color:#9aa0a6;font-size:12.5px;margin:10px 0 0}
+.pf-h .ti-sum-line{color:#9aa0a6;font-size:13px;margin-left:12px}
+.ti-cmp{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;background:#1b1e21;padding:10px 12px;margin:8px 0}
+.ti-cmp>span{color:#8b9197;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding-top:2px}
+.ti-cmp a{color:#ffcf1a}

@@ -268,7 +268,10 @@ const HUB_CLAIMS = (function () {
     const n = list => (list.data || []).filter(x => x.status === "pending").length;
     const box = (href, title, k, one, many) => `<a class="cl-admin" href="${href}"><b>${title}</b><span>${k ? plural(k, one, many) : "None waiting"}</span></a>`;
     el.innerHTML = box("admin.html", "Review claims", n(c), "claim waiting", "claims waiting")
-      + (t.error ? "" : box("ties.html", "Review ties", n(t), "tied record waiting", "tied records waiting"))
+      + (t.error ? "" : (() => {   // new ties and edits to counted ties
+          const k = n(t), e = (t.data || []).filter(x => x.edit_at).length;
+          return `<a class="cl-admin" href="ties.html"><b>Review ties</b><span>${[k ? plural(k, "tied record", "tied records") : "", e ? plural(e, "edit", "edits") : ""].filter(Boolean).join(" · ") + (k || e ? " waiting" : "None waiting")}</span></a>`;
+        })())
       + (a.error ? "" : `<a class="cl-admin acl-link" href="accounts.html"><b>All accounts</b><span>${plural((a.data || []).length, "account", "accounts")} on the HUB</span></a>`);
   }
 
@@ -487,6 +490,10 @@ const HUB_CLAIMS = (function () {
       return;
     }
     el.innerHTML = `
+      <div class="pf-h"><h2>Your tied records</h2><small class="ti-sum-line"></small></div>
+      <div class="pf-box cl-box"><ul class="ti-rows ti-mine"><li class="cl-dim">Loading…</li></ul>
+        <p class="ti-mine-help">Fix the vehicle, platform or Summit, or add a link to the run, with <b>Edit</b>. Changes to a record that already counts are checked by a community manager first; until then the leaderboard keeps the old details.</p></div>
+      <div class="pf-h"><h2>Send tied records</h2></div>
       <div class="pf-box cl-box ti-page">
         <p class="cl-intro">Some records say "Too many ties" on The Big Sheet, like maxed speedtraps and Buoy Smashing. Tick every one you've tied, choose the vehicle you used, add your evidence and send them together. Once approved, you're listed on that leaderboard as a tied 1st place and the ties count as world records on your profile.</p>
         <form class="cl-form ti-form" autocomplete="off" novalidate>
@@ -511,8 +518,10 @@ const HUB_CLAIMS = (function () {
           <div class="cl-row"><button type="submit" class="pf-btn ti-send">Send tie request</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
       </div>
-      <div class="pf-h"><h2>Your tie requests</h2></div>
+      <div class="pf-h"><h2>Request history</h2></div>
       <div class="pf-box cl-box"><div class="cl-list ti-list"><p class="cl-dim">Loading…</p></div></div>`;
+    const mineEl = el.querySelector(".ti-mine"), sumLine = el.querySelector(".ti-sum-line");
+    let flash = null;   // { id, text } shown under a record after saving
     const list = el.querySelector(".ti-list"), form = el.querySelector(".ti-form"), msg = form.querySelector(".cl-msg");
     const pick = form.querySelector(".ti-pick"), countEl = form.querySelector(".ti-count");
     const each = form.querySelector(".ti-each"), eachList = form.querySelector(".ti-each-list");
@@ -582,10 +591,12 @@ const HUB_CLAIMS = (function () {
     function editDetails(li, t) {
       if (li.querySelector(".ti-edit")) return;
       const box = document.createElement("div"); box.className = "ti-edit";
-      box.innerHTML = `${vehiclePicker()}${platformSelect(t.platform || defPlat.value)}${summitSelect(t.summit || "No")}${linkInput(t.run_link || "")}
+      const w = t.edit_at ? { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit, run_link: t.edit_run_link } : t;   // continue a waiting edit
+      box.innerHTML = `${vehiclePicker()}${platformSelect(w.platform || defPlat.value)}${summitSelect(w.summit || "No")}${linkInput(w.run_link || "")}
         <button type="button" class="pf-btn ti-save">Save</button><button type="button" class="ti-x ti-cancel">Cancel</button><span class="cl-msg"></span>`;
       li.appendChild(box);
-      setVehicle(box, t.vehicle || ""); wireVehicle(box);
+      setVehicle(box, w.vehicle || ""); wireVehicle(box);
+      if (t.status === "approved") box.querySelector(".ti-save").textContent = "Send for review";
       box.querySelector(".ti-cancel").onclick = () => box.remove();
       box.querySelector(".ti-save").onclick = async () => {
         const m = box.querySelector(".cl-msg"), vehicle = getVehicle(box), platform = box.querySelector(".ti-plat").value;
@@ -594,8 +605,10 @@ const HUB_CLAIMS = (function () {
         m.textContent = "Saving…";
         const runLink = cleanLink(box.querySelector(".ti-run").value);
         if (runLink === null) { m.textContent = "That run link doesn't look right. Paste the full link, e.g. https://youtu.be/…"; return; }
-        const { error } = await sb.rpc("set_tie_details", { tie_id: t.id, new_vehicle: vehicle, new_platform: platform, new_summit: box.querySelector(".ti-sum").value, new_run_link: runLink });
-        if (error) { m.textContent = /set_tie_details|function|run_link/i.test(error.message || "") ? "Run links need the Supabase update (Supabase tie run links.sql)." : friendly(error); return; }
+        const { data: res, error } = await sb.rpc("set_tie_details", { tie_id: t.id, new_vehicle: vehicle, new_platform: platform, new_summit: box.querySelector(".ti-sum").value, new_run_link: runLink });
+        if (error) { m.textContent = /set_tie_details|function|run_link/i.test(error.message || "") ? "Editing ties needs the Supabase update (Supabase tie edits.sql)." : friendly(error); return; }
+        if (t.status === "approved" && res !== "requested") { m.textContent = "Editing counted ties needs the Supabase update (Supabase tie edits.sql)."; P.forget(); return; }
+        flash = { id: t.id, text: res === "requested" ? "Sent. A community manager will check the change." : "Saved." };
         P.forget(); load();
       };
     }
@@ -604,6 +617,7 @@ const HUB_CLAIMS = (function () {
       const { data, error } = await sb.from("tie_claims").select("*").order("created_at", { ascending: false });
       if (error) { list.innerHTML = `<p class="cl-dim">Tie requests aren't switched on yet.</p>`; form.hidden = true; return; }
       mine = data || [];
+      drawMine();
       const reqs = groupRequests(mine);
       list.innerHTML = reqs.length ? reqs.map(rows => {
         const first = rows[0], pending = rows.filter(t => t.status === "pending").length;
@@ -621,7 +635,6 @@ const HUB_CLAIMS = (function () {
             <li class="s-${t.status}" data-id="${t.id}"><a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
               <span class="ti-det${detailText(t) ? "" : " none"}">${detailText(t) ? esc(detailText(t)) : t.status === "rejected" ? "" : "No vehicle or platform yet"}</span>
               ${t.run_link ? `<a class="ti-runlink" href="${esc(t.run_link)}" target="_blank" rel="noopener noreferrer nofollow">▶ Run</a>` : ""}
-              ${t.status !== "rejected" ? `<button type="button" class="ti-x ti-ed">${detailText(t) ? (t.run_link ? "Edit" : "Edit · add run link") : "Add details"}</button>` : ""}
               <span class="ti-st">${t.status === "approved" ? "Counted" : STATUS[t.status]}</span>
               ${t.status !== "pending" ? `<button type="button" class="ti-x ti-rm" title="Remove from your list">✕</button>` : ""}
               ${t.admin_note && !shared ? `<div class="cl-note">${t.status === "rejected" ? "Reason: " : "Note: "}${esc(t.admin_note)}</div>` : ""}</li>`).join("")}</ul>
@@ -638,10 +651,37 @@ const HUB_CLAIMS = (function () {
         await sb.from("tie_claims").delete().in("id", [b.closest("li").dataset.id]);
         P.forget(); load();
       });
-      list.querySelectorAll(".ti-ed").forEach(b => b.onclick = () => {
+      fillPick();
+    }
+
+    // every tie that's waiting or counts, one line each, with its details, run link and Edit
+    function drawMine() {
+      const ties = mine.filter(t => t.status !== "rejected").sort((a, b) => (a.race_label || "").localeCompare(b.race_label || ""));
+      const counted = ties.filter(t => t.status === "approved").length, noLink = ties.filter(t => !t.run_link).length;
+      sumLine.textContent = ties.length ? [counted ? counted + " counted" : "", ties.length - counted ? (ties.length - counted) + " waiting" : "", noLink ? noLink + " without a run link" : ""].filter(Boolean).join(" · ") : "";
+      if (!ties.length) { mineEl.innerHTML = `<li class="cl-dim">No tied records yet. Send your first ones below.</li>`; return; }
+      mineEl.innerHTML = ties.map(t => {
+        const e = t.edit_at ? { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit } : null;
+        return `
+        <li class="s-${t.status}" data-id="${t.id}"><a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a>
+          <span class="ti-det${detailText(t) ? "" : " none"}">${detailText(t) ? esc(detailText(t)) : "No vehicle or platform yet"}</span>
+          ${t.run_link ? `<a class="ti-runlink" href="${esc(t.run_link)}" target="_blank" rel="noopener noreferrer nofollow">▶ Run</a>` : `<span class="ti-nolink">No run link</span>`}
+          <span class="ti-st">${t.status === "approved" ? "Counted" : STATUS[t.status]}</span>
+          <button type="button" class="ti-x ti-ed">${e ? "Change edit" : detailText(t) ? (t.run_link ? "Edit" : "Edit · add run link") : "Add details"}</button>
+          ${e ? `<div class="ti-wait"><span>Edit waiting for review:</span> ${esc(detailText(e) || "no details")}${t.edit_run_link ? ` · <a href="${esc(t.edit_run_link)}" target="_blank" rel="noopener noreferrer nofollow">▶ Run</a>` : " · no run link"}
+            <button type="button" class="ti-x ti-uncancel">Cancel edit</button></div>` : ""}
+          ${flash && flash.id === t.id ? `<div class="ti-flash">${esc(flash.text)}</div>` : ""}</li>`; }).join("");
+      flash = null;
+      mineEl.querySelectorAll(".ti-ed").forEach(b => b.onclick = () => {
         const li = b.closest("li"); editDetails(li, mine.find(t => String(t.id) === li.dataset.id));
       });
-      fillPick();
+      mineEl.querySelectorAll(".ti-uncancel").forEach(b => b.onclick = async () => {
+        if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Click again to cancel"; return; }
+        b.disabled = true;
+        const { error } = await sb.rpc("cancel_tie_edit", { tie_id: +b.closest("li").dataset.id });
+        if (error) { b.textContent = friendly(error); return; }
+        load();
+      });
     }
 
     P.openTies().then(o => { open = (o || []).slice().sort((a, b) => tieLabel(a).localeCompare(tieLabel(b))); fillPick(); });
@@ -761,11 +801,28 @@ const HUB_CLAIMS = (function () {
       const has = (r, s) => s === "all" || r.some(t => t.status === s);
       const lab = s => s === "approved" ? "Counted" : STATUS[s];
       const shown = reqs.filter(r => has(r, filter));
+      const edits = rows.filter(t => t.edit_at).sort((a, b) => String(a.edit_at).localeCompare(String(b.edit_at)));
+      const runA = l => l ? `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer nofollow">▶ Run</a>` : "no run link";
+      const editCards = () => `<div class="cl-cards ti-cards">${edits.length ? edits.map(t => {
+        const e = { vehicle: t.edit_vehicle, platform: t.edit_platform, summit: t.edit_summit };
+        return `
+        <div class="cl-card s-pending" data-id="${t.id}">
+          <div class="cl-who">
+            ${t.avatar_url ? `<img src="${esc(t.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((t.discord_name || "?").slice(0, 2).toUpperCase())}</i>`}
+            <div><b>${esc(t.discord_name || "Unknown")}</b><small>${t.discord_handle ? "@" + esc(t.discord_handle) + " · " : ""}asked ${day(t.edit_at)}</small></div>
+            <span class="cl-st">Edit</span>
+          </div>
+          <div class="cl-claim">Change to <a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a> as <b>${esc(t.player_name)}</b></div>
+          <div class="ti-cmp"><span>Now</span><div>${esc(detailText(t) || "no details")} · ${runA(t.run_link)}</div>
+            <span>New</span><div><b>${esc(detailText(e) || "no details")}</b> · ${runA(t.edit_run_link)}</div></div>
+          <div class="cl-act"><button type="button" class="cl-ok" data-edit="yes">Approve edit</button><button type="button" class="cl-no" data-edit="no">Decline</button></div>
+          <p class="cl-msg" aria-live="polite"></p>
+        </div>`; }).join("") : `<p class="cl-dim">No edits waiting.</p>`}</div>`;
       el.innerHTML = `
         <div class="pf-h"><h2>Tie review</h2><a href="admin.html">Claim review</a><a href="account.html">Your account</a></div>
-        <div class="cl-filter">${["pending", "approved", "rejected", "all"].map(s =>
-          `<button type="button" data-f="${s}" class="${filter === s ? "on" : ""}">${s === "all" ? "All" : lab(s)} <i>${s === "all" ? reqs.length : reqs.filter(r => has(r, s)).length}</i></button>`).join("")}</div>
-        <div class="cl-cards ti-cards">${shown.length ? shown.map(r => {
+        <div class="cl-filter">${["pending", "edits", "approved", "rejected", "all"].map(s =>
+          `<button type="button" data-f="${s}" class="${filter === s ? "on" : ""}">${s === "all" ? "All" : s === "edits" ? "Edits" : lab(s)} <i>${s === "all" ? reqs.length : s === "edits" ? edits.length : reqs.filter(r => has(r, s)).length}</i></button>`).join("")}</div>
+        ${filter === "edits" ? editCards() : `<div class="cl-cards ti-cards">${shown.length ? shown.map(r => {
           const c = r[0], pending = r.filter(t => t.status === "pending").length;
           return `
           <div class="cl-card ${pending ? "s-pending" : r.every(t => t.status === "approved") ? "s-approved" : "s-rejected"}" data-req="${esc(c.request_id || "row-" + c.id)}">
@@ -792,8 +849,14 @@ const HUB_CLAIMS = (function () {
               <button type="button" class="cl-no" data-bulk="rejected">Reject ${pending > 1 ? "all " + pending : ""}</button>
             </div>` : `<div class="cl-act"><input class="cl-notein" maxlength="300" placeholder="Note for the player (optional)"></div>`}
             <p class="cl-msg" aria-live="polite"></p>
-          </div>`; }).join("") : `<p class="cl-dim">Nothing here.</p>`}</div>`;
+          </div>`; }).join("") : `<p class="cl-dim">Nothing here.</p>`}</div>`}`;
       wireMore(el); showFiles(el, sb);
+      el.querySelectorAll("[data-edit]").forEach(b => b.onclick = async () => {
+        const card = b.closest(".cl-card"); card.querySelectorAll("button").forEach(x => x.disabled = true);
+        const { error } = await sb.rpc("decide_tie_edit", { tie_id: +card.dataset.id, accept: b.dataset.edit === "yes" });
+        if (error) { card.querySelector(".cl-msg").textContent = friendly(error); card.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+        P.forget(); load();
+      });
       el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
       const decide = async (card, ids, status) => {
         card.querySelectorAll("button").forEach(x => x.disabled = true);

@@ -80,7 +80,7 @@
     el.innerHTML = `
       <div class="pf-card">
         <div class="pf-av">${P.avatarFor(p) ? `<img src="${esc(P.avatarFor(p))}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
-        <div><h1 class="pf-name">${esc(shown)}</h1>
+        <div><h1 class="pf-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(shown) ? " fancy" : ""}">${esc(shown)}</h1>
           <div class="pf-sub">${p.location && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(p.location) ? `${HUB_FLAGS.html(p.location)} ${esc(HUB_FLAGS.name(p.location))} · ` : ""}Member since ${esc(since)}</div>
           <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${p.is_cm ? `<span class="pf-tag a">Community Manager</span>` : ""}${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
           <div class="hb-row" id="ppBadges" hidden></div>
