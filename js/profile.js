@@ -152,6 +152,8 @@
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
         <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
     if (typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(el.querySelector(".pf-name"), p.name_color, p.name_color2, p.name_color3);
+    const pcBg = P.panelBg(p.panel_color, p.panel_color2, p.panel_color3);   // the player's block color
+    el.classList.toggle("pc-on", !!pcBg); if (pcBg) el.style.setProperty("--pc", pcBg); else el.style.removeProperty("--pc");
     adminPictureButton(p);
     adminBgButton(p);
     mountStars(p);

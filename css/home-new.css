@@ -1303,3 +1303,7 @@ html.still .pbgt-animated::before { animation: none; }
 .pbgt-custom::before { content: "+"; background: none !important; display: grid; place-items: center; color: #7d848b; font: 300 28px/1 'Inter', sans-serif; }
 .pbgt-custom.has { border: 0; }
 .pbgt-custom.has::before { content: ""; }
+
+/* ---------- Block color (profile page panels): one color or a gradient ---------- */
+#profilePage.pc-on .pf-card, #profilePage.pc-on .pp-stats div, #profilePage.pc-on .pf-box { background: var(--pc); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.pp-pc .pp-nc-name { display: inline-block; background: #1b1e21; border-top: 4px solid #ffcf1a; padding: 12px 22px 14px; font-size: 24px; min-width: 240px; text-shadow: 0 1px 2px rgba(0,0,0,.35); }

@@ -1076,6 +1076,7 @@ const HUB_CLAIMS = (function () {
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
           ${ncEditorHtml("Display name color", "your name at the top of your profile, your account page and the top bar · pick colors or type hex codes")}
+          ${ncEditorHtml("Block color", "the panels on your public profile: the card at the top, the stat blocks and your name sections · Default is dark grey", " pp-pc")}
           <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
             <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
             <span class="loc-cb"><input class="loc-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Location" autocomplete="off" spellcheck="false"
@@ -1095,7 +1096,12 @@ const HUB_CLAIMS = (function () {
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
     wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
     wireBackground(el.querySelector(".pp-bg"), { sb, user, p });
-    const nc = nameColorEditor(f.querySelector(".pp-nc"), p, () => f.elements.display.value.trim() || p.discord_name || "Player");
+    const nc = nameColorEditor(f.querySelector(".pp-nc:not(.pp-pc)"), p, () => f.elements.display.value.trim() || p.discord_name || "Player");
+    const pcBox = f.querySelector(".pp-pc");
+    pcBox.querySelector(".pp-nc-warn").textContent = "Light colors make the white text hard to read";
+    const pc = nameColorEditor(pcBox, p, () => "121 World records", { keys: ["panel_color", "panel_color2", "panel_color3"], defaults: ["#1b1e21", "#3a1d5c", "#0d4a63"],
+      paint: (el, c1, c2, c3) => { el.style.background = P.panelBg(c1, c2, c3) || ""; },
+      warnIf: (c, lum) => c.reduce((a, x) => a + lum(x), 0) / c.length > .4 });
     if (f.querySelector(".loc-cb")) locationPicker(f.querySelector(".loc-cb"), code => {
       f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(code) : "";
     });
@@ -1123,7 +1129,13 @@ const HUB_CLAIMS = (function () {
       if (col.bad) { msg.textContent = "Name colors need a hex code like #ff3c58."; btn.disabled = false; return; }
       const colorChanged = col.c1 !== (p.name_color || null) || col.c2 !== (p.name_color2 || null) || col.c3 !== (p.name_color3 || null);
       if (colorChanged) { changes.name_color = col.c1; changes.name_color2 = col.c2; if (col.c3 || p.name_color3) changes.name_color3 = col.c3; }   // only sent when changed
+      const pcol = pc.value();
+      if (pcol.bad) { msg.textContent = "Block colors need a hex code like #3a1d5c."; btn.disabled = false; return; }
+      const panelChanged = pcol.c1 !== (p.panel_color || null) || pcol.c2 !== (p.panel_color2 || null) || pcol.c3 !== (p.panel_color3 || null);
+      if (panelChanged) { changes.panel_color = pcol.c1; changes.panel_color2 = pcol.c2; changes.panel_color3 = pcol.c3; }
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
+      if (error && panelChanged && /panel_color/i.test(error.message || "")) { msg.textContent = "Block colors aren't switched on yet (Supabase profile backgrounds update needed)."; btn.disabled = false; return; }
+      if (!error && panelChanged) { p.panel_color = pcol.c1; p.panel_color2 = pcol.c2; p.panel_color3 = pcol.c3; }
       if (error && colorChanged && /name_color/i.test(error.message || "")) { msg.textContent = "Name colors aren't switched on yet (Supabase name colors update needed)."; btn.disabled = false; return; }
       if (!error && colorChanged) { p.name_color = col.c1; p.name_color2 = col.c2; p.name_color3 = col.c3; if (window.HUB_ACCOUNT && window.HUB_ACCOUNT.setNameColor) window.HUB_ACCOUNT.setNameColor(col.c1, col.c2, col.c3, user); }
       if (!error && "location" in changes) {
@@ -1156,11 +1168,11 @@ const HUB_CLAIMS = (function () {
   /* ================= Name color (account page) =================
      Default (white), one color, or a gradient between two. Each color has a color picker and a hex box
      that stay in step; the preview shows the name as it will look. */
-  function nameColorEditor(box, p, nameNow, { lightRow = false } = {}) {
+  function nameColorEditor(box, p, nameNow, { lightRow = false, keys = ["name_color", "name_color2", "name_color3"], defaults = ["#ffcf1a", "#ff3c58", "#29cbf2"], paint = null, warnIf = null } = {}) {
     const HEX = /^#?[0-9a-f]{6}$/i, norm = v => { v = String(v || "").trim().toLowerCase(); if (/^[0-9a-f]{6}$/.test(v)) v = "#" + v; return /^#[0-9a-f]{6}$/.test(v) ? v : null; };
     const picks = [...box.querySelectorAll(".pp-nc-c")], pv = box.querySelector(".pp-nc-name"), warn = box.querySelector(".pp-nc-warn");
-    let mode = p.name_color ? (p.name_color3 ? "grad3" : p.name_color2 ? "grad" : "solid") : "";
-    const cols = [p.name_color || "#ffcf1a", p.name_color2 || "#ff3c58", p.name_color3 || "#29cbf2"];
+    let mode = p[keys[0]] ? (p[keys[2]] ? "grad3" : p[keys[1]] ? "grad" : "solid") : "";
+    const cols = keys.map((k, i) => p[k] || defaults[i]);
     const count = () => mode === "grad3" ? 3 : mode === "grad" ? 2 : 1;
     const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
     function draw() {
@@ -1174,8 +1186,9 @@ const HUB_CLAIMS = (function () {
       });
       pv.textContent = nameNow();
       const c = cols.map(norm).slice(0, count());
-      if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.paintName(pv, mode ? c[0] : null, c[1] || null, c[2] || null);
-      warn.hidden = lightRow || !mode || !c.some(x => x && lum(x) < .05);
+      if (paint) paint(pv, mode ? c[0] : null, c[1] || null, c[2] || null);
+      else if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.paintName(pv, mode ? c[0] : null, c[1] || null, c[2] || null);
+      warn.hidden = !mode || (warnIf ? !warnIf(c.filter(Boolean), lum) : lightRow || !c.some(x => x && lum(x) < .05));
     }
     box.querySelector(".pp-nc-mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; draw(); } });
     picks.forEach((pk, i) => {

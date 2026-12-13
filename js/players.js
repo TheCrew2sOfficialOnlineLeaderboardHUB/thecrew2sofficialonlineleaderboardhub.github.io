@@ -179,6 +179,13 @@ const HUB_PLAYERS = (function () {
     { id: "pro-racing", name: "Pro Racing", dc: "#00edff" },
     { id: "live-xtrem", name: "Live Xtrem", dc: "#09c83d" },
     { id: "custom", name: "Your own picture" }];
+  /* Block color of a profile: one color or a gradient of two or three, left to right (null = the normal dark grey) */
+  const HEXC = /^#[0-9a-f]{6}$/i;
+  function panelBg(c1, c2, c3) {
+    const c = [c1, c2, c3].filter(x => HEXC.test(x || ""));
+    if (!c.length || !HEXC.test(c1 || "")) return null;
+    return c.length === 1 ? c[0] : `linear-gradient(100deg, ${c.join(", ")})`;
+  }
   function applyBg(p, main) {
     main = main || document.querySelector("main.dp-main");
     if (!main) return;
@@ -208,5 +215,5 @@ const HUB_PLAYERS = (function () {
     main.classList.remove("dark"); main.classList.add("pbg-light"); main.style.setProperty("--dt", "#141414");
   }
 
-  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg };
+  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg, panelBg };
 })();
