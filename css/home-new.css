@@ -1264,3 +1264,6 @@ html.still #hlTitle .hl-name.nc-grad{animation:none}
 .race-tile:has(> .new-badge) > img{clip-path:inset(0)}
 /* room above the event-list strip for the floating tags (the panels stay where they were) */
 .race-viewport{padding:12px 0 0 6px;margin:-12px 0 0 -6px}
+/* homepage family cards: a small, quiet "!" inside the corner (not the floating tag) */
+.new-badge.bang.subtle{top:10px;left:10px;min-width:0;width:20px;height:20px;padding:0;border-radius:50%;clip-path:none;filter:none;font-size:12px;line-height:20px;text-align:center;display:block;opacity:.92;box-shadow:0 0 0 2px rgba(18,20,22,.35)}
+.d-card:has(> .new-badge.subtle){overflow:hidden}

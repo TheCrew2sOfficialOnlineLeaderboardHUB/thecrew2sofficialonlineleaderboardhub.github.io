@@ -839,3 +839,13 @@ a.lb-avatar:hover img, a.lb-avatar:focus-visible img { transform: scale(1.08); }
 .lb-star-note { margin-top: 10px; display: inline-block; padding: 8px 12px; background: #1b1e21; border-left: 3px solid #ffcf1a; color: #e6e6e6; font: 500 13px/1.35 'Inter', sans-serif; }
 .lb-star-note a { color: #ffcf1a; }
 @media (max-width: 900px) { .lb-star { font-size: 11px; padding: 6px 9px; margin-left: 6px; top: -3px; } }
+
+/* Phone-only parts (css/mobile.css shows them at 900px and below). Hidden here too, so they can never show
+   up under the footer on a page that's missing the phone stylesheet. */
+.bn, .bn-sheet, .lb-more, .lb-stick, .lb-zoom, .ev-view, .rk-msel, .ac-tabs { display: none; }
+.bn svg, .bn-sheet svg { width: 24px; height: 24px; }
+/* Short pages: the footer sits at the bottom of the window, so there's never empty space under it */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > * { flex-shrink: 0; }
+body > footer.hn-foot { margin-top: auto; }
+body > main { flex: 1 0 auto; }

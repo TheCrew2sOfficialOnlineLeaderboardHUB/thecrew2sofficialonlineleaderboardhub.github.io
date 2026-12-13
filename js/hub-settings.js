@@ -110,7 +110,7 @@ const HUB_SETTINGS = (function () {
     const badge = (el, text, tip) => {
       if (el.querySelector(":scope > .new-badge")) return;
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
-      const b = document.createElement("span"); b.className = "new-badge" + (text === "!" ? " bang" : ""); b.textContent = text;
+      const b = document.createElement("span"); b.className = "new-badge" + (text === "!" ? " bang" : "") + (text === "!" && el.closest(".d-cards") ? " subtle" : ""); b.textContent = text;
       if (tip) { b.title = tip; b.setAttribute("aria-label", tip); el.title = el.title || tip; }
       el.appendChild(b);
     };
@@ -130,7 +130,7 @@ const HUB_SETTINGS = (function () {
           if (fam && fam.page !== D.eventsPage) add(fam.page);
           if (fam && fam.skill.some(x => x[0] === r.discipline)) add(fam.page.replace(".html", "-skills.html").replace("street-race-skills", "street-skills"));   // the family's Skills tile
         });
-        document.querySelectorAll("a.race-tile, a.tile, a.d-tile, a.bn-s")   /* not the homepage family cards */.forEach(a => {
+        document.querySelectorAll("a.race-tile, a.tile, .d-cards a, a.d-card, a.d-tile, a.bn-s").forEach(a => {
           const { file, race } = pageOf(a.getAttribute("href") || "");
           if (race) { const r = RACES.find(x => x.slug === race || x.oldSlug === race); if (r && m.has(r.slug)) badge(a, "New record"); }
           else if (byPage.has(file)) { const n = byPage.get(file); badge(a, "!", n + (n === 1 ? " new record" : " new records") + " in here"); }
