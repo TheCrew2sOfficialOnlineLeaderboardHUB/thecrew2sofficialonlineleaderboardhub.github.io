@@ -273,9 +273,15 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
   try { const { data } = await sb.auth.getSession(); me = data && data.session && data.session.user; } catch (e) {}
   const id = new URLSearchParams(location.search).get("id");
   const owner = !id || (me && me.id === id);
+  let colors = [];
   const setTitle = name => {
     const t = (name ? name + "'s " : "") + "personal hit list";
-    if (title) title.textContent = t;
+    if (title) {
+      // the player's display name, in their name color / gradient (like their profile header)
+      title.innerHTML = name ? `<span class="hl-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(name) ? " fancy" : ""}">${esc(name)}</span>'s personal hit list` : "Personal hit list";
+      const n = title.querySelector(".hl-name");
+      if (n && typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(n, ...colors);
+    }
     document.title = t.charAt(0).toUpperCase() + t.slice(1) + " | The Crew 2's Official Online Leaderboard HUB";
   };
 
@@ -284,17 +290,18 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
     if (!me) { setTitle(""); return box(`<h2>Sign in to see your personal hit list</h2><p>Star races and skills with ☆ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`); }
     const [st, pr, cl] = await Promise.all([
       sb.from("hit_stars").select("race_slug, created_at").order("created_at", { ascending: false }),
-      sb.from("profiles").select("display_name, discord_name, hitlist_public").eq("id", me.id).maybeSingle(),
+      sb.from("profiles").select("*").eq("id", me.id).maybeSingle(),
       sb.from("claims").select("player_name").eq("status", "approved")]);
     if (st.error) return box(`<h2>Not switched on yet</h2><p>The personal hit list needs the Supabase personal hit list update.</p>`);
     stars = st.data || []; names = (cl.data || []).map(c => c.player_name); verified = names.length > 0;
-    const p = pr.data || {}; pub = !!p.hitlist_public;
+    const p = pr.data || {}; pub = !!p.hitlist_public; colors = [p.name_color, p.name_color2, p.name_color3];
     const m = me.user_metadata || {};
     who = p.display_name || p.discord_name || (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || "Your";
   } else {
     const p = await HUB_PLAYERS.profile(id).catch(() => null);
     if (!p) { setTitle(""); return box(`<h2>Player not found</h2><p>Only verified players have a public profile.</p>`); }
     who = p.display_name || p.discord_name || (p.names || [])[0] || "Player"; names = p.names || [];
+    colors = [p.name_color, p.name_color2, p.name_color3];
     if (back) back.href = HUB_PLAYERS.profileUrl(id);
     if (crumbs) crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${HUB_PLAYERS.profileUrl(id)}">${esc(who)}</a><span>›</span>Personal hit list`;
     const { data } = await sb.rpc("public_hit_list", { pid: id });
