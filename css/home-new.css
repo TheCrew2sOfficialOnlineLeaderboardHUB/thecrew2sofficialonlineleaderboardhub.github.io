@@ -1090,3 +1090,49 @@ a.ti-link i{font-style:normal;font-size:22px;color:#ffcf1a}
 
 /* Helped (assisted) choice on tied records */
 .ti-help{background:#0f1113;border:1px solid #33383d;color:#fff;padding:9px 10px;font:500 14px/1.2 'Inter',sans-serif;max-width:100%}
+
+/* NEW tags: records set since your last visit (js/hub-settings.js) */
+.new-badge{position:absolute;top:6px;right:6px;z-index:4;padding:4px 7px 3px;background:#ff3c58;color:#fff;font:800 10.5px/1 'Montserrat',sans-serif;letter-spacing:.08em;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;animation:newPulse 2.4s ease-in-out infinite}
+.new-tag{display:inline-block;margin-right:8px;padding:3px 6px 2px;background:#ff3c58;color:#fff;font:800 10.5px/1 'Montserrat',sans-serif;letter-spacing:.08em;vertical-align:2px}
+@keyframes newPulse{50%{box-shadow:0 0 0 3px rgba(255,60,88,.35),0 2px 8px rgba(0,0,0,.45)}}
+@media (prefers-reduced-motion:reduce){.new-badge{animation:none}}
+/* favorites */
+a.pf-tag{text-decoration:none}
+.pf-tag.fav.xt{background:#09c83d;color:#121416}
+.ac-fav{position:relative;display:block;min-width:250px;background:#1b1e21;border:1px solid #2b2f33}
+.ac-fav select{width:100%;height:40px;padding:0 34px 0 12px;background:transparent;border:0;color:#fff;font:600 13.5px/1 'Inter',sans-serif;-webkit-appearance:none;appearance:none;cursor:pointer}
+.ac-fav select option,.ac-fav select optgroup{background:#1b1e21;color:#fff}
+.ac-fav::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid #c9ced3;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+@media (max-width:900px){.ac-fav{min-width:0;width:100%}.ac-fav select{height:46px;font-size:16px}}
+
+/* Display name colors (HUB_SETTINGS.paintName) */
+.nc-solid{color:var(--nc1)!important}
+.nc-grad{background:linear-gradient(90deg,var(--nc1),var(--nc2));-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;padding-right:.12em;margin-right:-.12em}
+/* name color editor (account page) */
+.pp-nc{display:grid;gap:10px;margin:2px 0 14px}
+.pp-nc-h{font:700 12px/1.3 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#d6dadd}
+.pp-nc-h small{display:inline;font-weight:500;text-transform:none;letter-spacing:0;color:#8b9197;margin-left:4px}
+.pp-nc-mode{display:flex;flex-wrap:wrap}
+.pp-nc-mode button{font:700 11px/1 'Montserrat',sans-serif;padding:10px 14px;background:#2b2f33;color:#a3a8ad;border:0;cursor:pointer;text-transform:uppercase}
+.pp-nc-mode button.on{background:#ffcf1a;color:#121416}
+.pp-nc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pp-nc.off .pp-nc-row{opacity:.45}
+.pp-nc:not(.grad) .pp-nc-c[data-i="2"],.pp-nc:not(.grad) .pp-nc-to,.pp-nc:not(.grad) .pp-nc-swap{display:none}
+.pp-nc-c{display:inline-flex;align-items:center;gap:0;background:#0f1113;border:1px solid #33383d}
+.pp-nc-c input[type=color]{width:44px;height:40px;padding:3px;border:0;background:transparent;cursor:pointer}
+.pp-nc-c input[type=color]::-webkit-color-swatch-wrapper{padding:0}.pp-nc-c input[type=color]::-webkit-color-swatch{border:0}
+.pp-nc-hex{width:92px;height:40px;padding:0 10px;background:transparent;border:0;border-left:1px solid #33383d;color:#fff;font:600 14px/1 'Inter',monospace;text-transform:lowercase}
+.pp-nc-hex.bad{color:#ff6b7f}
+.pp-nc-to{color:#8b9197;font-size:18px}
+.pp-nc-swap{width:40px;height:40px;background:#2b2f33;border:0;color:#fff;font-size:16px;cursor:pointer}
+.pp-nc-pv{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:12px 14px;background:#121416;border:1px dashed #33383d}
+.pp-nc-pv>span{font:600 10px/1 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b9197}
+.pp-nc-name{font:italic 700 32px/1.05 'Oswald',sans-serif;color:#fff;text-transform:uppercase;overflow-wrap:anywhere}
+.pp-nc-warn{font:600 12px/1.2 'Inter',sans-serif;font-style:normal;color:#ffb44a}
+@media (max-width:900px){.pp-nc-hex{font-size:16px;height:44px}.pp-nc-c input[type=color]{height:44px}.pp-nc-mode button{min-height:44px}}
+/* review pages: picture + name open the player's profile */
+a.cl-who-pic,span.cl-who-pic{display:block;flex:none;border-radius:50%}
+a.cl-who-pic{transition:box-shadow .15s,transform .15s}
+a.cl-who-pic:hover,a.cl-who-pic:focus-visible{box-shadow:0 0 0 3px #ffcf1a;transform:scale(1.05)}
+.cl-who b a{color:inherit;text-decoration:none}.cl-who b a:hover{text-decoration:underline}
+a.acl-pic{display:block;border-radius:50%;transition:box-shadow .15s}a.acl-pic:hover{box-shadow:0 0 0 3px #ffcf1a}

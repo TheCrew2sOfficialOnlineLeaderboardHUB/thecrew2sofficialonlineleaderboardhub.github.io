@@ -39,6 +39,7 @@
     if (bar && !slot.parentNode) bar.insertBefore(slot, bar.querySelector(".hn-social") || null);
 
     let myPicture = null;   // the player's own uploaded picture (replaces the Discord one everywhere)
+    let myColors = [null, null];   // display name color(s): one, or two for a gradient
     let myDisplay = null;   // the display name they set (replaces the Discord name in the top bar and on the account page)
     function who(user) {
       const m = (user && user.user_metadata) || {};
@@ -61,6 +62,7 @@
         slot.querySelector("button").onclick = signIn; return; }
       const u = who(user);
       slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.shown)}</span></a>`;
+      HUB_SETTINGS.paintName(slot.querySelector(".hn-me span"), myColors[0], myColors[1]);
     }
 
     /* ---------- the gear menu: Sign in, or your avatar + Account ---------- */
@@ -100,7 +102,8 @@
           profile = await loadProfile(user);
           myPicture = profile.avatar_path && typeof HUB_PLAYERS !== "undefined" ? HUB_PLAYERS.pictureUrl(profile.avatar_path) : null;
           myDisplay = profile.display_name || null;
-          if (myPicture || myDisplay) drawBar(user);
+          myColors = [profile.name_color || null, profile.name_color2 || null];
+          if (myPicture || myDisplay || myColors[0]) drawBar(user);
           HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
         } catch (e) { console.warn("Account not loaded", e); }
       }
@@ -112,7 +115,9 @@
     // for other scripts: the client, and a way to swap the picture in the top bar after an upload
     window.HUB_ACCOUNT = { sb, setPicture(url, user) { myPicture = url || null; drawBar(user); },
       // after saving a new display name: update the top bar and the name at the top of the account page
-      setDisplay(name, user) { myDisplay = name || null; drawBar(user); const h = document.querySelector("#account .pf-name, .pf-card .pf-name"); if (h) { h.textContent = who(user).shown; h.classList.toggle("fancy", /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(h.textContent)); } } };
+      setDisplay(name, user) { myDisplay = name || null; drawBar(user); const h = document.querySelector("#account .pf-name, .pf-card .pf-name"); if (h) { h.textContent = who(user).shown; h.classList.toggle("fancy", /[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(h.textContent)); } },
+      // after saving name colors: the top bar and the name at the top of the account page
+      setNameColor(c1, c2, user) { myColors = [c1 || null, c2 || null]; drawBar(user); HUB_SETTINGS.paintName(document.querySelector("#accountPage .pf-name"), c1, c2); } };
     // Supabase reports SIGNED_IN again whenever the tab comes back into view. Only redraw when the account
     // really changed (signed in, signed out, or a different account), so half-written bios, claims and tie
     // requests aren't wiped by switching tabs. Refreshing the page still starts fresh.
@@ -145,6 +150,13 @@
       const u = who(user);
       const since = new Date((profile && profile.created_at) || user.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" });
       const s = HUB_SETTINGS.get();
+      // favorite discipline / skill: one dropdown, grouped by family (HUB_SETTINGS.FAMILIES)
+      const favSelect = kind => {
+        const cur = kind === "disc" ? (s.favDisc || (s.fav ? "fam:" + s.fav : "")) : (s.favSkill || "");
+        const groups = HUB_SETTINGS.FAMILIES.filter(f => f[kind].length).map(f => `<optgroup label="${f.name}">${
+          (kind === "disc" && f.key ? [["fam:" + f.key, f.name + " (whole family)"]] : []).concat(f[kind]).map(([k, n]) => `<option value="${k}"${k === cur ? " selected" : ""}>${n}</option>`).join("")}</optgroup>`).join("");
+        return `<label class="rk-sel ac-fav"><select data-fav="${kind}" aria-label="Favorite ${kind === "disc" ? "discipline" : "skill"}"><option value="">None</option>${groups}</select></label>`;
+      };
       const seg = (key, opts) => `<div class="pf-seg" data-key="${key}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${s[key] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
       page.innerHTML = `
         <div class="pf-card">
@@ -172,7 +184,9 @@
               <div class="pf-set"><span>Homepage animations<small>Moving stripes, flag, Live Xtrem lines and video</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Homepage animations"></button></div>
               <div class="pf-set"><span>Discord alerts<small>Your bot DMs you when someone beats one of your verified records</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
               <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
-              <div class="pf-set"><span>Favorite discipline<small>Shown first on the homepage</small></span>${seg("fav", [["", "None"], ["street-race", "Street Racing"], ["offroad", "Offroad"], ["freestyle", "Freestyle"], ["pro-racing", "Pro Racing"]])}</div>
+              <div class="pf-set"><span>New record markers<small>A NEW tag on records set since your last visit, on leaderboards, event lists and latest world records</small></span><button type="button" class="pf-tg${s.newMarks !== false ? " on" : ""}" data-key="newMarks" aria-pressed="${s.newMarks !== false}" aria-label="New record markers"></button></div>
+              <div class="pf-set"><span>Favorite discipline<small>Shown on your public profile; its family goes first on the homepage</small></span>${favSelect("disc")}</div>
+              <div class="pf-set"><span>Favorite skill<small>Shown on your public profile</small></span>${favSelect("skill")}</div>
             </div></div>
           </section>
           <aside class="ac-pane" data-pane="account">
@@ -186,6 +200,7 @@
           </aside>
         </div>`;
 
+      HUB_SETTINGS.paintName(page.querySelector(".pf-name"), myColors[0], myColors[1]);
       // phones: one section at a time (css/mobile.css). Claim links open Records; the last tab is remembered.
       const tabs = page.querySelector(".ac-tabs");
       const showPane = (k, scroll) => {
@@ -228,6 +243,12 @@
         const b = e.target.closest("button"); if (!b) return;
         g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
         save({ ...HUB_SETTINGS.get(), [g.dataset.key]: b.dataset.v });
+      }));
+      page.querySelectorAll("[data-fav]").forEach(sel => sel.addEventListener("change", () => {
+        const v = sel.value, next = { ...HUB_SETTINGS.get() };
+        if (sel.dataset.fav === "skill") next.favSkill = v;
+        else { const i = HUB_SETTINGS.favInfo(v, "disc"); next.favDisc = v; next.fav = i && i.family.key ? i.family.key : ""; }
+        save(next);
       }));
       page.querySelectorAll(".pf-tg").forEach(tg => tg.addEventListener("click", () => {
         const on = !tg.classList.contains("on");

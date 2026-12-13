@@ -306,6 +306,15 @@ const HUB_CLAIMS = (function () {
     }
   };
 
+  /* Review pages: the player's picture and name open their public profile. Only players with a verified
+     name have one, so for anyone else (e.g. a first claim that's still waiting) they stay plain. */
+  const canLink = (c, rows) => !!c.user_id && rows.some(x => x.user_id === c.user_id && x.status === "approved");
+  const whoPic = (c, link) => {
+    const img = c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((c.discord_name || "?").slice(0, 2).toUpperCase())}</i>`;
+    return link && c.user_id ? `<a class="cl-who-pic" href="${P.profileUrl(c.user_id)}" title="Open ${esc(c.discord_name || "their")} profile">${img}</a>` : `<span class="cl-who-pic" title="No public profile yet (no verified name)">${img}</span>`;
+  };
+  const whoName = (c, link) => link && c.user_id ? `<a href="${P.profileUrl(c.user_id)}">${esc(c.discord_name || "Unknown")}</a>` : esc(c.discord_name || "Unknown");
+
   function mountAdmin(el, { sb, user, signIn }, kind = el.dataset.kind || "claims") {
     const K = KINDS[kind];
     if (kind === "my-ties") {                                // tied-records.html: the player's own page
@@ -354,8 +363,8 @@ const HUB_CLAIMS = (function () {
           return `
           <div class="cl-card s-${c.status}" data-id="${c.id}">
             <div class="cl-who">
-              ${c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((c.discord_name || "?").slice(0, 2).toUpperCase())}</i>`}
-              <div><b>${esc(c.discord_name || "Unknown")}</b><small>${c.discord_handle ? "@" + esc(c.discord_handle) + " · " : ""}sent ${day(c.created_at)}</small></div>
+              ${whoPic(c, (kind === "ties" || canLink(c, rows)))}
+              <div><b>${whoName(c, (kind === "ties" || canLink(c, rows)))}</b><small>${c.discord_handle ? "@" + esc(c.discord_handle) + " · " : ""}sent ${day(c.created_at)}</small></div>
               <span class="cl-st">${lab(c.status)}</span>
             </div>
             ${K.body(c, other)}
@@ -777,7 +786,7 @@ const HUB_CLAIMS = (function () {
           const waiting = [a.claims_waiting ? `<a class="acl-wait" href="admin.html">${plural(a.claims_waiting, "claim", "claims")} waiting</a>` : "",
                            a.ties_waiting ? `<a class="acl-wait" href="ties.html">${plural(a.ties_waiting, "tie", "ties")} waiting</a>` : ""].join("");
           return `<div class="acl-r">
-            <span class="acl-pic">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(name.slice(0, 1).toUpperCase())}</i>`}</span>
+            ${(inner => a.names.length ? `<a class="acl-pic" href="${P.profileUrl(a.id)}" title="Open profile">${inner}</a>` : `<span class="acl-pic">${inner}</span>`)(pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(name.slice(0, 1).toUpperCase())}</i>`)}
             <span class="acl-who"><b>${a.names.length ? `<a href="${P.profileUrl(a.id)}">${esc(name)}</a>` : esc(name)}${a.is_admin ? `<em class="acl-cm">Community Manager</em>` : ""}</b>
               <small>${a.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(a.location) + " " : ""}${a.discord_handle ? "@" + esc(String(a.discord_handle).replace(/#0$/, "")) : "Discord"}${a.display_name && a.discord_name && a.display_name !== a.discord_name ? " · " + esc(a.discord_name) : ""}</small></span>
             <span class="acl-names">${a.names.length ? a.names.map((n, i) => `<span class="${i ? "" : "main"}">${esc(n)}${i ? "" : ` <b class="rk-v" title="Verified">✓</b>`}</span>`).join("") : `<span class="acl-none">No verified name</span>`}${waiting}</span>
@@ -817,8 +826,8 @@ const HUB_CLAIMS = (function () {
         return `
         <div class="cl-card s-pending" data-id="${t.id}">
           <div class="cl-who">
-            ${t.avatar_url ? `<img src="${esc(t.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((t.discord_name || "?").slice(0, 2).toUpperCase())}</i>`}
-            <div><b>${esc(t.discord_name || "Unknown")}</b><small>${t.discord_handle ? "@" + esc(t.discord_handle) + " · " : ""}asked ${day(t.edit_at)}</small></div>
+            ${whoPic(t, true)}
+            <div><b>${whoName(t, true)}</b><small>${t.discord_handle ? "@" + esc(t.discord_handle) + " · " : ""}asked ${day(t.edit_at)}</small></div>
             <span class="cl-st">Edit</span>
           </div>
           <div class="cl-claim">Change to <a href="race.html?race=${encodeURIComponent(t.race_slug)}">${esc(t.race_label)}</a> as <b>${esc(t.player_name)}</b></div>
@@ -836,8 +845,8 @@ const HUB_CLAIMS = (function () {
           return `
           <div class="cl-card ${pending ? "s-pending" : r.every(t => t.status === "approved") ? "s-approved" : "s-rejected"}" data-req="${esc(c.request_id || "row-" + c.id)}">
             <div class="cl-who">
-              ${c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<i>${esc((c.discord_name || "?").slice(0, 2).toUpperCase())}</i>`}
-              <div><b>${esc(c.discord_name || "Unknown")}</b><small>${c.discord_handle ? "@" + esc(c.discord_handle) + " · " : ""}sent ${day(c.created_at)}</small></div>
+              ${whoPic(c, true)}
+              <div><b>${whoName(c, true)}</b><small>${c.discord_handle ? "@" + esc(c.discord_handle) + " · " : ""}sent ${day(c.created_at)}</small></div>
               <span class="cl-st">${pending ? plural(pending, "waiting", "waiting") : "Done"}</span>
             </div>
             <div class="cl-claim">${plural(r.length, "tied record", "tied records")} as <b>${esc(c.player_name)}</b></div>
@@ -983,6 +992,15 @@ const HUB_CLAIMS = (function () {
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
+          <div class="pp-nc"><span class="pp-nc-h">Name color <small>how your display name looks on your profile and in the top bar · pick a color or type a hex code</small></span>
+            <div class="pp-nc-mode" role="radiogroup" aria-label="Name color">${[["", "Default"], ["solid", "One color"], ["grad", "Gradient"]].map(([v, l]) =>
+              `<button type="button" role="radio" data-m="${v}">${l}</button>`).join("")}</div>
+            <div class="pp-nc-row">
+              ${[1, 2].map(i => `<span class="pp-nc-c" data-i="${i}"><input type="color" aria-label="${i === 1 ? "First" : "Second"} color"><input type="text" class="pp-nc-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${i === 1 ? "First" : "Second"} color hex code" placeholder="#ffcf1a"></span>`).join(`<span class="pp-nc-to" aria-hidden="true">→</span>`)}
+              <button type="button" class="pp-nc-swap" title="Swap the two colors" aria-label="Swap the two colors">⇄</button>
+            </div>
+            <div class="pp-nc-pv"><span>Preview</span><b class="pp-nc-name"></b><em class="pp-nc-warn" hidden>Hard to read on the dark background</em></div>
+          </div>
           <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
             <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
             <span class="loc-cb"><input class="loc-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Location" autocomplete="off" spellcheck="false"
@@ -1001,6 +1019,7 @@ const HUB_CLAIMS = (function () {
       </div>`;
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
     wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
+    const nc = nameColorEditor(f.querySelector(".pp-nc"), p, () => f.elements.display.value.trim() || p.discord_name || "Player");
     if (f.querySelector(".loc-cb")) locationPicker(f.querySelector(".loc-cb"), code => {
       f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(code) : "";
     });
@@ -1024,7 +1043,13 @@ const HUB_CLAIMS = (function () {
       const location = f.elements.location ? f.elements.location.value || null : undefined;
       const changes = { display_name: display || null, bio: bio || null, youtube: yt || null, twitch: tw || null, ...socials, updated_at: new Date().toISOString() };
       if (location !== undefined && location !== (p.location || null)) changes.location = location;
+      const col = nc.value();
+      if (col.bad) { msg.textContent = "Name colors need a hex code like #ff3c58."; btn.disabled = false; return; }
+      const colorChanged = col.c1 !== (p.name_color || null) || col.c2 !== (p.name_color2 || null);
+      if (colorChanged) { changes.name_color = col.c1; changes.name_color2 = col.c2; }   // only sent when changed
       const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
+      if (error && colorChanged && /name_color/i.test(error.message || "")) { msg.textContent = "Name colors aren't switched on yet (Supabase name colors update needed)."; btn.disabled = false; return; }
+      if (!error && colorChanged) { p.name_color = col.c1; p.name_color2 = col.c2; if (window.HUB_ACCOUNT && window.HUB_ACCOUNT.setNameColor) window.HUB_ACCOUNT.setNameColor(col.c1, col.c2, user); }
       if (!error && "location" in changes) {
         p.location = location; if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.forget();
         const line = document.querySelector(".ac-loc"); if (line && window.HUB_LOCLINE) line.innerHTML = window.HUB_LOCLINE(location);   // the flag under your name at the top
@@ -1037,6 +1062,49 @@ const HUB_CLAIMS = (function () {
       if (!error && !display) f.elements.display.value = p.discord_name || "";   // empty = back to the Discord name
       if (!error && window.HUB_ACCOUNT && window.HUB_ACCOUNT.setDisplay) { p.display_name = display || null; window.HUB_ACCOUNT.setDisplay(display || null, user); }
     });
+  }
+
+  /* ================= Name color (account page) =================
+     Default (white), one color, or a gradient between two. Each color has a color picker and a hex box
+     that stay in step; the preview shows the name as it will look. */
+  function nameColorEditor(box, p, nameNow) {
+    const HEX = /^#?[0-9a-f]{6}$/i, norm = v => { v = String(v || "").trim().toLowerCase(); if (/^[0-9a-f]{6}$/.test(v)) v = "#" + v; return /^#[0-9a-f]{6}$/.test(v) ? v : null; };
+    const picks = [...box.querySelectorAll(".pp-nc-c")], pv = box.querySelector(".pp-nc-name"), warn = box.querySelector(".pp-nc-warn");
+    let mode = p.name_color ? (p.name_color2 ? "grad" : "solid") : "";
+    const cols = [p.name_color || "#ffcf1a", p.name_color2 || "#ff3c58"];
+    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+    function draw() {
+      box.querySelectorAll(".pp-nc-mode button").forEach(b => { const on = b.dataset.m === mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+      box.classList.toggle("off", !mode); box.classList.toggle("grad", mode === "grad");
+      picks.forEach((pk, i) => {
+        const [color, hex] = pk.querySelectorAll("input");
+        if (document.activeElement !== hex) hex.value = cols[i];
+        color.value = norm(cols[i]) || "#ffffff";
+        hex.classList.toggle("bad", !norm(cols[i]));
+      });
+      pv.textContent = nameNow();
+      const c1 = norm(cols[0]), c2 = norm(cols[1]);
+      if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.paintName(pv, mode ? c1 : null, mode === "grad" ? c2 : null);
+      warn.hidden = !mode || ![c1, mode === "grad" ? c2 : null].some(c => c && lum(c) < .05);
+    }
+    box.querySelector(".pp-nc-mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; draw(); } });
+    picks.forEach((pk, i) => {
+      const [color, hex] = pk.querySelectorAll("input");
+      color.addEventListener("input", () => { cols[i] = color.value; if (!mode) mode = "solid"; draw(); });
+      hex.addEventListener("input", () => { cols[i] = hex.value.trim(); if (norm(cols[i]) && !mode) mode = "solid"; draw(); });
+      hex.addEventListener("blur", () => { const n = norm(hex.value); if (n) { cols[i] = n; draw(); } });
+    });
+    box.querySelector(".pp-nc-swap").addEventListener("click", () => { cols.reverse(); draw(); });
+    const disp = box.closest("form").elements.display; if (disp) disp.addEventListener("input", draw);
+    draw();
+    return {
+      value() {
+        if (!mode) return { c1: null, c2: null };
+        const c1 = norm(cols[0]), c2 = mode === "grad" ? norm(cols[1]) : null;
+        if (!c1 || (mode === "grad" && !c2)) return { bad: true };
+        return { c1, c2 };
+      }
+    };
   }
 
   /* ================= Profile picture (account page) =================

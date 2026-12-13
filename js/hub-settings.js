@@ -3,11 +3,37 @@
    the next page load can use them straight away, even before the account has loaded. */
 const HUB_SETTINGS = (function () {
   const KEY = "hub-settings";
-  const DEFAULTS = { units: "both", anim: true, fav: "", alerts: true, sfx: true };   // sfx: menu sounds (js/sounds.js)   // alerts: Discord DM when a verified record is beaten   // units: "both" | "imperial" | "metric"
+  const DEFAULTS = { units: "both", anim: true, fav: "", favDisc: "", favSkill: "", newMarks: true, alerts: true, sfx: true };   // fav: family shown first on the homepage (follows favDisc) · newMarks: NEW tags on records set since your last visit   // sfx: menu sounds (js/sounds.js)   // alerts: Discord DM when a verified record is beaten   // units: "both" | "imperial" | "metric"
   let s = { ...DEFAULTS };
   const clean = o => { o = { ...DEFAULTS, ...(o || {}) }; delete o.speed; delete o.distance;
     if (!["both", "imperial", "metric"].includes(o.units)) o.units = "both"; return o; };
   try { s = clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+
+  /* Favorite discipline / skill choices, by family (Settings and public profiles). [key, name] */
+  const FAMILIES = [
+    { key: "street-race", name: "Street Racing", cls: "st", page: "street-race.html",
+      disc: [["street-race", "Street Race"], ["drift", "Drift"], ["drag-race", "Drag Race"], ["hypercar", "Hypercar"]],
+      skill: [["speedtrap", "Speedtraps"], ["street-escape", "Street Racing Escapes"], ["street-mad-skills", "Street Mad Skills"]] },
+    { key: "offroad", name: "Offroad", cls: "of", page: "offroad.html",
+      disc: [["rally-raid", "Rally Raid"], ["motocross", "Motocross"], ["rally-cross", "Rally Cross"], ["hovercraft", "Hovercraft"]],
+      skill: [["offroad-escape", "Offroad Escapes"], ["offroad-slalom", "Offroad Slaloms"], ["offroad-mad-skills", "Offroad Mad Skills"]] },
+    { key: "freestyle", name: "Freestyle", cls: "fs", page: "freestyle.html",
+      disc: [["aerobatics", "Aerobatics"], ["demolition-derby", "Demolition Derby"], ["jetsprint", "Jetsprint"], ["monster-truck", "Monster Truck"]],
+      skill: [["aerobatics-skill", "Aerobatics Skills"], ["buoy-smashing", "Buoy Smashing"], ["low-altitude", "Low Altitude"], ["freestyle-mad-skills", "Freestyle Mad Skills"]] },
+    { key: "pro-racing", name: "Pro Racing", cls: "pr", page: "pro-racing.html",
+      disc: [["power-boat", "Power Boat"], ["touring-car", "Touring Car"], ["air-race", "Air Race"], ["alpha-gp", "Alpha Grand Prix"]],
+      skill: [["pro-racing-escape", "Pro Racing Escapes"], ["pro-racing-slalom", "Pro Racing Slaloms"], ["pro-racing-mad-skills", "Pro Racing Mad Skills"]] },
+    { key: "", name: "Other", cls: "xt", page: "live-xtrem-events.html", disc: [["live-xtrem", "Live Xtrem"]], skill: [] }];
+  /* "hypercar" -> { name: "Hypercar", family, page }; old settings only had a family ("fam:offroad" or "offroad") */
+  function favInfo(v, kind) {
+    if (!v) return null;
+    if (/^fam:/.test(v) || (kind === "disc" && !FAMILIES.some(f => f.disc.some(d => d[0] === v)))) {
+      const f = FAMILIES.find(f => f.key && f.key === v.replace(/^fam:/, ""));
+      return f ? { name: f.name, family: f, page: f.page } : null;
+    }
+    for (const f of FAMILIES) { const d = (kind === "skill" ? f.skill : f.disc).find(x => x[0] === v); if (d) return { name: d[1], family: f, page: d[0] + "-events.html" }; }
+    return null;
+  }
 
   function apply() {
     const html = document.documentElement;
@@ -28,8 +54,100 @@ const HUB_SETTINGS = (function () {
   document.addEventListener("DOMContentLoaded", () => { favFirst(); stillVideo(); });
   document.addEventListener("hub:page", () => { favFirst(); stillVideo(); });   // page swapped in by js/softnav.js
 
+  /* ---------- "New since your last visit" ----------
+     Your last visit = the last time a page of the hub was open before this browser session began. Records
+     in the latest world records list (data/recent-records.json) set after that get a NEW tag wherever they
+     show: event panels, discipline tiles, homepage cards, the leaderboard and latest world records.
+     The first visit ever has nothing marked. */
+  const NEW = (function () {
+    const LS = "hub-last-seen", SS = "hub-since";
+    let since = Date.now();
+    try {
+      since = +sessionStorage.getItem(SS) || 0;
+      if (!since) { since = +localStorage.getItem(LS) || Date.now(); sessionStorage.setItem(SS, String(since)); }
+    } catch (e) {}
+    const touch = () => { try { localStorage.setItem(LS, String(Date.now())); } catch (e) {} };
+    touch();
+    addEventListener("pagehide", touch); document.addEventListener("visibilitychange", touch);
+    let recentP = null;
+    const recent = () => recentP || (recentP = fetch("data/recent-records.json?t=" + Math.floor(Date.now() / 300000))
+      .then(r => r.ok ? r.json() : {}).then(d => d.records || []).catch(() => []));
+    // race slug -> time of its newest new record
+    async function newRaces() {
+      const m = new Map();
+      if (s.newMarks === false || typeof RACES === "undefined") return m;
+      (await recent()).forEach(r => {
+        const t = Date.parse(r.at); if (!(t > since)) return;
+        const race = RACES.find(x => x.slug === r.slug || x.oldSlug === r.slug);
+        if (race) m.set(race.slug, Math.max(m.get(race.slug) || 0, t));
+      });
+      return m;
+    }
+    const pageOf = h => { try { const u = new URL(h, location.href); return { file: u.pathname.split("/").pop() || "index.html", race: u.searchParams.get("race") }; } catch (e) { return {}; } };
+    const badge = (el, text) => {
+      if (el.querySelector(":scope > .new-badge")) return;
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      const b = document.createElement("span"); b.className = "new-badge"; b.textContent = text; el.appendChild(b);
+    };
+    let busy = false;
+    async function decorate() {
+      if (busy || s.newMarks === false || typeof DISCIPLINES === "undefined") return;
+      busy = true;
+      try {
+        const m = await newRaces();
+        if (!m.size) return;
+        const byPage = new Map();   // events page / family page -> how many new records
+        m.forEach((t, slug) => {
+          const r = RACES.find(x => x.slug === slug), D = DISCIPLINES[r.discipline] || {};
+          const add = f => f && byPage.set(f, (byPage.get(f) || 0) + 1);
+          add(D.eventsPage);
+          const fam = FAMILIES.find(f => f.disc.concat(f.skill).some(x => x[0] === r.discipline));
+          if (fam && fam.page !== D.eventsPage) add(fam.page);
+        });
+        document.querySelectorAll("a.race-tile, a.tile, .d-cards a, a.d-card, a.d-tile, a.bn-s").forEach(a => {
+          const { file, race } = pageOf(a.getAttribute("href") || "");
+          if (race) { const r = RACES.find(x => x.slug === race || x.oldSlug === race); if (r && m.has(r.slug)) badge(a, "NEW"); }
+          else if (byPage.has(file)) badge(a, byPage.get(file) + " NEW");
+        });
+        document.querySelectorAll(".rr-card[data-key], .rr-panel[data-key], .rr-hero[data-key], .rr-mini[data-key]").forEach(c => { const at = c.dataset.key.split("|")[1]; if (Date.parse(at) > since) badge(c, "NEW"); });
+        const here = pageOf(location.href);
+        if (here.file === "race.html") {
+          const r = RACES.find(x => x.slug === here.race || x.oldSlug === here.race);
+          const rec = document.querySelector(".lb-records .lb-rec");
+          if (r && m.has(r.slug) && rec && !rec.querySelector(".new-tag")) rec.insertAdjacentHTML("afterbegin", `<span class="new-tag" title="Set since your last visit">NEW</span>`);
+        }
+      } finally { busy = false; }
+    }
+    // pages draw their panels after loading, so look again whenever something is added (a little later)
+    let t = 0, obs = null, stopT = 0;
+    const soon = () => { if (!t) t = setTimeout(() => { t = 0; decorate(); }, 300); };
+    const watch = () => {
+      if (obs) obs.disconnect();
+      obs = new MutationObserver(soon);
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+      clearTimeout(stopT); stopT = setTimeout(() => obs && obs.disconnect(), 20000);   // pages are drawn by then
+      soon();
+    };
+    document.addEventListener("DOMContentLoaded", watch);
+    document.addEventListener("hub:page", watch);
+    if (document.readyState !== "loading") watch();
+    return { since: () => since, newRaces, isNew: at => s.newMarks !== false && Date.parse(at) > since };
+  })();
+
+  /* Display name colors: one color, or a gradient between two (hex codes from the account's public profile) */
+  const HEX = /^#[0-9a-f]{6}$/i;
+  function paintName(el, c1, c2) {
+    if (!el) return;
+    el.classList.remove("nc-solid", "nc-grad");
+    el.style.removeProperty("--nc1"); el.style.removeProperty("--nc2");
+    if (!HEX.test(c1 || "")) return;
+    el.style.setProperty("--nc1", c1);
+    if (HEX.test(c2 || "")) { el.style.setProperty("--nc2", c2); el.classList.add("nc-grad"); }
+    else el.classList.add("nc-solid");
+  }
+
   return {
-    DEFAULTS,
+    DEFAULTS, FAMILIES, favInfo, NEW, paintName,
     get: () => ({ ...s }),
     /* Replace settings (from the account or the settings form). reload: re-draw pages that depend on them. */
     set(next, { reload = false } = {}) {

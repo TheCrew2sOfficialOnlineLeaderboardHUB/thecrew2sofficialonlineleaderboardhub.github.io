@@ -5,6 +5,13 @@
   if (!el) return;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const P = HUB_PLAYERS;
+  // favorite discipline (or just a family, from before) and favorite skill, as tags that open their events
+  function favTags(p) {
+    if (typeof HUB_SETTINGS === "undefined") return "";
+    const d = HUB_SETTINGS.favInfo(p.fav_disc || (p.fav ? "fam:" + p.fav : ""), "disc"), k = HUB_SETTINGS.favInfo(p.fav_skill, "skill");
+    const tag = (i, label) => i ? `<a class="pf-tag fav ${i.family.cls}" href="${i.page}">${label}: ${esc(i.name)}</a>` : "";
+    return tag(d, "Favorite discipline") + tag(k, "Favorite skill");
+  }
   const FAV = { "street-race": ["Street Racing", "st"], offroad: ["Offroad", "of"], freestyle: ["Freestyle", "fs"], "pro-racing": ["Pro Racing", "pr"] };
   const id = new URLSearchParams(location.search).get("id");
   const notFound = () => { el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
@@ -82,7 +89,7 @@
         <div class="pf-av">${P.avatarFor(p) ? `<img src="${esc(P.avatarFor(p))}" alt="" referrerpolicy="no-referrer">` : esc((p.discord_name || "?").slice(0, 2).toUpperCase())}</div>
         <div><h1 class="pf-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(shown) ? " fancy" : ""}">${esc(shown)}</h1>
           <div class="pf-sub">${p.location && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(p.location) ? `${HUB_FLAGS.html(p.location)} ${esc(HUB_FLAGS.name(p.location))} · ` : ""}Member since ${esc(since)}</div>
-          <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${p.is_cm ? `<span class="pf-tag a">Community Manager</span>` : ""}${fav ? `<span class="pf-tag fav ${fav[1]}">Favorite: ${fav[0]}</span>` : ""}</div>
+          <div class="pf-tags"><span class="pf-tag v">✓ Verified player</span>${p.is_cm ? `<span class="pf-tag a">Community Manager</span>` : ""}${favTags(p)}</div>
           <div class="hb-row" id="ppBadges" hidden></div>
           ${p.bio ? `<p class="pp-bio">${esc(p.bio)}</p>` : ""}</div>
         <div class="pf-btns">
@@ -100,6 +107,7 @@
       ${sections.map(([n, list]) => `
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
         <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
+    if (typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(el.querySelector(".pf-name"), p.name_color, p.name_color2);
     adminPictureButton(p);
     if (typeof HUB_ACHIEVE !== "undefined") HUB_ACHIEVE.mountBadges(el.querySelector("#ppBadges"), p.names || []);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });
