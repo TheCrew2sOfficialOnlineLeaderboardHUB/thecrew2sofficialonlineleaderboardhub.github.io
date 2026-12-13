@@ -167,5 +167,46 @@ const HUB_PLAYERS = (function () {
     }).catch(() => "");
   }
 
-  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl };
+
+  /* Profile backgrounds (profile page and personal hit list): the default dark page, a discipline look, or the
+     player's own picture. applyBg paints the page's main area; the account page uses BACKGROUNDS for its picker. */
+  const BACKGROUNDS = [
+    { id: "", name: "Default" },
+    { id: "animated", name: "Default 2 · animated" },
+    { id: "street", name: "Street Racing", dc: "#ffdb19" },
+    { id: "offroad", name: "Offroad", dc: "#ff7300" },
+    { id: "freestyle", name: "Freestyle", dc: "#fc1158" },
+    { id: "pro-racing", name: "Pro Racing", dc: "#00edff" },
+    { id: "live-xtrem", name: "Live Xtrem", dc: "#09c83d" },
+    { id: "custom", name: "Your own picture" }];
+  function applyBg(p, main) {
+    main = main || document.querySelector("main.dp-main");
+    if (!main) return;
+    const was = main.dataset.pbg;
+    if (was === undefined) main.dataset.wasDark = main.classList.contains("dark") ? "1" : "";
+    main.classList.remove("pbg", "pbg-light", "pbg-custom", ...BACKGROUNDS.map(b => "pbg-" + b.id));
+    main.querySelectorAll(":scope > .pbg-img").forEach(n => n.remove());
+    main.style.removeProperty("--dc"); main.style.removeProperty("--dt");
+    if (main.dataset.wasDark) main.classList.add("dark");
+    let id = p && p.bg_style || "";
+    if (id === "custom" && !(p.bg_path && cfg.url)) id = "";
+    const b = BACKGROUNDS.find(x => x.id === id);
+    main.dataset.pbg = b ? id : "";
+    // the default backgrounds: the homepage stripes, still (Default) or moving (Default 2); js/stripes-live.js draws them
+    main.dataset.bgMode = !b || !id ? "still" : id === "animated" ? "moving" : "off";
+    if (window.HUB_BG_STRIPES) window.HUB_BG_STRIPES();
+    if (!b || !id || id === "animated") return;
+    main.classList.add("pbg", "pbg-" + id);
+    if (id === "custom") {
+      const layer = document.createElement("div");
+      layer.className = "pbg-img"; layer.setAttribute("aria-hidden", "true");
+      layer.style.backgroundImage = `url("${pictureUrl(p.bg_path).replace(/"/g, "%22")}")`;
+      main.prepend(layer);
+      return;
+    }
+    main.style.setProperty("--dc", b.dc);
+    main.classList.remove("dark"); main.classList.add("pbg-light"); main.style.setProperty("--dt", "#141414");
+  }
+
+  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg };
 })();

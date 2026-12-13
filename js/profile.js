@@ -14,7 +14,7 @@
   }
   const FAV = { "street-race": ["Street Racing", "st"], offroad: ["Offroad", "of"], freestyle: ["Freestyle", "fs"], "pro-racing": ["Pro Racing", "pr"] };
   const id = new URLSearchParams(location.search).get("id");
-  const notFound = () => { el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
+  const notFound = () => { P.applyBg(null); el.innerHTML = `<div class="ac-box"><h2>Player not found</h2><p>Only verified players have a public profile. Try the search bar to find someone.</p></div>`; };
 
   /* Personal hit list: everyone sees it when it's public; the player always sees their own (and can switch it) */
   async function mountStars(p) {
@@ -58,8 +58,32 @@
     };
   }
 
+  /* Admin only: take down a custom background (the page goes back to the default) */
+  async function adminBgButton(p) {
+    if (p.bg_style !== "custom" || !p.bg_path) return;
+    for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
+    if (!window.HUB_ACCOUNT) return;
+    const sb = HUB_ACCOUNT.sb;
+    const { data: isAdmin } = await sb.rpc("is_admin").catch(() => ({ data: false }));
+    if (!isAdmin) return;
+    const card = el.querySelector(".pf-card");
+    if (!card) return;
+    card.insertAdjacentHTML("afterend", `<button type="button" class="pp-takedown pp-bg-takedown">Remove background</button>`);
+    const b = el.querySelector(".pp-bg-takedown");
+    b.onclick = async () => {
+      if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Click again to remove the background"; return; }
+      b.disabled = true;
+      const { data: old, error } = await sb.rpc("admin_clear_bg", { pid: p.id });
+      if (error) { b.textContent = "Couldn't remove it"; return; }
+      if (old) await sb.storage.from("avatars").remove([old]).catch(() => {});
+      P.applyBg({});
+      b.textContent = "Background removed ✓";
+    };
+  }
+
   P.profile(id).then(async p => {
     if (!p) return notFound();
+    P.applyBg(p);   // the player's chosen background
     const shown = p.display_name || p.discord_name || (p.names && p.names[0]) || "Player";   // the player's own display name wins
     document.title = `${shown} | The Crew 2's Official Online Leaderboard HUB`;
     const crumb = document.querySelector(".crumbs .here"); if (crumb) crumb.textContent = shown;
@@ -129,6 +153,7 @@
         <div class="pf-box pp-names">${list.length ? groups(list) : `<p class="cl-dim">No places on the leaderboards right now.</p>`}</div>`).join("")}`;
     if (typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(el.querySelector(".pf-name"), p.name_color, p.name_color2, p.name_color3);
     adminPictureButton(p);
+    adminBgButton(p);
     mountStars(p);
     if (typeof HUB_ACHIEVE !== "undefined") HUB_ACHIEVE.mountBadges(el.querySelector("#ppBadges"), p.names || []);
   }).catch(e => { console.warn(e); el.innerHTML = `<div class="ac-box"><h2>Couldn't load this profile</h2><p>Refresh the page to try again.</p></div>`; });

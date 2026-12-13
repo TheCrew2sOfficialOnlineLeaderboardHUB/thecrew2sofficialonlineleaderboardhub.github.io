@@ -1267,3 +1267,39 @@ html.still #hlTitle .hl-name.nc-grad{animation:none}
 /* homepage family cards: a small, quiet "!" inside the corner (not the floating tag) */
 .new-badge.bang.subtle{top:10px;left:10px;min-width:0;width:20px;height:20px;padding:0;border-radius:50%;clip-path:none;filter:none;font-size:12px;line-height:20px;text-align:center;display:block;opacity:.92;box-shadow:0 0 0 2px rgba(18,20,22,.35)}
 .d-card:has(> .new-badge.subtle){overflow:hidden}
+
+/* ---------- Profile backgrounds (profile page + personal hit list) ---------- */
+.dp-main.pbg > .bg { display: none; }
+.dp-main.pbg-light #profilePage .pf-h h2, .dp-main.pbg-light .pp-count, .dp-main.pbg-light .hp-note { color: #141414; }
+.dp-main.pbg-light .hp-info { background: rgba(20,22,24,.92); padding: 8px 10px; }
+.dp-main.pbg-light .hs-vis { box-shadow: 0 0 0 2px #141414; }
+.dp-main.pbg-light #hlTitle .hl-name { filter: drop-shadow(2px 2px 0 #141414) drop-shadow(-1px -1px 0 #141414) drop-shadow(1px -1px 0 #141414) drop-shadow(-1px 1px 0 #141414); }
+.dp-main.pbg-light #profilePage .pf-h a { color: #141414; }
+.dp-main.pbg-light .pf-card, .dp-main.pbg-light .pp-stats div, .dp-main.pbg-light .pf-box, .dp-main.pbg-light .ac-box { box-shadow: 0 12px 28px rgba(0,0,0,.22); }
+main.dp-main > div.pbg-img { position: absolute; left: 0; right: 0; top: 0; height: max(100vh, 760px); z-index: 0; pointer-events: none;
+  background: #15181b center top / cover no-repeat; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+main.dp-main > div.pbg-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,13,15,.3), rgba(12,13,15,.62)); }
+
+/* account page: background picker */
+.pp-bg { display: grid; gap: 10px; padding: 4px 0 18px; }
+.pp-bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.pp-bg-sw { display: grid; gap: 6px; padding: 6px; background: #22262a; border: 2px solid transparent; color: #c9ced3; font: 600 12px/1.2 'Inter', sans-serif; text-align: left; cursor: pointer; }
+.pp-bg-sw:hover { border-color: #4a5056; color: #fff; }
+.pp-bg-sw.on { border-color: #ffcf1a; color: #fff; }
+.pp-bg-sw:focus-visible { outline: 2px solid #5865f2; outline-offset: 2px; }
+.pp-bg-th { display: block; aspect-ratio: 16 / 9; background: var(--t, #15181b); position: relative; overflow: hidden; background-size: cover; background-position: center; }
+.pp-bg-th::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-58deg, transparent 0 22px, rgba(0,0,0,.08) 22px 24px, transparent 24px 36px, rgba(255,255,255,.18) 36px 37px); }
+.pbgt-default { --t: #15181b; }
+.pbgt-default::before { background: repeating-linear-gradient(-58deg, transparent 0 14px, #ffcf1a 14px 16px, transparent 16px 26px, #fb841d 26px 28px, transparent 28px 38px, #fd2375 38px 40px, transparent 40px 50px, #29cbf2 50px 52px, transparent 52px 80px) !important; opacity: .55; }
+.pbgt-animated { --t: #101214; }
+.pbgt-animated::before { background: repeating-linear-gradient(-58deg, transparent 0 14px, #ffcf1a 14px 16px, transparent 16px 26px, #fb841d 26px 28px, transparent 28px 38px, #fd2375 38px 40px, transparent 40px 50px, #29cbf2 50px 52px, transparent 52px 80px) !important;
+  background-size: 200px 200px !important; opacity: .7; animation: pbgtMove 3s linear infinite; }
+@keyframes pbgtMove { to { background-position: 200px 0; } }
+html.still .pbgt-animated::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pbgt-animated::before { animation: none; } }
+.pbgt-street { --t: #ffdb19; } .pbgt-offroad { --t: #ff7300; } .pbgt-freestyle { --t: #fc1158; } .pbgt-pro-racing { --t: #00edff; }
+.pbgt-live-xtrem { --t: #09c83d; }
+.pbgt-custom { --t: #1b1e21; border: 1px dashed #4a5056; }
+.pbgt-custom::before { content: "+"; background: none !important; display: grid; place-items: center; color: #7d848b; font: 300 28px/1 'Inter', sans-serif; }
+.pbgt-custom.has { border: 0; }
+.pbgt-custom.has::before { content: ""; }

@@ -29,7 +29,7 @@ function liveStripes(cv, o) {
     onPass: null, passX: () => null   // optional: called when a stripe's tip crosses x = passX()
   }, o);
   const box = cv.parentElement, ctx = cv.getContext("2d");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = o.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rad = o.angle * Math.PI / 180, ux = Math.cos(rad), uy = -Math.sin(rad);
   let W = 0, H = 0, lines = [], seed = o.seed;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -75,12 +75,27 @@ function liveStripes(cv, o) {
   }
   size();
   if (still) frame(0); else runWhenVisible(box, o.fps || 30, frame);
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
+  let rt; const later = () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (still) frame(0); }, 150); };
+  addEventListener("resize", later);
+  if (o.fit && "ResizeObserver" in window) { let lastH = box.clientHeight; new ResizeObserver(() => { if (Math.abs(box.clientHeight - lastH) > 40) { lastH = box.clientHeight; later(); } }).observe(box); }   // follow the page as it grows
 }
 
 /* homepage background */
 const bgCanvas = document.getElementById("liveStripes");
-if (bgCanvas) liveStripes(bgCanvas, {});
+if (bgCanvas && bgCanvas.dataset.wait) {
+  /* profile and hit list pages: wait for the player's background choice (js/players.js applyBg sets data-bg-mode on <main>):
+     "still" = Default, "moving" = Default 2, "off" = a discipline look or their own picture */
+  const main = bgCanvas.closest("main");
+  window.HUB_BG_STRIPES = () => {
+    if (!document.body.contains(bgCanvas) || bgCanvas.dataset.on) return;
+    const mode = main && main.dataset.bgMode;
+    if (!mode || mode === "off") return;
+    bgCanvas.dataset.on = mode;
+    liveStripes(bgCanvas, { still: mode !== "moving", fit: true });
+  };
+  window.HUB_BG_STRIPES();
+  setTimeout(() => { if (main && !main.dataset.bgMode) { main.dataset.bgMode = "still"; window.HUB_BG_STRIPES(); } }, 6000);   // profile never loaded
+} else if (bgCanvas) liveStripes(bgCanvas, {});
 
 /* Live Xtrem tile: the original artwork rebuilt in layers. Flat grey, then the artwork's own stripes
    (same lanes, colours and thickness as images/live-xtrem.jpg) moving along their lanes, then the logo on top.
@@ -100,7 +115,7 @@ const XT_LINES = [
 ];
 document.querySelectorAll(".xt").forEach(tile => {
   const cv = tile.querySelector(".xt-canvas"), logo = tile.querySelector(".xt-title"), ctx = cv.getContext("2d");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = o.still || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W, H, s, ox, oy, D;
   const lanes = XT_LINES.map(([x1, y1, x2, y2, c, w, st, v]) => {
     // stripes that touch the picture's edge carry on past it, so they still reach the tile's edge
@@ -188,5 +203,7 @@ document.querySelectorAll(".xt").forEach(tile => {
   }
   size();
   if (still) frame(0); else runWhenVisible(tile, 30, frame);
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
+  let rt; const later = () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (still) frame(0); }, 150); };
+  addEventListener("resize", later);
+  if (o.fit && "ResizeObserver" in window) { let lastH = box.clientHeight; new ResizeObserver(() => { if (Math.abs(box.clientHeight - lastH) > 40) { lastH = box.clientHeight; later(); } }).observe(box); }   // follow the page as it grows
 });

@@ -265,7 +265,11 @@ HUB_ACHIEVE.mountHitLink = function (el, { href = "hit-list.html", count = 0, is
 HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
   if (!el) return;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const box = msg => { el.innerHTML = `<div class="ac-box">${msg}</div>`; };
+  const box = msg => {
+    const m = document.querySelector("main.dp-main");
+    if (m && !m.dataset.bgMode && HUB_PLAYERS.applyBg) HUB_PLAYERS.applyBg(null);   // no player background to show: the default
+    el.innerHTML = `<div class="ac-box">${msg}</div>`;
+  };
   for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
   const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
   if (!sb) return box(`<h2>Couldn't load</h2><p>Refresh the page to try again.</p>`);
@@ -294,13 +298,15 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
       sb.from("claims").select("player_name").eq("status", "approved")]);
     if (st.error) return box(`<h2>Not switched on yet</h2><p>The personal hit list needs the Supabase personal hit list update.</p>`);
     stars = st.data || []; names = (cl.data || []).map(c => c.player_name); verified = names.length > 0;
-    const p = pr.data || {}; pub = !!p.hitlist_public; colors = [p.name_color, p.name_color2, p.name_color3];
+    const p = pr.data || {}; pub = !!p.hitlist_public;
+    if (HUB_PLAYERS.applyBg) HUB_PLAYERS.applyBg(p); colors = [p.name_color, p.name_color2, p.name_color3];
     const m = me.user_metadata || {};
     who = p.display_name || p.discord_name || (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || "Your";
   } else {
     const p = await HUB_PLAYERS.profile(id).catch(() => null);
     if (!p) { setTitle(""); return box(`<h2>Player not found</h2><p>Only verified players have a public profile.</p>`); }
     who = p.display_name || p.discord_name || (p.names || [])[0] || "Player"; names = p.names || [];
+    if (HUB_PLAYERS.applyBg) HUB_PLAYERS.applyBg(p);
     colors = [p.name_color, p.name_color2, p.name_color3];
     if (back) back.href = HUB_PLAYERS.profileUrl(id);
     if (crumbs) crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${HUB_PLAYERS.profileUrl(id)}">${esc(who)}</a><span>›</span>Personal hit list`;

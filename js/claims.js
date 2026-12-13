@@ -1064,6 +1064,14 @@ const HUB_CLAIMS = (function () {
             <p class="ev-err pp-pic-msg" aria-live="polite"></p>
           </div>
         </div>
+        <div class="pp-bg">
+          <div class="ti-pick-h"><span>Profile background</span><small>shown behind your public profile and your personal hit list</small></div>
+          <div class="pp-bg-grid" role="radiogroup" aria-label="Profile background">${P.BACKGROUNDS.map(b =>
+            `<button type="button" role="radio" class="pp-bg-sw" data-bg="${b.id}"><i class="pp-bg-th pbgt-${b.id || "default"}" aria-hidden="true"></i><span>${esc(b.name)}</span></button>`).join("")}</div>
+          <div class="ev-actions"><label class="ti-addproof pp-pic-up">Upload a background<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label></div>
+          <small class="ev-hint">PNG, JPG or WEBP, up to 15 MB. Wide pictures work best, like a screenshot from the game. It's made smaller before it's uploaded.</small>
+          <p class="ev-err pp-pic-msg pp-bg-msg" aria-live="polite"></p>
+        </div>
         <form class="cl-form pp-form" autocomplete="off" novalidate>
           <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
@@ -1086,6 +1094,7 @@ const HUB_CLAIMS = (function () {
       </div>`;
     const f = el.querySelector("form"), msg = el.querySelector(".cl-msg");
     wirePicture(el.querySelector(".pp-pic"), { sb, user, p });
+    wireBackground(el.querySelector(".pp-bg"), { sb, user, p });
     const nc = nameColorEditor(f.querySelector(".pp-nc"), p, () => f.elements.display.value.trim() || p.discord_name || "Player");
     if (f.querySelector(".loc-cb")) locationPicker(f.querySelector(".loc-cb"), code => {
       f.querySelector(".pp-loc-flag").innerHTML = typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(code) : "";
@@ -1207,6 +1216,77 @@ const HUB_CLAIMS = (function () {
       img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("unreadable")); };
       img.src = src;
     });
+  }
+
+  /* ================= Profile background (account page) =================
+     A discipline look or the player's own picture, saved as soon as it's picked. The picture is shrunk in the
+     browser (at most 1920 x 1200) before it's uploaded. The last uploaded picture is kept, so switching to a
+     discipline look and back doesn't need a new upload. */
+  function shrinkBackground(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), src = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, 1920 / img.naturalWidth, 1200 / img.naturalHeight);
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(src);
+        const tryQ = q => c.toBlob(b => {
+          if (!b) return reject(new Error("no image"));
+          if (b.size > 1900000 && q > 0.5) return tryQ(q - 0.15);   // keep it under the 2 MB storage limit
+          resolve(b);
+        }, "image/webp", q);
+        c.toBlob(b => b && b.type === "image/webp" ? tryQ(0.82) : c.toBlob(j => j ? resolve(j) : reject(new Error("no image")), "image/jpeg", 0.85), "image/webp", 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(src); reject(new Error("unreadable")); };
+      img.src = src;
+    });
+  }
+
+  function wireBackground(box, { sb, user, p }) {
+    if (!box) return;
+    const msg = box.querySelector(".pp-bg-msg"), up = box.querySelector("input[type=file]");
+    const own = box.querySelector('.pp-bg-sw[data-bg="custom"]');
+    const draw = () => {
+      const cur = p.bg_style === "custom" && !p.bg_path ? "" : (p.bg_style || "");
+      box.querySelectorAll(".pp-bg-sw").forEach(b => { const on = b.dataset.bg === cur; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+      const th = own.querySelector(".pp-bg-th");
+      th.style.backgroundImage = p.bg_path ? `url("${P.pictureUrl(p.bg_path).replace(/"/g, "%22")}")` : "";
+      th.classList.toggle("has", !!p.bg_path);
+    };
+    draw();
+    async function save(style, path) {
+      const changes = { bg_style: style || null, updated_at: new Date().toISOString() };
+      if (path !== undefined) changes.bg_path = path;
+      const { error } = await sb.from("profiles").update(changes).eq("id", user.id);
+      if (error) { msg.textContent = /bg_/i.test(error.message || "") ? "Backgrounds aren't switched on yet (Supabase profile backgrounds update needed)." : "Couldn't save it. Try again."; return false; }
+      const old = p.bg_path;
+      p.bg_style = style || null;
+      if (path !== undefined) { p.bg_path = path; if (old && old !== path) sb.storage.from("avatars").remove([old]).catch(() => {}); }
+      draw();
+      return true;
+    }
+    box.querySelectorAll(".pp-bg-sw").forEach(b => b.onclick = async () => {
+      const id = b.dataset.bg;
+      if (id === "custom" && !p.bg_path) { up.click(); return; }
+      if (id === (p.bg_style || "")) return;
+      msg.textContent = "Saving…";
+      if (await save(id)) msg.textContent = `Saved ✓ ${id ? P.BACKGROUNDS.find(x => x.id === id).name : "Default"} background`;
+    });
+    up.onchange = async () => {
+      const file = up.files[0]; up.value = "";
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg.textContent = "Use a PNG, JPG or WEBP picture."; return; }
+      if (file.size > 15 * 1048576) { msg.textContent = "That picture is bigger than 15 MB. Try a smaller one."; return; }
+      msg.textContent = "Uploading…";
+      let blob;
+      try { blob = await shrinkBackground(file); } catch (e) { msg.textContent = "Couldn't read that picture. Try another one."; return; }
+      const path = `${user.id}/bg-${Date.now()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+      const { error } = await sb.storage.from("avatars").upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: "31536000" });
+      if (error) { msg.textContent = "Couldn't upload it. Try again."; return; }
+      if (await save("custom", path)) msg.textContent = "Saved ✓ Your picture is now your background.";
+      else sb.storage.from("avatars").remove([path]).catch(() => {});
+    };
   }
 
   function wirePicture(box, { sb, user, p }) {
