@@ -246,6 +246,8 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
    bar stays in the top bar. Built again on every page (soft page changes swap the whole body). */
 (function () {
   if (document.querySelector(".bn") || !document.querySelector(".hn-top")) return;
+  // only with the phone stylesheet on the page (a page saved by the browser before an update may not have it)
+  if (!document.querySelector('link[href*="css/mobile.css"]')) return;
   const file = location.pathname.split("/").pop() || "index.html";
   const slug = file === "race.html" ? new URLSearchParams(location.search).get("race") : null;
   const r = slug && typeof RACES !== "undefined" ? RACES.find(x => x.slug === slug || x.oldSlug === slug) : null;
@@ -261,7 +263,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
     rank: '<path d="M4 20V11h4v9M10 20V5h4v15M16 20v-6h4v6"/>',
     acct: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
-  const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+  const svg = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${ico[k]}</svg>`;
   const item = (k, label, href) => {
     const on = tab === k, current = href && href === file;
     return href

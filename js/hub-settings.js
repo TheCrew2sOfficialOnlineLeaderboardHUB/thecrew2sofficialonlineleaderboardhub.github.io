@@ -81,15 +81,28 @@ const HUB_SETTINGS = (function () {
     /* A record is new while it's in Latest world records (its 25 newest, minus any a community manager
        removed): its panel gets NEW RECORD and its discipline / skill category gets "!". */
     const SHOWN = 25;
+    /* Once you open a leaderboard, its new record counts as seen (in this browser): the panel loses NEW RECORD
+       and the category's "!" stops counting it. Stored as race -> time of the newest record seen there. */
+    const SEEN_KEY = "hub-seen-records";
+    const seenMap = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } };
+    const markSeen = (slug, t) => {
+      try {
+        const m = seenMap(); if ((m[slug] || 0) >= t) return;
+        m[slug] = t;
+        const keep = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 300);   // keep it small
+        localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(keep)));
+      } catch (e) {}
+    };
     // race slug -> time of its newest new record
     async function newRaces() {
       const m = new Map();
       if (s.newMarks === false || typeof RACES === "undefined") return m;
       const [list, hid] = await Promise.all([recent(), hidden()]);
+      const seen = seenMap();
       list.filter(r => !hid.has(r.slug + "|" + r.at)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, SHOWN).forEach(r => {
         const t = Date.parse(r.at);
         const race = RACES.find(x => x.slug === r.slug || x.oldSlug === r.slug);
-        if (race) m.set(race.slug, Math.max(m.get(race.slug) || 0, t));
+        if (race && !((seen[race.slug] || 0) >= t)) m.set(race.slug, Math.max(m.get(race.slug) || 0, t));
       });
       return m;
     }
@@ -101,13 +114,13 @@ const HUB_SETTINGS = (function () {
       if (tip) { b.title = tip; b.setAttribute("aria-label", tip); el.title = el.title || tip; }
       el.appendChild(b);
     };
-    let busy = false;
+    let busy = false, pageNew = null;
     async function decorate() {
       if (busy || s.newMarks === false || typeof DISCIPLINES === "undefined") return;
       busy = true;
       try {
         const m = await newRaces();
-        if (!m.size) return;
+        if (!m.size && !(pageNew && pageNew.href === location.href)) return;
         const byPage = new Map();   // events page / family page -> how many new records
         m.forEach((t, slug) => {
           const r = RACES.find(x => x.slug === slug), D = DISCIPLINES[r.discipline] || {};
@@ -125,8 +138,11 @@ const HUB_SETTINGS = (function () {
         const here = pageOf(location.href);
         if (here.file === "race.html") {
           const r = RACES.find(x => x.slug === here.race || x.oldSlug === here.race);
+          // opening the leaderboard counts as seeing its new record: the tag shows on this visit only
+          if (r && m.has(r.slug) && !(pageNew && pageNew.href === location.href)) { pageNew = { href: location.href, slug: r.slug }; markSeen(r.slug, m.get(r.slug)); }
           const rec = document.querySelector(".lb-records .lb-rec");
-          if (r && m.has(r.slug) && rec && !rec.querySelector(".new-tag")) rec.insertAdjacentHTML("afterbegin", `<span class="new-tag" title="Set since your last visit">New record</span>`);
+          if (pageNew && pageNew.href === location.href && rec && !rec.querySelector(".new-tag"))
+            rec.insertAdjacentHTML("afterbegin", `<span class="new-tag" title="A new world record">New record</span>`);
         }
       } finally { busy = false; }
     }
