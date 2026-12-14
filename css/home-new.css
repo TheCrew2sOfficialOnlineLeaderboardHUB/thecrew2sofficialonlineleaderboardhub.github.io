@@ -1357,3 +1357,33 @@ a.ti-link.hs-link-box.fav{border-left-color:#ff3c58}
 .hp-item.hp-drag { position: relative; z-index: 6; transform: scale(1.05) rotate(-1.2deg); opacity: 1; filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)); }
 .hp-item.hp-drag a.race-tile { outline: 3px solid #ffcf1a; outline-offset: 2px; }
 html.still .hp-item.hp-drag { transform: none; }
+
+/* ---------- sign in: Discord or email + password ---------- */
+.ac-signin .ac-or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:#8d949a;font:700 12px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.ac-signin .ac-or::before,.ac-signin .ac-or::after{content:"";flex:1;height:1px;background:#33383d}
+.ac-mode{display:inline-flex;background:#15181b;padding:3px;gap:3px;margin-bottom:12px}
+.ac-mode button{border:0;background:transparent;color:#c9ced3;font:700 13px/1 'Montserrat',sans-serif;padding:10px 14px;cursor:pointer}
+.ac-mode button.on{background:#ffcf1a;color:#141414}
+.ac-email{max-width:420px}
+.ac-email label[hidden]{display:none}
+.ac-email .cl-row{align-items:center;gap:14px;flex-wrap:wrap}
+.ac-forgot{background:none;border:0;padding:0;color:#ffcf1a;font:600 13px/1.4 'Inter',sans-serif;cursor:pointer;text-decoration:underline}
+.ac-forgot[hidden]{display:none}
+.ac-msg{min-height:1.4em;margin:8px 0 0!important;color:#ffcf1a!important;font:500 14px/1.45 'Inter',sans-serif}
+.ac-sent{background:#1b1e21;border-left:4px solid #3bd16f;padding:12px 16px;color:#e6e8ea;font:500 14.5px/1.5 'Inter',sans-serif}
+.ac-login-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #2b2f33}
+.ac-login-row:last-of-type{border-bottom:0}
+.ac-login-row img,.ac-login-row>i{width:26px;height:26px;flex:none;display:grid;place-items:center;font:800 16px/1 'Montserrat',sans-serif;font-style:normal;color:#ffcf1a;background:#15181b}
+.ac-login-row span{flex:1;display:grid;gap:2px}
+.ac-login-row small{color:#a3a8ad;font:500 13px/1.4 'Inter',sans-serif}
+.ac-pw{margin-top:10px}
+.ac-reset{border-left:6px solid #ffcf1a;margin-bottom:18px}
+.hn-si-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+/* the sign-in page: one centered column */
+.ac-box.ac-signin{max-width:620px;margin-left:auto;margin-right:auto;text-align:center}
+.ac-signin > p{margin-left:auto;margin-right:auto}
+.ac-signin .ac-mode{margin-left:auto;margin-right:auto}
+.ac-signin .ac-email{margin:0 auto;text-align:left}
+.ac-signin .ac-email .cl-row{justify-content:center}
+.ac-signin .ac-msg{text-align:center}
+#accountPage:has(> .ac-signin){align-self:stretch;width:100%}

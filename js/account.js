@@ -28,8 +28,10 @@
     const sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
       auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
     });
-    const signIn = () => sb.auth.signInWithOAuth({ provider: "discord",
-      options: { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html" } });
+    const accountUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "account.html";
+    const discordSignIn = () => sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: accountUrl } });
+    // the top bar's Sign in goes to the account page, which offers Discord or email + password
+    const signIn = () => { if (/account\.html$/.test(location.pathname)) { const f = document.querySelector(".ac-signin"); if (f) f.scrollIntoView({ block: "start" }); } else location.href = "account.html"; };
 
     /* ---------- top bar: Sign in button or the avatar chip ---------- */
     const bar = document.querySelector(".hn-top .wrap");
@@ -41,13 +43,25 @@
     let myPicture = null;   // the player's own uploaded picture (replaces the Discord one everywhere)
     let myColors = [null, null, null];   // display name color(s): one, or two / three for a gradient
     let myDisplay = null;   // the display name they set (replaces the Discord name in the top bar and on the account page)
+    /* The account's name and picture. Discord accounts (and email accounts that linked Discord later) use the
+       Discord identity; email-only accounts use the name picked when signing up. */
+    // signed in with Discord, or linked it (the Discord sign-in carries Discord's own details: a provider id or claims)
+    const isDiscord = user => {
+      if (!user) return false;
+      const ids = user.identities || [], am = user.app_metadata || {}, m = user.user_metadata || {};
+      if (ids.some(i => i.provider === "discord") || am.provider === "discord" || (am.providers || []).includes("discord")) return true;
+      return !ids.some(i => i.provider === "email") && !!(m.provider_id || m.custom_claims || m.preferred_username);
+    };
     function who(user) {
-      const m = (user && user.user_metadata) || {};
+      const disc = ((user && user.identities) || []).find(i => i.provider === "discord");
+      const m = (disc && disc.identity_data) || (user && user.user_metadata) || {};
       const c = m.custom_claims || {};
       return {
+        discord: isDiscord(user),
+        email: (user && user.email) || "",
         name: c.global_name || m.full_name || m.name || m.preferred_username || "Player",
         shown: myDisplay || c.global_name || m.full_name || m.name || m.preferred_username || "Player",
-        handle: (m.preferred_username || m.user_name || m.name || "").replace(/#0$/, ""),
+        handle: isDiscord(user) ? (m.preferred_username || m.user_name || m.name || "").replace(/#0$/, "") : "",
         avatar: myPicture || m.avatar_url || m.picture || "",
         discordAvatar: m.avatar_url || m.picture || ""
       };
@@ -58,7 +72,7 @@
 
     function drawBar(user) {
       drawMenu(user);
-      if (!user) { slot.innerHTML = `<button type="button" class="hn-signin"><img src="images/discord.png" alt=""><span>Sign in</span></button>`;
+      if (!user) { slot.innerHTML = `<button type="button" class="hn-signin"><svg class="hn-si-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c.9-4.3 4.2-6.6 8.2-6.6s7.3 2.3 8.2 6.6"/></svg><span>Sign in</span></button>`;
         slot.querySelector("button").onclick = signIn; return; }
       const u = who(user);
       slot.innerHTML = `<a class="hn-me" href="account.html" title="Your account">${avatarHtml(u, "av")}<span>${esc(u.shown)}</span></a>`;
@@ -69,7 +83,7 @@
     function drawMenu(user) {
       const m = document.querySelector(".drawer-acct");
       if (!m) return;
-      if (!user) { m.innerHTML = `<button type="button" class="drawer-signin"><img src="images/discord.png" alt=""><span>SIGN IN</span></button>`;
+      if (!user) { m.innerHTML = `<button type="button" class="drawer-signin"><svg class="hn-si-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c.9-4.3 4.2-6.6 8.2-6.6s7.3 2.3 8.2 6.6"/></svg><span>SIGN IN</span></button>`;
         m.querySelector("button").onclick = signIn; return; }
       const u = who(user);
       m.innerHTML = `<a class="drawer-me" href="account.html">${avatarHtml(u, "av")}<span>ACCOUNT</span></a>`;
@@ -81,8 +95,9 @@
       let { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (error) throw error;
       if (!data) {
+        // email accounts: the name picked at sign-up is also their display name, so it stays if they link Discord later
         ({ data, error } = await sb.from("profiles").insert({ id: user.id, discord_name: u.name, discord_handle: u.handle,
-          avatar_url: u.discordAvatar, settings: HUB_SETTINGS.get() }).select().single());
+          avatar_url: u.discordAvatar, settings: HUB_SETTINGS.get(), ...(u.discord ? {} : { display_name: u.name }) }).select().single());
         if (error) throw error;
       } else if (data.discord_name !== u.name || data.avatar_url !== u.discordAvatar || data.discord_handle !== u.handle) {
         sb.from("profiles").update({ discord_name: u.name, discord_handle: u.handle, avatar_url: u.discordAvatar }).eq("id", user.id).then(() => {});
@@ -172,13 +187,135 @@
     // Supabase reports SIGNED_IN again whenever the tab comes back into view. Only redraw when the account
     // really changed (signed in, signed out, or a different account), so half-written bios, claims and tie
     // requests aren't wiped by switching tabs. Refreshing the page still starts fresh.
+    let recovering = false;   // opened the "set a new password" link from the email
     sb.auth.onAuthStateChange((ev, session) => {
+      if (ev === "PASSWORD_RECOVERY") { recovering = true; shownUser = undefined; refresh(); return; }
+      if (ev === "USER_UPDATED") return;
       if (ev !== "SIGNED_IN" && ev !== "SIGNED_OUT") return;
       const id = session && session.user ? session.user.id : null;
       if (shownUser !== undefined && id === shownUser) return;
       refresh();
     });
     refresh();
+
+    /* ---------- email + password ---------- */
+    const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+    const authMsg = (error, fallback) => {
+      const m = String((error && error.message) || "");
+      if (/invalid login credentials/i.test(m)) return "That email and password don't match an account.";
+      if (/email not confirmed/i.test(m)) return "Confirm your email first: open the link we sent you (check spam too).";
+      if (/already registered|already been registered|exists/i.test(m)) return "There's already an account with that email. Sign in instead, or reset the password.";
+      if (/password.*(short|least|weak)|weak.*password/i.test(m)) return "Pick a stronger password: at least 8 characters.";
+      if (/rate limit|too many|security purposes/i.test(m)) return "Too many tries. Wait a minute and try again.";
+      if (/provider is not enabled|signups not allowed|email.*disabled/i.test(m)) return "Email sign-in isn't switched on yet.";
+      if (/manual linking|linking.*disabled/i.test(m)) return "Linking Discord isn't switched on yet.";
+      return fallback;
+    };
+    function wireEmailForm(box) {
+      const f = box.querySelector(".ac-email"), msg = f.querySelector(".ac-msg"), go = f.querySelector('[type="submit"]');
+      let mode = "in";
+      box.querySelectorAll(".ac-mode button").forEach(b => b.onclick = () => {
+        mode = b.dataset.m;
+        box.querySelectorAll(".ac-mode button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+        f.querySelectorAll(".ac-up").forEach(l => { l.hidden = mode !== "up"; });
+        f.elements.password.autocomplete = mode === "up" ? "new-password" : "current-password";
+        go.textContent = mode === "up" ? "Create account" : "Sign in";
+        f.querySelector(".ac-forgot").hidden = mode === "up";
+        msg.textContent = "";
+      });
+      f.addEventListener("submit", async e => {
+        e.preventDefault();
+        const email = f.elements.email.value.trim(), pw = f.elements.password.value, name = f.elements.name.value.trim();
+        if (!emailOk(email)) { msg.textContent = "Enter your email address."; f.elements.email.focus(); return; }
+        if (pw.length < 8) { msg.textContent = "Passwords are at least 8 characters."; f.elements.password.focus(); return; }
+        if (mode === "up") {
+          if (name.length < 2) { msg.textContent = "Pick a name (2 to 32 characters)."; f.elements.name.focus(); return; }
+          if (pw !== f.elements.password2.value) { msg.textContent = "The two passwords don't match."; f.elements.password2.focus(); return; }
+        }
+        go.disabled = true; msg.textContent = mode === "up" ? "Creating your account…" : "Signing in…";
+        if (mode === "in") {
+          const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+          go.disabled = false;
+          if (error) msg.textContent = authMsg(error, "Couldn't sign in. Try again.");
+          return;   // signed in: the page redraws by itself
+        }
+        const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { name, full_name: name }, emailRedirectTo: accountUrl } });
+        go.disabled = false;
+        if (error) { msg.textContent = authMsg(error, "Couldn't create the account. Try again."); return; }
+        if (data && data.session) return;   // no email check needed: signed in already
+        f.innerHTML = `<p class="ac-sent"><b>Check your email.</b> We sent a link to ${esc(email)}. Open it to finish creating your account (check spam too). The link brings you back here, signed in.</p>`;
+      });
+      f.querySelector(".ac-forgot").onclick = async () => {
+        const email = f.elements.email.value.trim();
+        if (!emailOk(email)) { msg.textContent = "Type your email above first, then click Forgot your password."; f.elements.email.focus(); return; }
+        msg.textContent = "Sending…";
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: accountUrl + "?reset=1" });
+        msg.textContent = error ? authMsg(error, "Couldn't send the email. Try again.") : `If an account uses ${email}, a link to set a new password is on its way (check spam too).`;
+      };
+    }
+
+    // Account tab: how you sign in. Email accounts can link Discord and change their password;
+    // Discord accounts see that they're linked.
+    function wireLogin(box, user, u) {
+      if (!box) return;
+      const hasEmail = (user.identities || []).some(i => i.provider === "email");
+      box.innerHTML = `
+        <div class="ac-login-row"><img src="images/discord.png" alt=""><span><b>Discord</b><small>${u.discord ? `Linked${u.handle ? " as @" + esc(u.handle) : ""}. You can sign in with Discord.` : "Not linked. Link it to sign in with Discord too and to get Discord alerts when your records are beaten."}</small></span>
+          ${u.discord ? "" : `<button type="button" class="pf-btn ac-link-discord">Link Discord</button>`}</div>
+        ${hasEmail ? `<div class="ac-login-row"><i aria-hidden="true">@</i><span><b>Email and password</b><small>${esc(u.email)}</small></span></div>
+        <form class="cl-form ac-pw" novalidate>
+          <label><span>New password</span><input name="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+          <label><span>New password again</span><input name="pw2" type="password" autocomplete="new-password"></label>
+          <div class="cl-row"><button type="submit" class="pf-btn">Change password</button><span class="cl-msg" aria-live="polite"></span></div>
+        </form>` : ""}
+        <p class="ac-login-msg cl-msg" aria-live="polite"></p>`;
+      const out = box.querySelector(".ac-login-msg");
+      const link = box.querySelector(".ac-link-discord");
+      if (link) link.onclick = async () => {
+        link.disabled = true; out.textContent = "Opening Discord…";
+        const { error } = await sb.auth.linkIdentity({ provider: "discord", options: { redirectTo: accountUrl + "?tab=account" } });
+        if (error) { link.disabled = false; out.textContent = authMsg(error, "Couldn't link Discord. Try again."); }
+      };
+      const pf = box.querySelector(".ac-pw");
+      if (pf) pf.addEventListener("submit", async e => {
+        e.preventDefault();
+        const m = pf.querySelector(".cl-msg"), a = pf.elements.pw.value, b = pf.elements.pw2.value;
+        if (a.length < 8) { m.textContent = "At least 8 characters."; return; }
+        if (a !== b) { m.textContent = "The two passwords don't match."; return; }
+        m.textContent = "Saving…";
+        const { error } = await sb.auth.updateUser({ password: a });
+        m.textContent = error ? authMsg(error, /different|same/i.test(error.message || "") ? "That's your current password. Pick a new one." : "Couldn't change it. Try again.") : "Password changed ✓";
+        if (!error) pf.reset();
+      });
+    }
+
+    // Opened the link from a "forgot your password" email: set the new password first
+    function newPasswordBox(user) {
+      const box = document.createElement("div");
+      box.className = "ac-box ac-reset";
+      box.innerHTML = `<h2>Set a new password</h2><p>You opened a password reset link. Pick a new password for ${esc(user.email || "your account")}.</p>
+        <form class="cl-form" novalidate>
+          <label><span>New password</span><input name="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+          <label><span>New password again</span><input name="pw2" type="password" autocomplete="new-password"></label>
+          <div class="cl-row"><button type="submit" class="pf-btn">Save new password</button><span class="cl-msg" aria-live="polite"></span></div>
+        </form>`;
+      page.prepend(box);
+      box.scrollIntoView({ block: "start" });
+      box.querySelector("input").focus();
+      const f = box.querySelector("form"), m = f.querySelector(".cl-msg");
+      f.addEventListener("submit", async e => {
+        e.preventDefault();
+        const a = f.elements.pw.value, b = f.elements.pw2.value;
+        if (a.length < 8) { m.textContent = "At least 8 characters."; return; }
+        if (a !== b) { m.textContent = "The two passwords don't match."; return; }
+        m.textContent = "Saving…";
+        const { error } = await sb.auth.updateUser({ password: a });
+        if (error) { m.textContent = authMsg(error, "Couldn't save it. Try again."); return; }
+        recovering = false;
+        try { history.replaceState(history.state, "", "account.html"); } catch (err) {}
+        box.innerHTML = `<h2>Password changed ✓</h2><p>You're signed in. Next time, sign in with your email and the new password.</p>`;
+      });
+    }
 
     /* ---------- account page ---------- */
     // "🇺🇸 United States · " under the name (empty when no location is set); claims.js updates it after saving
@@ -191,11 +328,22 @@
       if (!user) {
         let pending = ""; try { pending = sessionStorage.getItem("hub-claim") || ""; } catch (e) {}
         page.innerHTML = `<div class="ac-box ac-signin">
-          <h2>${pending ? `Sign in to claim ${esc(pending)}` : "Sign in with Discord"}</h2>
-          <p>Create your Leaderboard HUB account in one click with your Discord account. No new password, and your settings follow you to every device.</p>
+          <h2>${pending ? `Sign in to claim ${esc(pending)}` : "Sign in"}</h2>
+          <p>Sign in with Discord in one click, or use an email and password if you'd rather not link Discord. Either way your settings follow you to every device.</p>
           <button type="button" class="ac-discord"><img src="images/discord.png" alt="">Sign in with Discord</button>
-          <p class="ac-small">We only keep your Discord name, avatar, your settings and any leaderboard names you claim. <a href="privacy.html">Privacy</a></p></div>`;
-        page.querySelector(".ac-discord").onclick = signIn;
+          <div class="ac-or"><span>or use your email</span></div>
+          <div class="ac-mode" role="group" aria-label="Email sign-in"><button type="button" data-m="in" class="on" aria-pressed="true">Sign in</button><button type="button" data-m="up" aria-pressed="false">Create an account</button></div>
+          <form class="cl-form ac-email" autocomplete="on" novalidate>
+            <label class="ac-up" hidden><span>Name</span><input name="name" maxlength="32" autocomplete="nickname" placeholder="The name people see, like EMCDUD"></label>
+            <label><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+            <label><span>Password</span><input name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+            <label class="ac-up" hidden><span>Password again</span><input name="password2" type="password" autocomplete="new-password"></label>
+            <div class="cl-row"><button type="submit" class="pf-btn">Sign in</button><button type="button" class="ac-forgot">Forgot your password?</button></div>
+            <p class="ac-msg" aria-live="polite"></p>
+          </form>
+          <p class="ac-small">We keep your name, avatar or picture, your email (for signing in only), your settings and any leaderboard names you claim. Email accounts can link Discord later for record alerts. <a href="privacy.html">Privacy</a></p></div>`;
+        page.querySelector(".ac-discord").onclick = discordSignIn;
+        wireEmailForm(page.querySelector(".ac-signin"));
         return;
       }
       const u = who(user);
@@ -213,7 +361,7 @@
         <div class="pf-card">
           <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.shown.slice(0, 2).toUpperCase())}</div>
           <div><h1 class="pf-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(u.shown) ? " fancy" : ""}">${esc(u.shown)}</h1>
-            <div class="pf-sub"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · <span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
+            <div class="pf-sub">${u.discord ? `<img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · ` : `Signed in with email · `}<span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
             <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div>
             <div class="hb-row" id="acBadges" hidden></div></div>
           <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
@@ -235,7 +383,7 @@
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
               <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
               <div class="pf-set"><span>Animations<small>Moving stripes, flag, Live Xtrem lines and video on the homepage, and flowing gradient names</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Animations"></button></div>
-              <div class="pf-set"><span>Discord alerts<small>Your bot DMs you when someone beats one of your verified records</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
+              <div class="pf-set"><span>Discord alerts<small>${u.discord ? "Your bot DMs you when someone beats one of your verified records" : "Our Discord bot DMs you when someone beats one of your verified records. Link Discord under Account to get them."}</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
               <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
               <div class="pf-set"><span>New record markers<small>NEW RECORD on the panels of records in Latest world records, and a ! on their discipline or skill category</small></span><button type="button" class="pf-tg${s.newMarks !== false ? " on" : ""}" data-key="newMarks" aria-pressed="${s.newMarks !== false}" aria-label="New record markers"></button></div>
               <div class="pf-set"><span>Favorite discipline<small>Shown on your public profile; its family goes first on the homepage</small></span>${favSelect("disc")}</div>
@@ -244,9 +392,11 @@
           </section>
           <aside class="ac-pane" data-pane="account">
             <div id="adminBox"></div>
+            <div class="pf-h"><h2>Signing in</h2></div>
+            <div class="pf-box ac-login" id="acLogin"></div>
             <div class="pf-h"><h2>Your account</h2></div>
             <div class="pf-box ac-info">
-              <p>Your account keeps your Discord name, avatar, the settings on this page, your public profile details and the leaderboard names you claim. Nothing is posted to Discord.</p>
+              <p>Your account keeps your ${u.discord ? "Discord name, avatar" : "name, email"}, the settings on this page, your public profile details and the leaderboard names you claim. Nothing is posted to Discord.</p>
               <p><a href="privacy.html">Privacy: what's stored and why</a></p>
               <button type="button" class="ac-delete" data-act="delete">Delete my account</button>
             </div>
@@ -254,6 +404,8 @@
         </div>`;
 
       HUB_SETTINGS.paintName(page.querySelector(".pf-name"), ...myColors);
+      wireLogin(page.querySelector("#acLogin"), user, u);
+      if (recovering || new URLSearchParams(location.search).get("reset")) newPasswordBox(user);
       // phones: one section at a time (css/mobile.css). Claim links open Records; the last tab is remembered.
       const tabs = page.querySelector(".ac-tabs");
       const showPane = (k, scroll) => {
