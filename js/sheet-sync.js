@@ -150,14 +150,14 @@ const SHEET_SYNC = (function () {
     try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
     return rows;
   }
-  /* Rows of the places sheet for one event -> players for places 2-10 (null if none filled in).
+  /* Rows of the places sheet for one event -> players for places 2-10, and 11+ when ties needed extra rows (null if none filled in).
      Columns: Section, Event, Place, Owner, Platform, Time / Score, 2nd unit, Summit, Vehicle, Source, Helped */
   function findPlaces(rows, sectionName, eventName) {
     const s = norm(sectionName), e = norm(eventName), out = [];
     for (const r of rows) {
       if (norm(r[0]) !== s || norm(r[1]) !== e) continue;
       const place = parseInt(r[2], 10), name = (r[3] || "").trim();
-      if (!(place >= 2 && place <= 10) || !name) continue;
+      if (!(place >= 2 && place <= 60) || !name) continue;   // past 10 when ties need extra rows
       const veh = (r[8] || "").trim(), src = (r[9] || "").trim();
       const mark = /\s*(ᯓ|➤)+\s*/g;
       out[place - 2] = { name: name.replace(mark, "").trim(), assisted: /^\s*y/i.test(r[10] || "") || r.some(c => /ᯓ|➤/.test(c || "")),   // "Helped" column K = Yes, or ᯓ➤ typed in the row
@@ -165,7 +165,7 @@ const SHEET_SYNC = (function () {
         summit: (r[7] || "").trim(), car: veh.replace(/^\s*\[[A-Z]+\]\s*/, ""), carClass: (veh.match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",
         link: /^https?:\/\//i.test(src) ? src : "" };
     }
-    return out.length ? Array.from({ length: 9 }, (_, i) => out[i] || null) : null;
+    return out.length ? Array.from({ length: Math.max(9, out.length) }, (_, i) => out[i] || null) : null;
   }
   async function getPlaces(sectionName, eventName, tab = "Events") {
     if (!PLACES_SHEET_ID) return null;
@@ -205,7 +205,7 @@ const SHEET_SYNC = (function () {
     const big = await Promise.all(tabs.map(t => loadSheet(t).then(d => listRecords(d.rows, t)).catch(() => [])));
     const places = PLACES_SHEET_ID ? await Promise.all(tabs.map(t => loadPlaces(t).then(rows => rows.map(r => {
       const place = parseInt(r[2], 10), name = (r[3] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
-      return place >= 2 && place <= 10 && name ? { name, section: (r[0] || "").trim(), event: (r[1] || "").trim(), tab: t, place,
+      return place >= 2 && place <= 60 && name ? { name, section: (r[0] || "").trim(), event: (r[1] || "").trim(), tab: t, place,
         platform: (r[4] || "").trim(), vehicle: (r[8] || "").trim(), time: (r[5] || "").trim() } : null;
     }).filter(Boolean)).catch(() => []))) : [];
     return [].concat(...big, ...places);

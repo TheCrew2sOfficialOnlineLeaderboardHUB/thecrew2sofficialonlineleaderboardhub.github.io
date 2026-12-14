@@ -20,13 +20,23 @@
  *   - other edits: links, vehicles, notes, formatting.
  * It waits until The Big Sheet has stopped changing for one check (5 minutes), so a record you're
  * still typing in isn't picked up half-finished.
+ *
+ * Extra rows for ties: the website gives players with the same result the same place, and still shows
+ * every place down to 10th. So an event with a tie needs more than 9 rows here. The script adds them
+ * by itself, right under the event (place 11, 12, …), as soon as you type a tied result:
+ *   - one extra row for every result that equals the one above it (the first row is compared with
+ *     the world record on The Big Sheet, so a player tied for 1st counts too),
+ *   - an extra row that's empty again (the tie was fixed) is removed; rows you've filled in are never removed.
+ * New rows copy the formatting, dropdowns and the 2nd unit formula of the event's last row, so nothing
+ * changes color. It only writes Section, Event and Place in the new rows.
  */
 
 const BIG_SHEET_ID = "1FZn8bXCyMOPB8X3rRNNw9ZJ9ZMDu19fA2YXQ6ZwZ4UQ";   // The Big Sheet
 const TABS = ["Events", "Skills"];                                      // same tab names in both sheets
 const STATE_TAB = "_autoshift_state";                                  // hidden tab the script uses as memory
 const LOG_TAB = "Auto changes";
-const MAX_CHANGES = 25;   // more than this at once = a big reorganisation of The Big Sheet: just re-read it, move nobody
+const MAX_CHANGES = 25;
+const MAX_PLACE = 60;     // the most places one event can grow to (ties)   // more than this at once = a big reorganisation of The Big Sheet: just re-read it, move nobody
 
 /* ---------- run once ---------- */
 function setup() {
@@ -53,6 +63,7 @@ function checkRecords() {
 
     const book = SpreadsheetApp.getActive();
     const state = readState(book);
+    try { fixTieRows(book, records); } catch (e) { log(book, ["Error", "", "", "", "Tie rows: " + e.message]); }
     const fingerprint = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(records)));
 
     // Wait until The Big Sheet has been the same for one whole check, so half-typed records are ignored.
@@ -222,6 +233,95 @@ function applyShift(book, c) {
   if (removed.length) notes.push(removed.join(", ") + " taken out of 2-10 (new world record holder)");
   if (dropped.length) notes.push(dropped.join(", ") + " dropped (would be 11th)");
   log(book, ["Moved", c.now.tab, c.now.section, c.now.event, "New record by " + c.now.owner + ". " + notes.join(". ") + "."]);
+}
+
+
+/* ---------- extra rows for ties ---------- */
+/* Runs by itself when you edit the Events or Skills tab (a simple trigger: nothing to set up). It uses the
+   world records the 5-minute check last saw; the 5-minute check also runs it with fresh ones. */
+function onEdit(e) {
+  try {
+    const sh = e && e.range && e.range.getSheet();
+    if (!sh || TABS.indexOf(sh.getName()) < 0) return;
+    if (e.range.getLastColumn() < 4 || e.range.getColumn() > 11) return;   // only edits in D..K
+    const state = readState(sh.getParent());
+    const records = state.records ? Object.keys(state.records).map(k => state.records[k]) : [];
+    fixTieRows(sh.getParent(), records, sh.getName());
+  } catch (err) {}
+}
+
+/* A result reduced to its digits, the same way the website compares results
+   ("25,906PTS" = "25,906", "1:55.587" = "01:55.587"). Two-unit results compare their first unit only. */
+function scoreKey(t) {
+  return String(t || "").split("|")[0].replace(/\([^)]*\)/g, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+}
+
+function fixTieRows(book, records, onlyTab) {
+  const wr = {};
+  (records || []).forEach(r => { wr[recKey(r)] = r; });
+  TABS.forEach(tab => {
+    if (onlyTab && tab !== onlyTab) return;
+    const sh = book.getSheetByName(tab);
+    if (!sh) return;
+    const last = sh.getLastRow();
+    if (last < 2) return;
+    const vals = sh.getRange(2, 1, last - 1, 11).getDisplayValues();
+    // the events, each a run of rows with the same Section + Event
+    const blocks = [];
+    let cur = null;
+    vals.forEach((v, i) => {
+      const place = parseInt(v[2], 10);
+      if (!String(v[1]).trim() || !(place >= 2)) { cur = null; return; }
+      const k = norm(v[0]) + "|" + norm(v[1]);
+      if (!cur || cur.k !== k) { cur = { k: k, section: v[0], event: v[1], rows: [] }; blocks.push(cur); }
+      cur.rows.push({ row: i + 2, place: place, owner: String(v[3]).trim(), time: v[5],
+                      filled: v.slice(3, 11).some(c => String(c).trim() !== "") });
+    });
+    const jobs = [];
+    blocks.forEach(b => {
+      const rec = wr[[tab, norm(b.section), norm(b.event)].join("|")];
+      let prev = rec ? scoreKey(rec.time) : "", shared = 0;
+      b.rows.slice().sort((x, y) => x.place - y.place).forEach(r => {
+        if (!r.owner) return;
+        const k = scoreKey(r.time);
+        if (k && k === prev) shared++;
+        prev = k;
+      });
+      const need = Math.min(9 + shared, MAX_PLACE - 1);
+      const end = b.rows[b.rows.length - 1];
+      if (need > b.rows.length) {
+        jobs.push({ at: end.row, add: need - b.rows.length, b: b, from: end.place, shared: shared });
+      } else if (b.rows.length > need) {
+        // take away extra rows (past place 10) from the bottom, only while they're empty
+        const gone = [];
+        for (let i = b.rows.length - 1; i >= 0 && b.rows.length - gone.length > need; i--) {
+          const r = b.rows[i];
+          if (r.place <= 10 || r.filled) break;
+          gone.push(r.row);
+        }
+        if (gone.length) jobs.push({ at: Math.min.apply(null, gone), del: gone.length, b: b });
+      }
+    });
+    // bottom of the sheet first, so the row numbers above stay right
+    jobs.sort((x, y) => y.at - x.at).forEach(j => {
+      const width = sh.getLastColumn();
+      if (j.add) {
+        sh.insertRowsAfter(j.at, j.add);
+        const src = sh.getRange(j.at, 1, 1, width), dst = sh.getRange(j.at + 1, 1, j.add, width);
+        src.copyTo(dst, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);           // same look as the row above
+        src.copyTo(dst, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);  // same dropdowns
+        if (sh.getRange(j.at, 7).getFormula()) sh.getRange(j.at, 7).copyTo(sh.getRange(j.at + 1, 7, j.add, 1), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
+        const abc = [];
+        for (let i = 1; i <= j.add; i++) abc.push([j.b.section, j.b.event, j.from + i]);
+        sh.getRange(j.at + 1, 1, j.add, 3).setValues(abc);
+        log(book, ["Added rows", tab, j.b.section, j.b.event, "Added place" + (j.add > 1 ? "s " + (j.from + 1) + "-" + (j.from + j.add) : " " + (j.from + 1)) +
+          " because " + j.shared + (j.shared === 1 ? " result is" : " results are") + " tied with the one above."]);
+      } else {
+        sh.deleteRows(j.at, j.del);
+        log(book, ["Removed rows", tab, j.b.section, j.b.event, "Removed " + j.del + " empty extra " + (j.del === 1 ? "row" : "rows") + " (fewer ties now)."]);
+      }
+    });
+  });
 }
 
 /* ---------- memory and log ---------- */

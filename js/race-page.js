@@ -74,7 +74,7 @@
     let rest = (!old1.name || same(old1)) ? players.slice(1) : players;
     rest = rest.filter(p => !same(p));          // never list the record holder twice
     while (rest.length < PLACES - 1) rest.push({ ...EMPTY });
-    return [first, ...rest.slice(0, PLACES - 1)];
+    return [first, ...rest.slice(0, Math.max(PLACES - 1, players.length - 1))];   // past 10 when ties added places
   }
 
   /* The previous record holder becomes 2nd and everyone else moves down one place. A player listed
@@ -89,7 +89,7 @@
     board.slice(1).forEach(add);
     // keep the 2-10 sheet's own order: never re-sort it
     while (list.length < PLACES - 1) list.push({ ...EMPTY });
-    return [board[0] || { ...EMPTY }, ...list.slice(0, PLACES - 1)];
+    return [board[0] || { ...EMPTY }, ...list.slice(0, Math.max(PLACES - 1, board.length - 1))];   // past 10 when ties added places
   }
 
   /* Ties. Everyone with exactly the world record's result is tied for 1st place, however they got there:
