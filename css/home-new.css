@@ -1347,3 +1347,13 @@ a:has(>.tile-star.sure)>.tile-fav{opacity:0;pointer-events:none}
 
 /* link box on the account page and the profile */
 a.ti-link.hs-link-box.fav{border-left-color:#ff3c58}
+/* favorites page: press and hold a panel to drag it into a new order */
+.hp-hint { margin: -6px 0 14px; color: #9aa1a8; font: 500 13px/1.4 'Inter', sans-serif; }
+.dp-main.pbg-light .hp-hint { color: #141414; }
+.hp-grid .hp-item a.race-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.hp-grid.hp-sorting { cursor: grabbing; }
+.hp-grid.hp-sorting .hp-item { transition: transform .15s; }
+.hp-grid.hp-sorting .hp-item:not(.hp-drag) { opacity: .72; }
+.hp-item.hp-drag { position: relative; z-index: 6; transform: scale(1.05) rotate(-1.2deg); opacity: 1; filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)); }
+.hp-item.hp-drag a.race-tile { outline: 3px solid #ffcf1a; outline-offset: 2px; }
+html.still .hp-item.hp-drag { transform: none; }

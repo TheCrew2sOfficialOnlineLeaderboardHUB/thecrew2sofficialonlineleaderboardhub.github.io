@@ -298,8 +298,13 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
   if (owner) {
     if (!me) { setTitle(""); return box(fav ? `<h2>Sign in to see your favorites</h2><p>Heart up to ${L.max} races and skills with ♡ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`
                                             : `<h2>Sign in to see your personal hit list</h2><p>Star races and skills with ☆ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`); }
+    // your own order first (favorites can be dragged around), then newest first
+    const listQuery = () => L.reorder
+      ? sb.from(L.table).select("race_slug, created_at, position").order("position", { ascending: true, nullsFirst: true }).order("created_at", { ascending: false })
+          .then(r => r.error ? sb.from(L.table).select("race_slug, created_at").order("created_at", { ascending: false }) : r)
+      : sb.from(L.table).select("race_slug, created_at").order("created_at", { ascending: false });
     const [st, pr, cl] = await Promise.all([
-      sb.from(L.table).select("race_slug, created_at").order("created_at", { ascending: false }),
+      listQuery(),
       sb.from("profiles").select("*").eq("id", me.id).maybeSingle(),
       sb.from("claims").select("player_name").eq("status", "approved")]);
     if (st.error) return box(`<h2>Not switched on yet</h2><p>${fav ? "Favorites need" : "The personal hit list needs"} the ${L.sql} update.</p>`);
@@ -349,6 +354,7 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
         ${owner ? `<span class="hp-note">${pub ? (verified ? "Public: anyone can see this list on your profile." : "Public: it shows on your profile once you have a verified name.") : "Private: only you can see this list."}</span>
         <div class="hs-vis" role="group" aria-label="Who can see your ${L.title}"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">Public</button></div>` : ""}
       </div>
+      ${owner && L.reorder && list.length > 1 ? `<p class="hp-hint" aria-live="polite">Press and hold a panel, then drag it to change the order.</p>` : ""}
       ${list.length ? `<div class="hp-grid">${list.map(panel).join("")}</div>`
         : fav ? `<div class="ac-box"><h2>No favorites yet</h2><p>Hover over any event or skill panel and press the ♡, or use ♡ Favorite on a leaderboard. You can pick up to ${L.max}.</p></div>`
         : `<div class="ac-box"><h2>Nothing starred yet</h2><p>Hover over any event or skill panel and press the ☆, or use ☆ Star on a leaderboard. Starred races and skills show up here.</p></div>`}`;
@@ -376,6 +382,71 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
       if (error) { el.querySelector(".hp-note").textContent = "Couldn't save. Try again."; return; }
       pub = want; draw();
     });
+    if (L.reorder && list.length > 1) wireDrag();
+  }
+
+  /* Rearranging (your favorites): press and hold a panel (about a third of a second, without moving), then
+     drag it; the other panels make room as it passes. Letting go saves the order. A quick click still opens
+     the leaderboard, and a swipe still scrolls the page on phones. */
+  function wireDrag() {
+    const grid = el.querySelector(".hp-grid"), hint = el.querySelector(".hp-hint");
+    if (!grid) return;
+    let timer = 0, start = null, drag = null, stopClick = false, scrollT = 0, lastY = 0;
+    const order = () => [...grid.querySelectorAll(":scope > .hp-item")].map(it => it.dataset.slug);
+    const cancel = () => { clearTimeout(timer); start = null; };
+    grid.addEventListener("pointerdown", e => {
+      const it = e.target.closest(".hp-item");
+      if (!it || it.parentNode !== grid || e.button > 0 || e.target.closest("button")) return;
+      start = { x: e.clientX, y: e.clientY, it, id: e.pointerId, before: order().join() };
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!start) return;
+        drag = start.it;
+        drag.classList.add("hp-drag"); grid.classList.add("hp-sorting");
+        try { grid.setPointerCapture(start.id); } catch (err) {}
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (err) {}
+        if (hint) hint.textContent = "Drag it where you want it, then let go.";
+      }, 320);
+    });
+    grid.addEventListener("pointermove", e => {
+      if (!start) return;
+      if (!drag) { if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel(); return; }   // moved first: a scroll or a click
+      e.preventDefault();
+      lastY = e.clientY;
+      const over = document.elementFromPoint(e.clientX, e.clientY), t = over && over.closest(".hp-item");
+      if (t && t !== drag && t.parentNode === grid) {
+        const items = [...grid.children], a = items.indexOf(drag), b = items.indexOf(t);
+        grid.insertBefore(drag, a < b ? t.nextSibling : t);
+      }
+      // near the top or bottom of the screen: scroll along
+      if (!scrollT) scrollT = setInterval(() => {
+        if (!drag) { clearInterval(scrollT); scrollT = 0; return; }
+        const edge = 70, d = lastY < edge ? -(edge - lastY) : lastY > innerHeight - edge ? lastY - (innerHeight - edge) : 0;
+        if (d) scrollBy(0, Math.max(-24, Math.min(24, d / 2)));
+      }, 16);
+    });
+    const end = async () => {
+      clearTimeout(timer);
+      const d = drag, before = start && start.before;
+      start = null; drag = null;
+      clearInterval(scrollT); scrollT = 0;
+      if (!d) return;
+      d.classList.remove("hp-drag"); grid.classList.remove("hp-sorting");
+      stopClick = true; setTimeout(() => { stopClick = false; }, 80);
+      const now = order();
+      if (now.join() === before) { if (hint) hint.textContent = "Press and hold a panel, then drag it to change the order."; return; }
+      list.sort((x, y) => now.indexOf(x.race.slug) - now.indexOf(y.race.slug));
+      if (hint) hint.textContent = "Saving the new order…";
+      const { error } = await sb.rpc(L.reorder, { slugs: now });
+      if (hint) hint.textContent = error ? (/reorder|function/i.test(error.message || "") ? "Reordering isn't switched on yet (Supabase favorites update needed)." : "Couldn't save the order. Try again.")
+                                         : "Order saved ✓";
+    };
+    grid.addEventListener("pointerup", end);
+    grid.addEventListener("pointercancel", end);
+    grid.addEventListener("click", e => { if (stopClick) { e.preventDefault(); e.stopPropagation(); } }, true);   // letting go isn't a click
+    grid.addEventListener("contextmenu", e => { if (start || drag) e.preventDefault(); });                        // no long-press menu on phones
+    grid.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false });               // the page doesn't scroll under the finger
+    grid.addEventListener("dragstart", e => e.preventDefault());
   }
   draw();
 };
