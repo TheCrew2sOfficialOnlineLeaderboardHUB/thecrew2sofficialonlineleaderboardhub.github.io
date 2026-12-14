@@ -320,5 +320,19 @@
    "link": "https://www.youtube.com/watch?v=CY1z4ptlSfA",
    "until": "2026-12-14T15:23:53.969Z"
   }
+ ],
+ "alpha-gp-a-tour-with-alexis-california": [
+  {
+   "name": "INTEX97",
+   "platform": "Playstation",
+   "time": "01:46.295",
+   "time2": "",
+   "car": "Alpha Mark II",
+   "carClass": "A",
+   "summit": "No",
+   "assisted": false,
+   "link": "https://www.youtube.com/watch?v=cJXE2cdqyeQ",
+   "until": "2026-12-14T22:05:16.363Z"
+  }
  ]
 }

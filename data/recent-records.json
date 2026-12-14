@@ -1,6 +1,17 @@
 {
  "records": [
   {
+   "slug": "alpha-gp-a-tour-with-alexis-california",
+   "time": "01:45.867",
+   "holder": "Jexziu.",
+   "platform": "PC",
+   "car": "Alpha Mark II",
+   "link": "https://www.youtube.com/watch?v=-SEKo2mQtug",
+   "prevHolder": "INTEX97",
+   "prevTime": "01:46.295",
+   "at": "2026-12-14T22:05:16.363Z"
+  },
+  {
    "slug": "touring-car-serial-jumpers",
    "time": "02:12.673",
    "holder": "KROZVEX",
