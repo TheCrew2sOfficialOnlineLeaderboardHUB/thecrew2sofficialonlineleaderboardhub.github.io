@@ -1,0 +1,28 @@
+name: Keep sign-in emails working
+# Brevo turns off an SMTP key that hasn't sent anything for 90 days. On the 1st and 15th of every month
+# this asks Supabase for a password reset email for the site's own email account, which goes out through
+# Brevo and keeps the key in use. Nobody's password changes: the email just arrives, and you can ignore it.
+on:
+  schedule:
+    - cron: "23 15 1,15 * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send one email through Supabase (and so through Brevo)
+        env:
+          KEEPALIVE_EMAIL: thecrew2sonline@gmail.com   # an email + password account on the site uses this address
+        run: |
+          node -e '
+            const s = require("fs").readFileSync("js/account-config.js", "utf8");
+            const url = (s.match(/url:\s*["\x27]([^"\x27]+)/) || [])[1], key = (s.match(/anonKey:\s*["\x27]([^"\x27]+)/) || [])[1];
+            if (!url || !key) { console.error("No Supabase URL or key in js/account-config.js"); process.exit(1); }
+            fetch(url + "/auth/v1/recover", { method: "POST", headers: { apikey: key, "Content-Type": "application/json" },
+              body: JSON.stringify({ email: process.env.KEEPALIVE_EMAIL }) })
+              .then(async r => { const t = await r.text(); console.log("Supabase answered", r.status, t.slice(0, 200)); if (!r.ok) process.exit(1); })
+              .catch(e => { console.error(e.message); process.exit(1); });
+          '
