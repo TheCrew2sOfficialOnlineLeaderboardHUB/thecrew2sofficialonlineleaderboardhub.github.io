@@ -72,6 +72,7 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
     for (const c of changes) {
       const was = old[c.slug];
       if (!was || !was.time || ownerKey(was.holder) === ownerKey(c.holder)) continue;
+      if (resultKey(was.time) === resultKey(c.time)) continue;   // same result: someone tied the record, nobody lost it
       const f = was.full || { time: was.time };
       const entry = { name: was.holder, platform: was.platform || "", time: f.time || was.time, time2: f.time2 || "",
         car: f.car || was.car || "", carClass: f.carClass || "", summit: f.summit || "", assisted: !!f.assisted,
@@ -85,7 +86,8 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
     try {
       const share = require("./share-pages.js");
       const alerts = changes.filter(c => c.prevHolder && ownerKey(c.prevHolder) !== ownerKey(c.holder)
-          && !/^too many ties$/i.test(c.prevHolder) && !/^too many ties$/i.test(c.holder) && !/\//.test(c.prevHolder + c.holder))
+          && !/^too many ties$/i.test(c.prevHolder) && !/^too many ties$/i.test(c.holder) && !/\//.test(c.prevHolder + c.holder)
+          && resultKey(c.time) !== resultKey(old[c.slug].time))   // a tie (same result) isn't a beaten record
         .map(c => {
           const r = RACES.find(x => x.slug === c.slug), D = DISCIPLINES[r.discipline];
           return { slug: c.slug, title: share.label(r, D), image: r.image, color: share.colorOf(D), holder: c.holder, prevHolder: c.prevHolder,

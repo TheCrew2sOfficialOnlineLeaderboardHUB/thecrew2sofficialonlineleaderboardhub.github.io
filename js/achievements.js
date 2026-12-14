@@ -214,7 +214,7 @@ HUB_ACHIEVE.mountStars = async function (el, { sb, owner = false, stars = null, 
       <a class="hs-link" href="race.html?race=${encodeURIComponent(r.slug)}">
         <span class="hs-img"><img src="${esc(r.image)}" alt="" loading="lazy"></span>
         <span class="hs-txt"><small style="--c:${famColor(r.discipline)}">${esc(D.label || D.section || "")}</small><b>${esc(r.sheetEvent || r.name)}</b>
-          <span class="hs-wr">${wr.length ? `WR ${esc(wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</span></a>
+          <span class="hs-wr">${wr.length ? `WR ${esc(wr.length > 2 ? wr.length + " players tied" : wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</span></a>
       ${owner ? `<button type="button" class="hs-unstar" title="Remove from your hit list" aria-label="Remove ${esc(r.sheetEvent || r.name)} from your hit list">★</button>` : ""}
     </div>`;
   };
@@ -332,7 +332,7 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
     return `<div class="hp-item" data-slug="${esc(r.slug)}">
       <a class="race-tile${r.image !== D.placeholder ? " rec-card" : ""}" href="race.html?race=${encodeURIComponent(r.slug)}" title="${esc(r.sheetEvent || r.name)}"><img src="${esc(r.image)}" alt="${esc(r.sheetEvent || r.name)}" loading="lazy" draggable="false"></a>
       <div class="hp-info"><small>${esc(D.label || D.section || "")}</small>
-        <span class="hs-wr">${wr.length ? `WR ${esc(wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</div>
+        <span class="hs-wr">${wr.length ? `WR ${esc(wr.length > 2 ? wr.length + " players tied" : wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</div>
     </div>`;
   };
   function draw() {

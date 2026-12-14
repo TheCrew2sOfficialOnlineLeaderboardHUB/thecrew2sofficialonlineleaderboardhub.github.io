@@ -92,29 +92,47 @@
     return [board[0] || { ...EMPTY }, ...list.slice(0, PLACES - 1)];
   }
 
-  /* Any leaderboard whose world record says "Too many ties" on The Big Sheet: every approved tie request
-     (account page → Ties) is listed as a tied 1st place, in the order they were approved. The rest of
-     the top 10 follows. Once there are more than 10 tied players the leaderboard grows: each newly
-     approved tie gets its own extra spot at the bottom. */
+  /* Ties. Everyone with exactly the world record's result is tied for 1st place, however they got there:
+       - names written together in the 1st place cell of The Big Sheet: "EMCDUD_YT/Khalid_13_"
+       - places on the 2-10 sheet with the world record's result
+       - approved tie requests (account page → Ties), while The Big Sheet says "Too many ties"
+     In that order: the 1st place cell, then the 2-10 sheet's own order, then tie requests by approval.
+     There's no limit: with more tied players than the leaderboard's 10 places, it simply gets longer.
+     Places after a tie skip ahead (three players tied for 1st, then 4th), and equal results further down share a place. */
   const isOpenTie = live => live && /^too many ties$/i.test(String(live.name || "").trim());
-  function withApprovedTies(board, live, ties) {
-    if (!isOpenTie(live)) return board;
+  const scoreKey = t => String(t || "").split("|")[0].replace(/\([^)]*\)/g, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+  function withTies(board, live, ties) {
+    if (!live || !live.time) return board;
     const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const seen = new Set();
-    const tied = (ties || []).filter(t => (t.race_slug === race.slug || (race.oldSlug && t.race_slug === race.oldSlug)) && !seen.has(t.name_key) && seen.add(t.name_key))
-      .map(t => {
-        // vehicle, platform and summit come from the tie request ("[DR] Stingray" like the sheets)
-        const m = String(t.vehicle || "").match(/^\s*\[([A-Z]+)\]\s*(.*)$/);
-        return { ...EMPTY, name: t.player_name, car: m ? m[2].trim() : (t.vehicle || "").trim(), carClass: m ? m[1] : (t.vehicle ? "" : live.carClass || ""),
-                 platform: t.platform || "", summit: t.summit || "", time: formatResult(live.time, live.time2), rank: 1, tied: true,
-                 link: /^https:\/\//.test(t.run_link || "") ? t.run_link : "", assisted: !!t.helped };
-      });
-    if (!tied.length) return board;
-    const others = board.slice(1).filter(p => p.name && !seen.has(key(p.name)) && !isOpenTie(p))
-      .map((p, i) => ({ ...p, rank: tied.length + i + 1 }));
-    let rows = tied.length >= PLACES ? tied : [...tied, ...others].slice(0, PLACES);
+    const wr = scoreKey(live.time), wrTime = formatResult(live.time, live.time2);
+    const seen = new Set(), tied = [];
+    const add = p => { const k = key(p.name); if (!k || seen.has(k)) return; seen.add(k); tied.push({ ...p, rank: 1, tied: true }); };
+    // 1. the 1st place cell (one name, or several with "/")
+    const first = board[0] || EMPTY;
+    if (!isOpenTie(live) && first.name) first.name.split("/").map(n => n.trim()).filter(Boolean).forEach(n => add({ ...first, name: n }));
+    // 2. the 2-10 sheet: the world record's result
+    const rest = board.slice(1).filter(p => p.name && !isOpenTie(p));
+    rest.forEach(p => { if (wr && scoreKey(p.time) === wr) add(p); });
+    // 3. approved tie requests (only for "Too many ties" records)
+    if (isOpenTie(live)) (ties || []).filter(t => t.race_slug === race.slug || (race.oldSlug && t.race_slug === race.oldSlug)).forEach(t => {
+      // vehicle, platform and summit come from the tie request ("[DR] Stingray" like the sheets)
+      const m = String(t.vehicle || "").match(/^\s*\[([A-Z]+)\]\s*(.*)$/);
+      add({ ...EMPTY, name: t.player_name, car: m ? m[2].trim() : (t.vehicle || "").trim(), carClass: m ? m[1] : (t.vehicle ? "" : live.carClass || ""),
+            platform: t.platform || "", summit: t.summit || "", time: wrTime, link: /^https:\/\//.test(t.run_link || "") ? t.run_link : "", assisted: !!t.helped, request: true });
+    });
+    if (!tied.length) return board;                                   // "Too many ties" with nobody named yet
+    if (tied.length === 1 && !isOpenTie(live)) tied[0].tied = false;   // just the record holder: no tie
+    const others = rest.filter(p => !seen.has(key(p.name)));
+    let rank = tied.length, prev = null;
+    const ranked = others.map((p, i) => {                             // equal results share a place
+      const sk = scoreKey(p.time);
+      if (!(sk && sk === prev)) rank = tied.length + i + 1;
+      prev = sk;
+      return { ...p, rank };
+    });
+    const rows = [...tied, ...ranked].slice(0, Math.max(PLACES, tied.length));
     while (rows.length < PLACES) rows.push({ ...EMPTY, rank: rows.length + 1 });
-    rows.tieCount = tied.length;
+    rows.tieCount = tied.length > 1 || isOpenTie(live) ? tied.length : 0;
     return rows;
   }
 
@@ -147,7 +165,7 @@
   let LINKS = new Map(), lastBoard = null, linksReady = false;
   const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.key(p.name)) : null;
   /* "Is this you?" on names nobody has verified yet: links to the account page with the name filled in */
-  const claimPrompt = (p, l) => !linksReady || l || !p.name || p.tied || /\/|^too many ties$/i.test(p.name) ? ""
+  const claimPrompt = (p, l) => !linksReady || l || !p.name || p.request || /\/|^too many ties$/i.test(p.name) ? ""
     : `<a class="lb-claim" href="account.html?claim=${encodeURIComponent(p.name)}" title="Is this you? Claim this name on your account"><span>Is this you? </span><b>Claim it</b></a>`;
   const verifiedMark = l => l ? `<span class="lb-verified" title="Verified player${l.discord_name ? " · Discord: " + esc(l.discord_name) : ""}" aria-label="Verified player">✓</span>` : "";
 
@@ -286,7 +304,7 @@
     const top = players[0];
     const bar = document.createElement("div"); bar.className = "lb-stick"; bar.setAttribute("aria-hidden", "true");
     bar.innerHTML = `<span class="lb-stick-n">${esc(race.sheetEvent || race.name)}</span>
-      <span class="lb-stick-w"><i>WORLD</i> ${esc(players.tieCount ? players.tieCount + " tied" : top.name || "")}</span>
+      <span class="lb-stick-w"><i>WORLD</i> ${esc(players.tieCount > 1 ? players.tieCount + " players tied" : top.name || "")}</span>
       <span class="lb-stick-t">${esc(shown(top.time))}</span><button type="button" class="lb-stick-s" tabindex="-1">SHARE</button>`;
     bar.querySelector(".lb-stick-s").onclick = () => { const s = box.querySelector(".lb-share"); if (s) s.click(); };
     document.body.appendChild(bar);
@@ -323,7 +341,7 @@
     const isTime = !pts && players.some(p => /\d:\d\d/.test(String(p.time || "")));
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     const rows = players.map((p, i) => { const l = linkOf(p); return `
-      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ' title="Tied world record (approved tie request)"' : ""}>
+      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ` title="Tied world record${p.request ? " (approved tie request)" : ""}"` : ""}>
         ${(img => l && l.user_id ? `<a class="lb-avatar" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View ${esc(p.name)}'s profile" tabindex="-1">${img}</a>` : `<div class="lb-avatar">${img}</div>`)(`<img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}>`)}
         <div class="lb-plate">
           <span class="lb-rank">${p.rank || i + 1}</span>
@@ -347,7 +365,7 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount ? `${players.tieCount} ${players.tieCount === 1 ? "PLAYER" : "PLAYERS"} TIED` : `<span class="lb-rec-who${ncClass(linkOf(top))}"${ncStyle(linkOf(top))}>${esc(top.name)}</span>`}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
+          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount > 1 ? `${players.tieCount} PLAYERS TIED` : `<span class="lb-rec-who${ncClass(linkOf(top))}"${ncStyle(linkOf(top))}>${esc(top.name)}</span>`}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
         </div>
         <div class="lb-list">
           <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
@@ -434,7 +452,7 @@
       if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
       if (live && places) board = withFormerHolders(board, [], live);
       if (live) board = withLiveRecord(board, live);
-      if (live || places) render(withApprovedTies(board, live, ties));
+      if (live || places) render(withTies(board, live, ties));
     });
   }
 })();

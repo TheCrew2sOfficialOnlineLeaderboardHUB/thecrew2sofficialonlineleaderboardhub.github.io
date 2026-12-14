@@ -49,6 +49,10 @@ const HUB_PLAYERS = (function () {
     return tiesP;
   }
 
+  /* A result reduced to its digits, to compare two results ("25,906PTS" = "25,906", "1:55.587" = "01:55.587").
+     Two-unit results compare their first unit only. */
+  const scoreKey = t => String(t || "").split("|")[0].replace(/\([^)]*\)/g, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+
   /* Every leaderboard entry, each with the race it belongs to (for links).
      Records marked "Too many ties" are kept apart in openTies(); approved tie requests for them are
      added back as tied world records for that player (only while the sheet still says "Too many ties"). */
@@ -97,7 +101,22 @@ const HUB_PLAYERS = (function () {
         const e = open.get(t.race_slug);
         return { ...e, open: false, name: t.player_name, key: t.name_key, tie: true };
       });
-      return named.concat(tied);
+      /* Ties by score: anyone on the 2-10 sheet with exactly the world record's result is tied for 1st place
+         (and counts as holding the world record), same as "A/B" names and approved tie requests. */
+      const raceKey = e => e.race ? e.race.slug : [e.tab, normEv(e.section), normEv(e.event)].join("|");
+      const wrScore = new Map();
+      list.forEach(e => { if (e.place === 1 && scoreKey(e.time)) wrScore.set(raceKey(e), scoreKey(e.time)); });
+      const tiedRaces = new Set();
+      let rows = named.concat(tied).map(e => {
+        if (e.place > 1 && scoreKey(e.time) && wrScore.get(raceKey(e)) === scoreKey(e.time)) { tiedRaces.add(raceKey(e)); return { ...e, place: 1, tie: true }; }
+        return e;
+      });
+      rows = rows.map(e => e.place === 1 && !e.tie && tiedRaces.has(raceKey(e)) ? { ...e, tie: true } : e);
+      // one entry per player per record (their best place): a tied player written in the 1st place cell
+      // and on the 2-10 sheet counts once
+      const best = new Map();
+      rows.forEach(e => { const k = raceKey(e) + "#" + e.key; const b = best.get(k); if (!b || e.place < b.place) best.set(k, e); });
+      return [...best.values()];
     });
     return allP;
   }
@@ -215,5 +234,5 @@ const HUB_PLAYERS = (function () {
     main.classList.remove("dark"); main.classList.add("pbg-light"); main.style.setProperty("--dt", "#141414");
   }
 
-  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg, panelBg };
+  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg, panelBg, scoreKey };
 })();
