@@ -1325,3 +1325,25 @@ html.still .pbgt-animated::before { animation: none; }
 .pp-private { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: #1b1e21; border-left: 6px solid #ffcf1a; padding: 14px 18px; margin: 0 0 18px; color: #c9ced3; font: 500 14.5px/1.5 'Inter', sans-serif; }
 .pp-private b { color: #fff; font-weight: 700; }
 .pp-private .pf-btn { margin-left: auto; color: #141414; text-decoration: none; }
+
+/* ---------- Favorites (♥, at most 20): the heart sits left of the hit list star on panels ---------- */
+.tile-fav{position:absolute;top:6px;right:42px;z-index:5;display:inline-flex;align-items:center;gap:5px;height:30px;min-width:30px;padding:0 7px;border:0;background:rgba(15,17,19,.82);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);opacity:0;transform:scale(.9);transition:opacity .15s,transform .15s,background .15s}
+.tile-fav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}
+.tile-fav span{display:none;font:800 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+a:hover>.tile-fav,a:focus-visible>.tile-fav,.tile-fav:focus-visible,.tile-fav.on,.tile-fav.sure{opacity:1;transform:none}
+.tile-fav:hover{background:#2c3034;color:#ff3c58}
+.tile-fav.on{color:#ff3c58}.tile-fav.on svg{fill:#ff3c58;stroke:#ff3c58}
+.tile-fav.sure{background:#e13b3b;color:#fff}.tile-fav.sure svg{fill:#fff;stroke:#fff}.tile-fav.sure span{display:inline}
+.tile-fav.full{background:#3a3f44}
+.tile-fav.err{background:#ff9c0a}
+.tile-fav.pop{animation:starPop .3s ease-out}
+@media (hover:none){.tile-fav{opacity:.85;transform:none;height:34px;min-width:34px;right:46px}}
+/* while the star asks "Unstar?" it's wider: the heart steps aside */
+a:has(>.tile-star.sure)>.tile-fav{opacity:0;pointer-events:none}
+.tile-star.full{background:#3a3f44}
+/* leaderboard: ♡ FAVORITE next to ☆ STAR */
+.lb-star.lb-fav{color:#ff6b81}
+.lb-star.lb-fav.on{background:#ff3c58;color:#fff}
+
+/* link box on the account page and the profile */
+a.ti-link.hs-link-box.fav{border-left-color:#ff3c58}

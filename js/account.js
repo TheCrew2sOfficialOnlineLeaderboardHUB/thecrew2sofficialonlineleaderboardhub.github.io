@@ -113,40 +113,44 @@
       if (user) tileStars();
       if (adminPage && typeof HUB_CLAIMS !== "undefined") HUB_CLAIMS.mountAdmin(adminPage, { sb, user, signIn });
     }
-    /* Hover star on event / skill / boss panels: adds the race to your personal hit list in one click
-       (removing asks once more, like the community managers' trash bin on latest world records).
-       Only for signed-in players; starred panels keep a filled star. */
-    async function tileStars() {
+    /* Hover star and heart on event / skill / boss panels: the star adds the race to your personal hit list,
+       the heart to your favorites (at most 20), in one click. Removing asks once more, like the community
+       managers' trash bin on latest world records. Only for signed-in players; starred / favorite panels keep
+       a filled star / heart. */
+    function tileStars() { tileMarks(HUB_PLAYERS.LISTS.star); tileMarks(HUB_PLAYERS.LISTS.fav); }
+    async function tileMarks(L) {
       const SEL = 'a.race-tile[href*="race.html?race="], a.tile[href*="race.html?race="]';
+      const cls = L.kind === "fav" ? "tile-fav" : "tile-star";
       let mine;
       try {
-        const { data, error } = await sb.from("hit_stars").select("race_slug");
-        if (error) return;                                  // stars not switched on in Supabase yet
+        const { data, error } = await sb.from(L.table).select("race_slug");
+        if (error) return;                                  // not switched on in Supabase yet
         mine = new Set((data || []).map(r => r.race_slug));
       } catch (e) { return; }
       const slugOf = a => { try { const q = new URL(a.href).searchParams.get("race"); const r = typeof RACES !== "undefined" && RACES.find(x => x.slug === q || x.oldSlug === q); return r ? r.slug : q; } catch (e) { return null; } };
-      const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
       const paint = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-        b.title = on ? "On your personal hit list · click to remove" : "Add to your personal hit list"; b.setAttribute("aria-label", b.title); };
+        b.title = on ? `In your ${L.title} · click to remove` : `Add to your ${L.title}`; b.setAttribute("aria-label", b.title); };
+      const say = (b, text, ms = 3500) => { const sp = b.querySelector("span"); sp.textContent = text; b.classList.add("sure"); clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("sure", "full"); sp.textContent = L.undo; }, ms); };
       function decorate() {
         document.querySelectorAll(SEL).forEach(a => {
-          if (a.querySelector(":scope > .tile-star")) return;
+          if (a.querySelector(":scope > ." + cls)) return;
           const slug = slugOf(a); if (!slug) return;
           if (getComputedStyle(a).position === "static") a.style.position = "relative";
           const b = document.createElement("button");
-          b.type = "button"; b.className = "tile-star"; b.dataset.nosound = ""; b.innerHTML = STAR + "<span>Unstar?</span>";
+          b.type = "button"; b.className = cls; b.dataset.nosound = ""; b.innerHTML = L.svg + `<span>${L.undo}</span>`;
           paint(b, mine.has(slug));
           b.addEventListener("pointerdown", e => e.stopPropagation());
           b.addEventListener("click", async e => {
             e.preventDefault(); e.stopPropagation();
             const on = mine.has(slug);
-            if (on && !b.classList.contains("sure")) { b.classList.add("sure"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("sure"), 4000); return; }
-            b.classList.remove("sure"); b.disabled = true;
-            const { data, error } = await sb.rpc("toggle_star", { slug });
+            if (on && !b.classList.contains("sure")) { say(b, L.undo, 4000); return; }
+            if (!on && mine.size >= L.max) { b.classList.add("full"); say(b, `${L.max} max`); return; }   // full: say so, nothing saved
+            b.classList.remove("sure", "full", "err"); clearTimeout(b._t); b.querySelector("span").textContent = L.undo; b.disabled = true;
+            const { data, error } = await sb.rpc(L.toggle, { slug });
             b.disabled = false;
-            if (error) { b.classList.add("err"); b.title = "Couldn't save: " + (error.message || "try again"); return; }
+            if (error) { b.classList.add("err"); b.title = "Couldn't save: " + (error.message || "try again"); if (/\b20\b|most/i.test(error.message || "")) { b.classList.add("full"); say(b, `${L.max} max`); } return; }
             if (data) mine.add(slug); else mine.delete(slug);
-            document.querySelectorAll(SEL).forEach(x => { const s2 = x.querySelector(":scope > .tile-star"); if (s2 && slugOf(x) === slug) paint(s2, !!data); });
+            document.querySelectorAll(SEL).forEach(x => { const s2 = x.querySelector(":scope > ." + cls); if (s2 && slugOf(x) === slug) paint(s2, !!data); });
             b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 300);
           });
           a.appendChild(b);
@@ -221,6 +225,7 @@
           <section>
             <div class="ac-pane" data-pane="profile"><div id="publicBox"></div></div>
             <div class="ac-pane" data-pane="records"><div id="claimsBox"></div>
+            <div id="favBox"></div>
             <div id="starBox"></div>
             <div id="hitBox"></div>
             <div id="tiesBox"></div></div>
@@ -272,8 +277,11 @@
         HUB_CLAIMS.tiesLink(page.querySelector("#tiesBox"), { sb });
         if (typeof HUB_ACHIEVE !== "undefined") {
           HUB_ACHIEVE.mountHitList(page.querySelector("#hitBox"), { sb });
-          if (HUB_ACHIEVE.mountHitLink) sb.from("hit_stars").select("race_slug").then(({ data, error }) => {
-            if (!error) HUB_ACHIEVE.mountHitLink(page.querySelector("#starBox"), { count: (data || []).length, isPublic: !!(profile && profile.hitlist_public) });
+          if (HUB_ACHIEVE.mountHitLink) [["fav", "#favBox"], ["star", "#starBox"]].forEach(([k, at]) => {
+            const L = HUB_PLAYERS.LISTS[k];
+            sb.from(L.table).select("race_slug").then(({ data, error }) => {
+              if (!error) HUB_ACHIEVE.mountHitLink(page.querySelector(at), { kind: k, count: (data || []).length, isPublic: HUB_PLAYERS.listPublic(L, profile) });
+            });
           });
           sb.from("claims").select("player_name").eq("status", "approved").then(({ data }) =>
             HUB_ACHIEVE.mountBadges(page.querySelector("#acBadges"), (data || []).map(c => c.player_name)));

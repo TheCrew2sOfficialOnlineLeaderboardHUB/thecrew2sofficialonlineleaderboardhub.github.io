@@ -849,3 +849,20 @@ body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: col
 body > * { flex-shrink: 0; }
 body > footer.hn-foot { margin-top: auto; }
 body > main { flex: 1 0 auto; }
+
+/* SHARE, ♡ and ☆ STAR: their own row under "LEADERBOARDS", clear of the world record */
+.lb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10 * var(--s)); margin-top: calc(16 * var(--s)); }
+.lb-actions .lb-share, .lb-actions .lb-star { margin: 0; top: 0; }
+@media (max-width: 900px) {
+  .lb-actions { gap: 8px; margin-top: 10px; }
+  .lb-actions .lb-share, .lb-actions .lb-star { font-size: 12px; padding: 9px 12px; min-height: 36px; }
+}
+@media (min-width: 901px) {
+  .lb-heading { top: calc(64 * var(--s)); }   /* title higher, so the button row fits above the rows */
+  .lb-actions { margin-top: calc(14 * var(--s)); flex-wrap: nowrap; white-space: nowrap; }
+  .lb-heading .lb-refresh { display: none; }  /* sat behind the rows anyway */
+}
+
+.lb-actions .lb-star-note { margin: 0; }   /* the "Added to your …" note sits at the end of the button row */
+@media (max-width: 900px) { .lb-actions .lb-star-note { flex-basis: 100%; } }
+@media (min-width: 901px) { .lb-actions .lb-star-note { font-size: calc(17 * var(--s)); padding: calc(9 * var(--s)) calc(14 * var(--s)); } }

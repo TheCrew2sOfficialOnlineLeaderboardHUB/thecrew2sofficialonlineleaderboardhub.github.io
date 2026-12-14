@@ -248,22 +248,27 @@ HUB_ACHIEVE.mountStars = async function (el, { sb, owner = false, stars = null, 
 };
 
 /* The link box to a personal hit list (account page and profiles), like the Tied records box */
-HUB_ACHIEVE.mountHitLink = function (el, { href = "hit-list.html", count = 0, isPublic = false, owner = true, who = "" }) {
+HUB_ACHIEVE.mountHitLink = function (el, { kind = "star", href = "", count = 0, isPublic = false, owner = true, who = "" }) {
   if (!el) return;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const L = HUB_PLAYERS.LISTS[kind], fav = kind === "fav";
+  const many = n => n === 1 ? "1 race or skill" : n + " races and skills";
   el.innerHTML = `
-    <div class="pf-h"><h2>Personal hit list</h2></div>
-    <a class="pf-box ti-link hs-link-box" href="${href}">
-      <span><b>${owner ? "Your personal hit list" : esc(who) + "'s personal hit list"}</b><small>${owner
-        ? `Races and skills you starred with ☆ on their leaderboard or panel. ${count ? (count === 1 ? "1 starred" : count + " starred") + " · " : ""}${isPublic ? "Public: shown on your profile." : "🔒 Private: only you can see it."}`
-        : `${count === 1 ? "1 race or skill" : count + " races and skills"} ${esc(who)} is going for.`}</small></span>
+    <div class="pf-h"><h2>${L.Title}</h2></div>
+    <a class="pf-box ti-link hs-link-box${fav ? " fav" : ""}" href="${href || L.page}">
+      <span><b>${owner ? "Your " + L.title : esc(who) + "'s " + L.title}</b><small>${owner
+        ? (fav ? `Races and skills you favorited with ♡ on their leaderboard or panel (up to ${L.max}). ${count ? count + " of " + L.max + " · " : ""}`
+               : `Races and skills you starred with ☆ on their leaderboard or panel. ${count ? (count === 1 ? "1 starred" : count + " starred") + " · " : ""}`)
+          + (isPublic ? "Public: shown on your profile." : "🔒 Private: only you can see it.")
+        : fav ? `${esc(who)}'s ${count === 1 ? "favorite race or skill" : count + " favorite races and skills"}.` : `${many(count)} ${esc(who)} is going for.`}</small></span>
       <i aria-hidden="true">→</i></a>`;
 };
 
 /* hit-list.html: one player's personal hit list, as panels. ?id=<account> for someone else's public list;
    without it, your own (with the Private / Public switch). */
-HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
+HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "star" } = {}) {
   if (!el) return;
+  const L = HUB_PLAYERS.LISTS[kind], fav = kind === "fav";
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const box = msg => {
     const m = document.querySelector("main.dp-main");
@@ -279,10 +284,10 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
   const owner = !id || (me && me.id === id);
   let colors = [];
   const setTitle = name => {
-    const t = (name ? name + "'s " : "") + "personal hit list";
+    const t = (name ? name + "'s " : "") + L.title;
     if (title) {
       // the player's display name, in their name color / gradient (like their profile header)
-      title.innerHTML = name ? `<span class="hl-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(name) ? " fancy" : ""}">${esc(name)}</span>'s personal hit list` : "Personal hit list";
+      title.innerHTML = name ? `<span class="hl-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(name) ? " fancy" : ""}">${esc(name)}</span>'s ${L.title}` : L.Title;
       const n = title.querySelector(".hl-name");
       if (n && typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.paintName) HUB_SETTINGS.paintName(n, ...colors);
     }
@@ -291,14 +296,15 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
 
   let stars = [], names = [], who = "", pub = false, verified = false;
   if (owner) {
-    if (!me) { setTitle(""); return box(`<h2>Sign in to see your personal hit list</h2><p>Star races and skills with ☆ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`); }
+    if (!me) { setTitle(""); return box(fav ? `<h2>Sign in to see your favorites</h2><p>Heart up to ${L.max} races and skills with ♡ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`
+                                            : `<h2>Sign in to see your personal hit list</h2><p>Star races and skills with ☆ on their leaderboard or panel and they'll be collected here. <a href="account.html">Sign in with Discord</a></p>`); }
     const [st, pr, cl] = await Promise.all([
-      sb.from("hit_stars").select("race_slug, created_at").order("created_at", { ascending: false }),
+      sb.from(L.table).select("race_slug, created_at").order("created_at", { ascending: false }),
       sb.from("profiles").select("*").eq("id", me.id).maybeSingle(),
       sb.from("claims").select("player_name").eq("status", "approved")]);
-    if (st.error) return box(`<h2>Not switched on yet</h2><p>The personal hit list needs the Supabase personal hit list update.</p>`);
+    if (st.error) return box(`<h2>Not switched on yet</h2><p>${fav ? "Favorites need" : "The personal hit list needs"} the ${L.sql} update.</p>`);
     stars = st.data || []; names = (cl.data || []).map(c => c.player_name); verified = names.length > 0;
-    const p = pr.data || {}; pub = !!p.hitlist_public;
+    const p = pr.data || {}; pub = HUB_PLAYERS.listPublic(L, p);
     if (HUB_PLAYERS.applyBg) HUB_PLAYERS.applyBg(p); colors = [p.name_color, p.name_color2, p.name_color3];
     const m = me.user_metadata || {};
     who = p.display_name || p.discord_name || (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || "Your";
@@ -309,11 +315,12 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
     if (HUB_PLAYERS.applyBg) HUB_PLAYERS.applyBg(p);
     colors = [p.name_color, p.name_color2, p.name_color3];
     if (back) back.href = HUB_PLAYERS.profileUrl(id);
-    if (crumbs) crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${HUB_PLAYERS.profileUrl(id)}">${esc(who)}</a><span>›</span>Personal hit list`;
-    const { data } = await sb.rpc("public_hit_list", { pid: id });
+    if (crumbs) crumbs.innerHTML = `<a href="index.html">Home</a><span>›</span><a href="${HUB_PLAYERS.profileUrl(id)}">${esc(who)}</a><span>›</span>${L.Title}`;
+    const { data } = await sb.rpc(L.publicList, { pid: id });
     stars = data || [];
     setTitle(who);
-    if (!stars.length) return box(`<h2>This hit list is private</h2><p>${esc(who)} hasn't made their personal hit list public, or hasn't starred anything yet.</p><p><a href="${HUB_PLAYERS.profileUrl(id)}">Back to ${esc(who)}'s profile</a></p>`);
+    if (!stars.length) return box(fav ? `<h2>No favorites to show</h2><p>${esc(who)} has made their favorites private, or hasn't picked any yet.</p><p><a href="${HUB_PLAYERS.profileUrl(id)}">Back to ${esc(who)}'s profile</a></p>`
+                                      : `<h2>This hit list is private</h2><p>${esc(who)} hasn't made their personal hit list public, or hasn't starred anything yet.</p><p><a href="${HUB_PLAYERS.profileUrl(id)}">Back to ${esc(who)}'s profile</a></p>`);
   }
   setTitle(who);
 
@@ -338,11 +345,12 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
   function draw() {
     el.innerHTML = `
       <div class="hp-bar">
-        <span class="hp-count">${list.length === 1 ? "1 starred" : list.length + " starred"}</span>
+        <span class="hp-count">${fav ? `${list.length} of ${L.max} favorites` : list.length === 1 ? "1 starred" : list.length + " starred"}</span>
         ${owner ? `<span class="hp-note">${pub ? (verified ? "Public: anyone can see this list on your profile." : "Public: it shows on your profile once you have a verified name.") : "Private: only you can see this list."}</span>
-        <div class="hs-vis" role="group" aria-label="Who can see your hit list"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">Public</button></div>` : ""}
+        <div class="hs-vis" role="group" aria-label="Who can see your ${L.title}"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">Public</button></div>` : ""}
       </div>
       ${list.length ? `<div class="hp-grid">${list.map(panel).join("")}</div>`
+        : fav ? `<div class="ac-box"><h2>No favorites yet</h2><p>Hover over any event or skill panel and press the ♡, or use ♡ Favorite on a leaderboard. You can pick up to ${L.max}.</p></div>`
         : `<div class="ac-box"><h2>Nothing starred yet</h2><p>Hover over any event or skill panel and press the ☆, or use ☆ Star on a leaderboard. Starred races and skills show up here.</p></div>`}`;
     // the world record on each panel, like the event lists
     if (typeof SHEET_SYNC !== "undefined") el.querySelectorAll(".hp-item").forEach(it => {
@@ -364,7 +372,7 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back } = {}) {
     if (!owner) return;
     el.querySelectorAll(".hs-vis button").forEach(b => b.onclick = async () => {
       const want = b.dataset.v === "1"; if (want === pub) return;
-      const { error } = await sb.rpc("set_hitlist_public", { make_public: want });
+      const { error } = await sb.rpc(L.setPublic, { make_public: want });
       if (error) { el.querySelector(".hp-note").textContent = "Couldn't save. Try again."; return; }
       pub = want; draw();
     });

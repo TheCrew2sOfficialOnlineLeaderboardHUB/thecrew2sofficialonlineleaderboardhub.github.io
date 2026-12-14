@@ -186,34 +186,42 @@
   /* Share: the r/ link shows this race's picture, record and holder when pasted in Discord */
   /* ☆ Star: adds this race or skill to the player's personal hit list (on their profile and account page).
      Stars belong to an account; signed out, the button explains how to start one. */
-  let starred = null;
-  async function wireStar() {
-    const b = document.querySelector(".lb-star");
-    if (!b || b.dataset.wired) return;
+  /* ☆ Star (personal hit list) and ♡ Favorite (favorites, at most 20) buttons next to SHARE */
+  const marked = { star: null, fav: null };
+  let starred = null;   // (kept for the heading markup)
+  async function wireStar() { wireMark("star", ".lb-star"); wireMark("fav", ".lb-fav"); }
+  async function wireMark(k, sel) {
+    const L = typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.LISTS ? HUB_PLAYERS.LISTS[k] : null;
+    const b = document.querySelector(k === "star" ? ".lb-star:not(.lb-fav)" : sel);
+    if (!L || !b || b.dataset.wired) return;
     b.dataset.wired = "1";
-    const show = on => { starred = on; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "★ STARRED" : "☆ STAR";
-      b.title = on ? "On your personal hit list · click to remove it" : "Add this to your personal hit list"; };
+    const link = `<a href="${L.page}">${L.title}</a>`;
+    const show = on => { marked[k] = on; if (k === "star") starred = on; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+      b.textContent = k === "fav" ? (on ? "♥ HEARTED" : "♡ HEART") : on ? `${L.iconOn} ${L.verbOn.toUpperCase()}` : `${L.icon} ${L.verb.toUpperCase()}`;
+      b.title = on ? `In your ${L.title} · click to remove it` : `Add this to your ${L.title}`; b.setAttribute("aria-label", b.title); };
     const note = text => {
       let n = document.querySelector(".lb-star-note");
-      if (!n) { n = document.createElement("div"); n.className = "lb-star-note"; n.setAttribute("role", "status"); b.closest(".lb-heading").appendChild(n); }
+      if (!n) { n = document.createElement("div"); n.className = "lb-star-note"; n.setAttribute("role", "status"); (b.closest(".lb-actions") || b.closest(".lb-heading")).appendChild(n); }
       n.innerHTML = text; clearTimeout(note.t); note.t = setTimeout(() => n.remove(), 6000);
     };
     for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));   // sign-in loads alongside
     const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
     let user = null;
     if (sb) { try { const { data } = await sb.auth.getSession(); user = data && data.session && data.session.user; } catch (e) {} }
-    if (user && starred === null) {
-      const { data } = await sb.from("hit_stars").select("race_slug").eq("race_slug", race.slug);
+    if (user && marked[k] === null) {
+      const { data } = await sb.from(L.table).select("race_slug").eq("race_slug", race.slug);
       show(!!(data && data.length));
     }
     b.onclick = async () => {
-      if (!user) { note(`Stars go on your personal hit list. <a href="account.html">Sign in with Discord</a> to start one.`); return; }
+      if (!user) { note(k === "fav" ? `Hearts go in your favorites (up to ${L.max}). <a href="account.html">Sign in with Discord</a> to pick yours.`
+                                     : `Stars go on your personal hit list. <a href="account.html">Sign in with Discord</a> to start one.`); return; }
       b.disabled = true;
-      const { data, error } = await sb.rpc("toggle_star", { slug: race.slug });
+      const { data, error } = await sb.rpc(L.toggle, { slug: race.slug });
       b.disabled = false;
-      if (error) { note(/toggle_star|function/i.test(error.message || "") ? "Stars aren't switched on yet (Supabase personal hit list update needed)." : esc(error.message || "Couldn't save. Try again.")); return; }
+      if (error) { note(new RegExp(L.toggle + "|function", "i").test(error.message || "") ? `${L.Title} aren't switched on yet (${L.sql} update needed).`.replace("Personal hit list aren't", "Stars aren't")
+                                                                                         : esc(error.message || "Couldn't save. Try again.")); return; }
       show(!!data);
-      note(data ? `Added to your <a href="account.html?tab=records#stars">personal hit list</a>.` : "Removed from your personal hit list.");
+      note(data ? `Added to your ${link}.` : `Removed from your ${link}.`);
     };
   }
 
@@ -365,7 +373,8 @@
     <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.sheetEvent || race.name)} leaderboard">
       <div class="lb-body">
         <div class="lb-heading">
-          <div class="lb-big">LEADERBOARDS<button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button><button type="button" class="lb-star${starred ? " on" : ""}" aria-pressed="${!!starred}" title="Add this to your personal hit list">${starred ? "★ STARRED" : "☆ STAR"}</button></div>
+          <div class="lb-big">LEADERBOARDS</div>
+          <div class="lb-actions"><button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button><button type="button" class="lb-star lb-fav${marked.fav ? " on" : ""}" aria-pressed="${!!marked.fav}" title="Add this to your favorites" aria-label="Add this to your favorites">${marked.fav ? "♥ HEARTED" : "♡ HEART"}</button><button type="button" class="lb-star${starred ? " on" : ""}" aria-pressed="${!!starred}" title="Add this to your personal hit list">${starred ? "★ STARRED" : "☆ STAR"}</button></div>
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">

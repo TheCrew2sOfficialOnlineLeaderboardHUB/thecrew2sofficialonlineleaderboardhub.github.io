@@ -46,13 +46,19 @@
     let me = null;
     try { const { data } = await sb.auth.getSession(); me = data && data.session && data.session.user; } catch (e) {}
     const who = p.display_name || p.discord_name || (p.names || [])[0] || "";
-    if (me && me.id === p.id) {
-      const [{ data }, st] = await Promise.all([sb.from("profiles").select("hitlist_public").eq("id", me.id).maybeSingle(), sb.from("hit_stars").select("race_slug")]);
-      if (!st.error) HUB_ACHIEVE.mountHitLink(box, { count: (st.data || []).length, isPublic: !!(data && data.hitlist_public) });
-      return;
-    }
-    const { data } = await sb.rpc("public_hit_list", { pid: p.id });
-    if (data && data.length) HUB_ACHIEVE.mountHitLink(box, { href: "hit-list.html?id=" + encodeURIComponent(p.id), count: data.length, owner: false, who });
+    // favorites (♡) first, then the personal hit list (☆)
+    const fbox = el.querySelector("#ppFavs");
+    const one = async (k, at) => {
+      const L = HUB_PLAYERS.LISTS[k];
+      if (me && me.id === p.id) {
+        const [{ data }, st] = await Promise.all([sb.from("profiles").select(L.col).eq("id", me.id).maybeSingle(), sb.from(L.table).select("race_slug")]);
+        if (!st.error) HUB_ACHIEVE.mountHitLink(at, { kind: k, count: (st.data || []).length, isPublic: HUB_PLAYERS.listPublic(L, data) });
+        return;
+      }
+      const { data } = await sb.rpc(L.publicList, { pid: p.id });
+      if (data && data.length) HUB_ACHIEVE.mountHitLink(at, { kind: k, href: L.page + "?id=" + encodeURIComponent(p.id), count: data.length, owner: false, who });
+    };
+    await Promise.all([fbox ? one("fav", fbox).catch(() => {}) : null, one("star", box).catch(() => {})]);
   }
 
   /* Admin only: take down an uploaded picture (the player goes back to their Discord picture) */
@@ -171,6 +177,7 @@
         <div><b>${other}</b><span>Other top 10 places</span></div>
         <div><b>${disc}</b><span>${discLabel}</span></div>
       </div>
+      <div id="ppFavs"></div>
       <div id="ppStars"></div>
       ${sections.map(([n, list]) => `
         <div class="pf-h"><h2>${esc(n)}</h2><span class="pp-count">${list.length ? esc([list.filter(r => r.place === 1).length + " WR", list.filter(r => r.place > 1).length + " other"].join(" · ")) : ""}</span></div>
