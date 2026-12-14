@@ -98,7 +98,9 @@
        - approved tie requests (account page → Ties), while The Big Sheet says "Too many ties"
      In that order: the 1st place cell, then the 2-10 sheet's own order, then tie requests by approval.
      There's no limit: with more tied players than the leaderboard's 10 places, it simply gets longer.
-     Places after a tie skip ahead (three players tied for 1st, then 4th), and equal results further down share a place. */
+     Equal results share a place anywhere on the board, and the next place follows on without a gap
+     (three tied for 1st, then 2nd; two tied for 4th, then 5th). Every place down to 10th still gets a row,
+     so a board with shared places has more than 10 rows. */
   const isOpenTie = live => live && /^too many ties$/i.test(String(live.name || "").trim());
   const scoreKey = t => String(t || "").split("|")[0].replace(/\([^)]*\)/g, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
   function withTies(board, live, ties) {
@@ -123,15 +125,17 @@
     if (!tied.length) return board;                                   // "Too many ties" with nobody named yet
     if (tied.length === 1 && !isOpenTie(live)) tied[0].tied = false;   // just the record holder: no tie
     const others = rest.filter(p => !seen.has(key(p.name)));
-    let rank = tied.length, prev = null;
-    const ranked = others.map((p, i) => {                             // equal results share a place
+    // equal results share a place and the next place follows on (1, 1, 1, 2 … 4, 4, 5)
+    let rank = 1, prev = null;
+    const ranked = others.map(p => {
       const sk = scoreKey(p.time);
-      if (!(sk && sk === prev)) rank = tied.length + i + 1;
+      if (!(sk && sk === prev)) rank++;
       prev = sk;
       return { ...p, rank };
     });
-    const rows = [...tied, ...ranked].slice(0, Math.max(PLACES, tied.length));
-    while (rows.length < PLACES) rows.push({ ...EMPTY, rank: rows.length + 1 });
+    // every place down to 10th gets a row, so a board with shared places has more than 10 rows
+    const rows = [...tied, ...ranked];
+    for (let r = rank + 1; r <= PLACES; r++) rows.push({ ...EMPTY, rank: r });
     rows.tieCount = tied.length > 1 || isOpenTie(live) ? tied.length : 0;
     return rows;
   }
