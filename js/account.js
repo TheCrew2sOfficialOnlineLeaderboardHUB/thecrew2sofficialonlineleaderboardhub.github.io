@@ -148,7 +148,7 @@
             b.classList.remove("sure", "full", "err"); clearTimeout(b._t); b.querySelector("span").textContent = L.undo; b.disabled = true;
             const { data, error } = await sb.rpc(L.toggle, { slug });
             b.disabled = false;
-            if (error) { b.classList.add("err"); b.title = "Couldn't save: " + (error.message || "try again"); if (/\b20\b|most/i.test(error.message || "")) { b.classList.add("full"); say(b, `${L.max} max`); } return; }
+            if (error) { b.classList.add("err"); b.title = "Couldn't save: " + (error.message || "try again"); if (/most you can have/i.test(error.message || "")) { b.classList.add("full"); say(b, `${L.max} max`); } return; }
             if (data) mine.add(slug); else mine.delete(slug);
             document.querySelectorAll(SEL).forEach(x => { const s2 = x.querySelector(":scope > ." + cls); if (s2 && slugOf(x) === slug) paint(s2, !!data); });
             b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 300);
