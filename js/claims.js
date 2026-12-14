@@ -1065,7 +1065,7 @@ const HUB_CLAIMS = (function () {
           </div>
         </div>
         <div class="pp-bg">
-          <div class="ti-pick-h"><span>Profile background</span><small>shown behind your public profile and your personal hit list</small></div>
+          <div class="ti-pick-h"><span>Profile background</span><small>shown behind your public profile, your favorites and your personal hit list</small></div>
           <div class="pp-bg-grid" role="radiogroup" aria-label="Profile background">${P.BACKGROUNDS.map(b =>
             `<button type="button" role="radio" class="pp-bg-sw" data-bg="${b.id}"><i class="pp-bg-th pbgt-${b.id || "default"}" aria-hidden="true"></i><span>${esc(b.name)}</span></button>`).join("")}</div>
           <div class="ev-actions"><label class="ti-addproof pp-pic-up">Upload a background<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label></div>
