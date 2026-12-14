@@ -1,6 +1,17 @@
 {
  "records": [
   {
+   "slug": "touring-car-serial-jumpers",
+   "time": "02:12.673",
+   "holder": "KROZVEX",
+   "platform": "Playstation",
+   "car": "935 2.0 Coupé \"Baby\"",
+   "link": "https://www.youtube.com/watch?v=vvcEl-FEm0A&t=300s",
+   "prevHolder": "WheelModeAbuser",
+   "prevTime": "02:13.570",
+   "at": "2026-12-14T15:23:53.969Z"
+  },
+  {
    "slug": "offroad-slalom-bayonne",
    "time": "20,868PTS",
    "holder": "EMCDUD_YT",
