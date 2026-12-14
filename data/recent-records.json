@@ -2,6 +2,17 @@
  "records": [
   {
    "slug": "offroad-slalom-bayonne",
+   "time": "20,868PTS",
+   "holder": "EMCDUD_YT",
+   "platform": "PC",
+   "car": "T.50",
+   "link": "https://www.youtube.com/watch?v=vddyZKNqafw",
+   "prevHolder": "EMCDUD_YT",
+   "prevTime": "20,865PTS",
+   "at": "2026-12-14T01:57:30.379Z"
+  },
+  {
+   "slug": "offroad-slalom-bayonne",
    "time": "20,865PTS",
    "holder": "EMCDUD_YT",
    "platform": "PC",
