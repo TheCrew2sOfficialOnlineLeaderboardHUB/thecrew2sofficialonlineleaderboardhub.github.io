@@ -130,14 +130,27 @@
           bin.disabled = true;
           const { error } = await sb.from("hidden_recent").insert({ rec_key: card.dataset.key });
           if (error && error.code !== "23505") { bin.disabled = false; bin.title = "Couldn't remove it: " + (/hidden_recent/.test(error.message || "") ? "run Supabase hidden records.sql first" : error.message); bin.classList.add("err"); return; }
-          render(list.filter(x => x.slug + "|" + x.at !== card.dataset.key));
+          fresh(list.filter(x => x.slug + "|" + x.at !== card.dataset.key));
         });
         card.appendChild(bin);
       });
     });
   }
 
+  /* Coming back to the homepage: draw the list this tab showed last time straight away (no pop-in),
+     then check for newer records in the background and redraw only if something changed. */
+  const KEY = "hub-recent-list";
+  let shown = null;
+  try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && Array.isArray(c.list) && now - c.at < 6 * H) { render(c.list); shown = JSON.stringify(c.list); } } catch (e) {}
+  const fresh = list => {
+    const j = JSON.stringify(list);
+    try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list })); } catch (e) {}
+    if (j === shown) return;
+    const track = host.querySelector(".rr-panels"), x = track ? track.scrollLeft : 0;
+    render(list); shown = j;
+    const t2 = host.querySelector(".rr-panels"); if (t2 && x) t2.scrollLeft = x;   // keep the place if it was scrolled
+  };
   if (/[?&]demo-recent\b/.test(location.search)) render(SAMPLE);
   else Promise.all([fetch("data/recent-records.json?t=" + Math.floor(now / 300e3), { cache: "no-cache" }).then(r => r.ok ? r.json() : null), hiddenP])
-    .then(([d, hidden]) => d && render((d.records || []).filter(s => !hidden.has(s.slug + "|" + s.at)))).catch(e => console.warn("RRERR", e && e.stack));
+    .then(([d, hidden]) => d && fresh((d.records || []).filter(s => !hidden.has(s.slug + "|" + s.at)))).catch(e => console.warn("RRERR", e && e.stack));
 })();
