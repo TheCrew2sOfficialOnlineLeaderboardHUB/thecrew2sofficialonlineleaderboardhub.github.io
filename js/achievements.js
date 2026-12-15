@@ -336,13 +336,18 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
   all.forEach(e => { if (!e.race) return; const a = bySlug.get(e.race.slug) || []; a.push(e); bySlug.set(e.race.slug, a); });
   const clean = t => String(t || "").replace(/\s*[ᯓ≂➤]+/g, "").trim();
 
+  /* boss panels: where the blank "WORLD RECORD:" line sits (top, height, picture height), as in js/boss-records.js */
+  const BOSS_LINE = {
+    "images/sr-keys-to-the-city.jpg": [906, 48, 1129], "images/boss-the-switch.jpg": [906, 48, 1129],
+    "images/boss-mutual-benefit.jpg": [903, 48, 1125], "images/boss-beat-the-duke.jpg": [907, 48, 1129]
+  };
   const panel = s => {
     const r = s.race, D = DISCIPLINES[r.discipline] || {}, rows = (bySlug.get(r.slug) || []).slice().sort((a, b) => a.place - b.place);
     const wr = rows.filter(e => e.place === 1), mine = rows.find(e => keys.has(e.key));
     const fmt = t => { t = clean(t); return typeof HUB_SETTINGS !== "undefined" && D.format ? HUB_SETTINGS.units(t, D.format) : t; };
     const you = !names.length ? "" : mine ? (mine.place === 1 ? `<span class="hs-you wr">${owner ? "Your" : esc(who) + "'s"} world record${wr.length > 1 ? " (tied)" : ""}</span>` : `<span class="hs-you">${owner ? "You" : esc(who)}: #${mine.place}${mine.time ? " · " + esc(fmt(mine.time)) : ""}</span>`) : `<span class="hs-you none">${owner ? "You're" : esc(who) + " is"} not on the board yet</span>`;
     return `<div class="hp-item" data-slug="${esc(r.slug)}">
-      <a class="race-tile${r.image !== D.placeholder ? " rec-card" : ""}" href="race.html?race=${encodeURIComponent(r.slug)}" title="${esc(r.sheetEvent || r.name)}"><img src="${esc(r.image)}" alt="${esc(r.sheetEvent || r.name)}" loading="lazy" draggable="false"></a>
+      <a class="race-tile${r.image !== D.placeholder || D.boss ? " rec-card" : ""}" href="race.html?race=${encodeURIComponent(r.slug)}" title="${esc(r.sheetEvent || r.name)}"><img src="${esc(r.image)}" alt="${esc(r.sheetEvent || r.name)}" loading="lazy" draggable="false"></a>
       <div class="hp-info"><small>${esc(D.label || D.section || "")}</small>
         <span class="hs-wr">${wr.length ? `WR ${esc(wr.length > 2 ? wr.length + " players tied" : wr.map(e => e.name).join(" / "))}${wr[0].time ? " · " + esc(fmt(wr[0].time)) : ""}` : "WR: too many ties"}</span>${you}</div>
     </div>`;
@@ -361,7 +366,7 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
     // the world record on each panel, like the event lists
     if (typeof SHEET_SYNC !== "undefined") el.querySelectorAll(".hp-item").forEach(it => {
       const s = list.find(x => x.race.slug === it.dataset.slug), r = s.race, D = DISCIPLINES[r.discipline] || {};
-      if (r.image === D.placeholder || !r.sheetEvent) return;
+      if ((r.image === D.placeholder && !D.boss) || !r.sheetEvent) return;
       SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events").then(rec => {
         let t = rec && rec.time ? String(rec.time) : "";
         const u = typeof HUB_SETTINGS !== "undefined" && rec ? HUB_SETTINGS.panel(rec.time, rec.time2, D.format) : null;
@@ -372,6 +377,8 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
         const span = document.createElement("span");
         span.className = "rec-text" + (t.length > 17 ? " longest" : t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
         span.textContent = t;
+        const line = BOSS_LINE[r.image];   // boss panels have their record line in a different spot
+        if (line) { span.style.top = (line[0] / line[2] * 100) + "%"; span.style.height = (line[1] / line[2] * 100) + "%"; }
         it.querySelector(".race-tile").appendChild(span);
       }).catch(() => {});
     });
