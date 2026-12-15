@@ -121,8 +121,8 @@
       cleanup(old);
       window.HUB_LEAVE_GUARD = null; here = new URL(href, location.href).href;
       D.title = doc.title;
-      const meta = doc.querySelector('meta[name="description"]'), here = D.querySelector('meta[name="description"]');
-      if (meta && here) here.setAttribute("content", meta.getAttribute("content"));
+      const meta = doc.querySelector('meta[name="description"]'), myMeta = D.querySelector('meta[name="description"]');
+      if (meta && myMeta) myMeta.setAttribute("content", meta.getAttribute("content"));
       const body = D.importNode(doc.body, true);
       // keep the top bar exactly as it is: same fitted size and the account button carried over
       const oldTop = D.querySelector(".hn-top"), newTop = body.querySelector(".hn-top");
