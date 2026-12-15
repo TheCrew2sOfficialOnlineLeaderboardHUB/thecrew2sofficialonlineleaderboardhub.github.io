@@ -48,7 +48,15 @@
   if (D.backColor) root.setProperty("--back", D.backColor);
   if (D.highlight) { root.setProperty("--hl-a", D.highlight[0]); root.setProperty("--hl-b", D.highlight[1]); }
 
-  const saved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
+  const mainSaved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
+  /* Main / Solo: the main leaderboards (The Big Sheet + the 2-10 sheet) or the solo ones (the solo sheet +
+     its own 2-10 sheet). ?s=solo in the address; the last choice is remembered. Live Xtrem is solo already. */
+  const soloOK = race.discipline !== "live-xtrem" && typeof SHEET_SYNC !== "undefined" && !!SHEET_SYNC.getSoloRecord;
+  let mode = "main";
+  try { mode = localStorage.getItem("hub-lb-mode") || "main"; } catch (e) {}
+  { const sp = new URLSearchParams(location.search).get("s"); if (sp) mode = sp; }
+  if (mode !== "solo" || !soloOK) mode = "main";
+  let saved = mode === "solo" ? SAMPLE_LEADERBOARD.players : mainSaved;
 
   /* How a result is shown (two-unit results keep both numbers, as in the sheet):
      speedtraps "447.3 | 719.9" (MPH | KM/H), escapes yards + meters -> "48,036 | 43,924". */
@@ -244,7 +252,8 @@
     let url = location.href.split("#")[0];
     fetch(preview, { method: "HEAD", cache: "no-store" }).then(r => { if (r.ok) url = preview; }).catch(() => {});
     b.onclick = async () => {
-      const title = (race.sheetEvent || race.name) + " · The Crew 2 world record";
+      if (mode === "solo") url = location.href.split("#")[0];   // the preview page shows the main record
+      const title = (race.sheetEvent || race.name) + (mode === "solo" ? " · The Crew 2 solo world record" : " · The Crew 2 world record");
       try {
         if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, url }); return; }
         await navigator.clipboard.writeText(url);
@@ -384,7 +393,7 @@
       <div class="lb-body">
         <div class="lb-heading">
           <div class="lb-big">LEADERBOARDS</div>
-          <div class="lb-actions"><button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button><button type="button" class="lb-star lb-fav${marked.fav ? " on" : ""}" aria-pressed="${!!marked.fav}" title="Add this to your favorites" aria-label="Add this to your favorites">${marked.fav ? "♥ HEARTED" : "♡ HEART"}</button><button type="button" class="lb-star${starred ? " on" : ""}" aria-pressed="${!!starred}" title="Add this to your personal hit list">${starred ? "★ STARRED" : "☆ STAR"}</button></div>
+          <div class="lb-actions">${soloOK ? `<div class="lb-mode" role="group" aria-label="Main or solo leaderboard"><button type="button" data-m="main" class="${mode === "main" ? "on" : ""}" aria-pressed="${mode === "main"}">MAIN</button><button type="button" data-m="solo" class="${mode === "solo" ? "on" : ""}" aria-pressed="${mode === "solo"}">SOLO</button></div>` : ""}<button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button><button type="button" class="lb-star lb-fav${marked.fav ? " on" : ""}" aria-pressed="${!!marked.fav}" title="Add this to your favorites" aria-label="Add this to your favorites">${marked.fav ? "♥ HEARTED" : "♡ HEART"}</button><button type="button" class="lb-star${starred ? " on" : ""}" aria-pressed="${!!starred}" title="Add this to your personal hit list">${starred ? "★ STARRED" : "☆ STAR"}</button></div>
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
@@ -459,18 +468,23 @@
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
   if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.linked().then(m => { LINKS = m; linksReady = true; if (lastBoard) render(lastBoard); });
-  if (race.sheetEvent && typeof SHEET_SYNC !== "undefined") {
+  let loadId = 0;
+  function load() {
+    if (!race.sheetEvent || typeof SHEET_SYNC === "undefined") return;
+    const id = ++loadId, solo = mode === "solo";
     const tab = D.tab || "Events";
     // Places 2-10 from the places sheet (when set up) replace the ones saved in js/races.js
-    const placesP = SHEET_SYNC.getPlaces(D.section, race.sheetEvent, tab)
+    const placesP = (solo ? SHEET_SYNC.getSoloPlaces : SHEET_SYNC.getPlaces)(D.section, race.sheetEvent, tab)
       .catch(err => { console.warn("Places 2-10 not loaded; using saved ones.", err); return null; });
-    const liveP = SHEET_SYNC.getRecord(D.section, race.sheetEvent, tab)
+    const liveP = (solo ? SHEET_SYNC.getSoloRecord : SHEET_SYNC.getRecord)(D.section, race.sheetEvent, tab)
       .catch(err => { console.warn("Live record not loaded; showing saved leaderboard.", err); return null; });
     // The 2-10 sheet is the source of truth: its Apps Script moves the old 1st place to 2nd by itself.
     // Until it runs (up to ~10 minutes), the new record holder is simply hidden from 2-10 so nobody shows twice.
-    const tiesP = typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.approvedTies
+    // Tie requests are for the main leaderboards only.
+    const tiesP = !solo && typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.approvedTies
       ? HUB_PLAYERS.approvedTies().catch(() => []) : Promise.resolve([]);
     Promise.all([liveP, placesP, tiesP]).then(([live, places, ties]) => {
+      if (id !== loadId) return;   // switched Main / Solo again in the meantime
       let board = saved;
       if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
       if (live && places) board = withFormerHolders(board, [], live);
@@ -478,4 +492,18 @@
       if (live || places) render(withTies(board, live, ties));
     });
   }
+  load();
+  // the Main / Solo switch
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".lb-mode button");
+    if (!b || b.dataset.m === mode) return;
+    mode = b.dataset.m;
+    try { localStorage.setItem("hub-lb-mode", mode); } catch (err) {}
+    const u = new URL(location.href);
+    if (mode === "solo") u.searchParams.set("s", "solo"); else u.searchParams.delete("s");
+    try { history.replaceState(history.state, "", u.href); } catch (err) {}
+    saved = mode === "solo" ? SAMPLE_LEADERBOARD.players : mainSaved;
+    render(saved);
+    load();
+  });
 })();

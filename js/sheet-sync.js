@@ -131,19 +131,19 @@ const SHEET_SYNC = (function () {
      the site then shows the places saved in js/races.js. */
   const PLACES_SHEET_ID = "1fKpOw1lHJV4WfWcA9EXbRXneOgCewLkdyl8IHPmvFVQ";   // "Leaderboard HUB Website" places sheet
   const placesUrl = tab => `https://docs.google.com/spreadsheets/d/${PLACES_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
-  async function loadPlaces(tab) {
-    const KEY = "tc2-places-v1-" + tab;
+  async function loadPlaces(tab, id = PLACES_SHEET_ID) {
+    const KEY = "tc2-places-v1-" + (id === PLACES_SHEET_ID ? "" : id.slice(0, 8) + "-") + tab;
     try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && Date.now() - c.t < CACHE_MS) return c.rows; } catch (e) {}
     let rows = null;
     if (API_KEY) {   // the API gives every cell exactly as shown in the sheet (the CSV export can drop numbers in mixed columns)
       try {
-        const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${PLACES_SHEET_ID}/values/${encodeURIComponent(tab)}?key=${encodeURIComponent(API_KEY)}`, { cache: "no-store" });
+        const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${encodeURIComponent(tab)}?key=${encodeURIComponent(API_KEY)}`, { cache: "no-store" });
         if (res.ok) rows = ((await res.json()).values || []).map(r => r.map(c => String(c)));
         else console.warn("Sheets API answered " + res.status + " for the places sheet; using CSV instead.");
       } catch (e) { console.warn("Sheets API unreachable for the places sheet; using CSV instead.", e); }
     }
     if (!rows) {
-      const res = await fetch(placesUrl(tab), { cache: "no-store" });
+      const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Places sheet download failed: " + res.status);
       rows = parseCSV(await res.text());
     }
@@ -234,6 +234,37 @@ const SHEET_SYNC = (function () {
     try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
     return rows;
   }
+  // The solo sheet with its video links (like The Big Sheet), for the Solo leaderboards
+  const soloInflight = {};
+  function loadSoloLinked(tab) {
+    if (!soloInflight[tab]) soloInflight[tab] = (async () => {
+      const KEY = "tc2-solo-linked-v1-" + tab;
+      try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && Date.now() - c.t < CACHE_MS) return c.data; } catch (e) {}
+      let data = null;
+      if (API_KEY) {
+        try {
+          const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SOLO_SHEET_ID}?ranges=${encodeURIComponent(tab)}&fields=${encodeURIComponent("sheets.data.rowData.values(formattedValue,hyperlink,textFormatRuns.format.link.uri)")}&key=${encodeURIComponent(API_KEY)}`, { cache: "no-store" });
+          if (res.ok) data = fromApi(await res.json());
+        } catch (e) {}
+      }
+      if (!data) data = { rows: await loadSolo(tab), links: null };
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+      return data;
+    })().finally(() => setTimeout(() => { delete soloInflight[tab]; }, CACHE_MS));
+    return soloInflight[tab];
+  }
+  async function getSoloRecord(sectionName, eventName, tab = "Events") {
+    const { rows, links } = await loadSoloLinked(tab);
+    return findRecord(rows, sectionName, eventName, links);
+  }
+  /* Solo places 2-10: a copy of the 2-10 sheet for the solo leaderboards (same columns, same Apps Script).
+     Put its ID here once it's made and shared as "Anyone with the link can view". Empty = Solo boards show 1st place only. */
+  const SOLO_PLACES_SHEET_ID = "";
+  async function getSoloPlaces(sectionName, eventName, tab = "Events") {
+    if (!SOLO_PLACES_SHEET_ID) return null;
+    return findPlaces(await loadPlaces(tab, SOLO_PLACES_SHEET_ID), sectionName, eventName);
+  }
+
   let soloP = null;
   function getSoloNames() {
     if (!soloP) soloP = Promise.all(["Events", "Skills"].map(t => loadSolo(t).then(rows => listRecords(rows, t)).catch(e => { console.warn(e); return []; })))
@@ -241,6 +272,6 @@ const SHEET_SYNC = (function () {
     return soloP;
   }
 
-  return { getRecord, getPlaces, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  return { getRecord, getPlaces, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!SOLO_PLACES_SHEET_ID, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;

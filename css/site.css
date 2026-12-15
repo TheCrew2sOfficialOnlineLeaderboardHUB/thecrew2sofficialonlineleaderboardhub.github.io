@@ -866,6 +866,12 @@ body > main { flex: 1 0 auto; }
   .lb-heading .lb-refresh { display: none; }  /* sat behind the rows anyway */
 }
 
+/* Main / Solo switch (js/race-page.js) */
+.lb-mode { display: inline-flex; background: #1b1e21; padding: calc(3 * var(--s)); gap: calc(3 * var(--s)); }
+.lb-mode button { border: 0; background: transparent; color: #9aa0a6; cursor: pointer; font: 700 calc(17 * var(--s))/1 'Montserrat', sans-serif; letter-spacing: .06em; padding: calc(6 * var(--s)) calc(14 * var(--s)); }
+.lb-mode button:hover { color: #fff; }
+.lb-mode button.on { background: #ffcf1a; color: #121416; }
+@media (max-width: 900px) { .lb-mode { padding: 3px; gap: 3px; } .lb-mode button { font-size: 12px; padding: 0 12px; min-height: 30px; } }
 .lb-actions .lb-star-note { margin: 0; }   /* the "Added to your …" note sits at the end of the button row */
 @media (max-width: 900px) { .lb-actions .lb-star-note { flex-basis: 100%; } }
 @media (min-width: 901px) { .lb-actions .lb-star-note { font-size: calc(17 * var(--s)); padding: calc(9 * var(--s)) calc(14 * var(--s)); } }
