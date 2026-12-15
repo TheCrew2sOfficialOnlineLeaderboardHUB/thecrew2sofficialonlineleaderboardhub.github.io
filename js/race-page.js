@@ -147,7 +147,11 @@
     const badge = cls || D.badge;
     const level = (cls && CLASS_LEVELS[cls]) || D.level || 280;
     const color = CLASS_COLORS[badge];
-    return `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span><b>${level}</b> <span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}`;
+    const ic = CLASS_ICONS.indexOf(badge);
+    const tag = ic >= 0
+      ? `<span class="lb-badge lb-ic" role="img" aria-label="${esc(badge)}" title="${esc(badge)}" style="background-position:0 ${(ic / (CLASS_ICONS.length - 1) * 100).toFixed(4)}%"></span>`
+      : `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span>`;
+    return `${tag}<b>${level}</b> <span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}`;
   }
   /* ᯓ➤ after the vehicle: the run was helped by multiple players (marked on The Big Sheet / places sheet) */
   function assistMark(p) {

@@ -407,6 +407,7 @@ footer .right .creator span { color: var(--red); }
   display: inline-grid; place-items: center; width: calc(30 * var(--s)); height: calc(28 * var(--s)); margin-right: calc(8 * var(--s));
   background: var(--accent, #ffcf1a); color: #fff; font-weight: 800; font-style: italic; font-size: calc(15 * var(--s)); vertical-align: middle; position: relative; top: calc(-2 * var(--s));
 }
+.lb-badge.lb-ic { flex: none; min-width: calc(28 * var(--s)); width: calc(28 * var(--s)); height: calc(28 * var(--s)); background: url("../images/class-icons.png") 0 0 / 100% 1600% no-repeat; }
 .lb-time { display: grid; place-items: center; background: #1c1f22; margin-left: var(--gap); font-size: var(--tf, calc(31 * var(--s))); white-space: nowrap; font-weight: 700; letter-spacing: .03em; }
 
 /* highlighted row (mouse hover, keyboard focus or tap) — like the player's own row in game */
@@ -446,6 +447,7 @@ footer .right .creator span { color: var(--red); }
   .lb-name { font-size: 14px; }
   .lb-car { font-size: 10px; }
   .lb-badge { width: 18px; height: 16px; font-size: 9px; margin-right: 4px; top: -1px; }
+  .lb-badge.lb-ic { min-width: 16px; width: 16px; height: 16px; }
   .lb-time { font-size: 14px; }
   }
 
@@ -718,6 +720,7 @@ a.sheet-tile:hover, a.sheet-tile:focus-visible { filter: brightness(1.15); trans
   .lb-rank { width: 44px; font-size: 20px; }
   .lb-name { font-size: 18px; } .lb-car { font-size: 13px; }
   .lb-badge { width: 22px; height: 20px; font-size: 11px; }
+  .lb-badge.lb-ic { min-width: 20px; width: 20px; height: 20px; }
   .lb-time { font-size: 18px; } .lb.two-units .lb-time, .lb.wide-result .lb-time { font-size: 15px; }
   .lb-watch a { font-size: 12px; padding: 4px 10px; } .lb-watch a::before { content: none; }
 }
