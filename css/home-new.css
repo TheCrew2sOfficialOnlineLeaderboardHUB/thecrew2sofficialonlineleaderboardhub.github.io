@@ -499,6 +499,7 @@ html:has(body.hn) { overflow-x: clip; }
 .pf-sub{color:#a3a8ad;font-size:15px;margin:8px 0 14px;display:flex;gap:10px;align-items:center}
 .pf-sub img{width:18px;height:18px}
 .pf-tags{display:flex;gap:8px;flex-wrap:wrap}
+.pf-favs{margin-top:8px}
 .pf-tag{font:700 12px/1 'Montserrat',sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:7px 11px;background:#2b2f33;color:#fff;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .pf-tag.v{background:#2fd36b;color:#0e2a18}.pf-tag.d{background:#5865f2}
 .pf-btns{display:flex;flex-direction:column;gap:10px}

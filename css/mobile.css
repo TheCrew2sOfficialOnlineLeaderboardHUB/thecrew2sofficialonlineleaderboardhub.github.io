@@ -227,6 +227,7 @@
 /* ---------- Everywhere: breadcrumbs, tap sizes, forms ---------- */
 @media (max-width: 900px) {
   .pf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pf-tags.pf-favs { margin-top: 6px; }
   .pf-tags .pf-tag { margin: 0; }
 
   /* breadcrumbs: one line. "Home" is already in the bottom bar, so it's left out here. */

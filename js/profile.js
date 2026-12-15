@@ -11,7 +11,8 @@
     if (typeof HUB_SETTINGS === "undefined") return "";
     const d = HUB_SETTINGS.favInfo(p.fav_disc || (p.fav ? "fam:" + p.fav : ""), "disc"), k = HUB_SETTINGS.favInfo(p.fav_skill, "skill");
     const tag = (i, label) => i ? `<a class="pf-tag fav ${i.family.cls}" href="${i.page}">${label}: ${esc(i.name)}</a>` : "";
-    return tag(d, "Favorite discipline") + tag(k, "Favorite skill");
+    const favs = tag(d, "Favorite discipline") + tag(k, "Favorite skill");
+    return favs ? `</div><div class="pf-tags pf-favs">${favs}` : "";   // favorites get their own line (closes the first row of tags)
   }
   const FAV = { "street-race": ["Street Racing", "st"], offroad: ["Offroad", "of"], freestyle: ["Freestyle", "fs"], "pro-racing": ["Pro Racing", "pr"] };
   let id = new URLSearchParams(location.search).get("id");
