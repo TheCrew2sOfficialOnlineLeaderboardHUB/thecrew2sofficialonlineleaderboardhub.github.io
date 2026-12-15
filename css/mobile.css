@@ -18,6 +18,7 @@
   .hn-top .search { flex: 1 1 auto; min-width: 0; margin-left: 4px; }
   .hn-top .search label { height: 40px; }
   .hn-top .search input { font-size: 16px; }   /* 16px: phones don't zoom in when you tap it */
+  .hn-top .results { width: auto; min-width: 0; right: 0; }
   .hn-top .menu-btn { width: 42px; height: 42px; flex: none; }
   .hn-brand img { height: 26px; }
 
