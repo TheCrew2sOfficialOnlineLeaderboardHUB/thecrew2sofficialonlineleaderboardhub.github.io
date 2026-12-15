@@ -1,0 +1,148 @@
+/* Builds the horizontal race box on an events page (the page's <body data-discipline="...">)
+   and drives its scroll bar. */
+(function () {
+  const viewport = document.getElementById("raceViewport");
+  const track = document.getElementById("raceTrack");
+  const bar = document.getElementById("raceBar");
+  const thumb = document.getElementById("raceThumb");
+  const prev = document.getElementById("racePrev");
+  const next = document.getElementById("raceNext");
+  if (!viewport || typeof RACES === "undefined") return;
+  const discipline = document.body.dataset.discipline || "street-race";
+  const D = DISCIPLINES[discipline];
+  const list = RACES.filter(r => r.discipline === discipline);
+
+  /* ---------- race tiles ---------- */
+  const label = r => String(r.sheetEvent || r.name).replace(/"/g, "&quot;");
+  track.innerHTML = list.map((r, i) =>
+    `<a class="race-tile${r.image !== D.placeholder ? " rec-card" : ""}" href="race.html?race=${encodeURIComponent(r.slug)}" title="${label(r)}">
+       <img src="${r.image}" alt="${label(r)}" loading="${i < 8 ? "eager" : "lazy"}" draggable="false">
+       ${r.image === D.placeholder ? `<span class="race-num">${i + 1}</span>` : ""}
+     </a>`).join("");
+
+  /* ---------- world records on the event panels (live from The Big Sheet) ---------- */
+  if (typeof SHEET_SYNC !== "undefined") {
+    const tiles = track.querySelectorAll(".race-tile");
+    list.forEach((r, i) => {
+      if (r.image === D.placeholder || !r.sheetEvent) return;
+      SHEET_SYNC.getRecord(D.section, r.sheetEvent, D.tab || "Events").then(rec => {
+        let t = rec && rec.time ? String(rec.time) : "";
+        const u = typeof HUB_SETTINGS !== "undefined" && rec ? HUB_SETTINGS.panel(rec.time, rec.time2, D.format) : null;   // speedtraps / escapes: chosen units
+        if (u !== null) t = u;
+        else t = t.split("|")[0].replace(/\s*\([^)]*\)/g, "").replace(/PTS?$/i, "PTS").replace(/^(\d):(\d\d\.\d+)$/, "0$1:$2").trim();
+        if (!t) return;
+        if (u === null && /^[\d.,]+$/.test(t)) t += D.format === "mph" ? "MPH" : D.format === "yd" ? "yd" : "PTS";   // game shows 447.3MPH / 48036yd / 54,021PTS (a plain number elsewhere is points)
+        const span = document.createElement("span");
+        span.className = "rec-text" + (t.length > 17 ? " longest" : t.length > 15 ? " longer" : t.length > 12 ? " long" : "");
+        span.textContent = t;
+        tiles[i].appendChild(span);
+      }).catch(() => {});
+    });
+  }
+
+  /* ---------- phones: swipe through the panels, or see them all in a grid (css/mobile.css) ---------- */
+  const box = viewport.closest(".race-box");
+  if (box && !box.querySelector(".ev-view")) {
+    const VIEW_KEY = "hub-event-view";
+    let view = "swipe";
+    try { view = localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "swipe"; } catch (e) {}
+    const sw = document.createElement("div");
+    sw.className = "ev-view"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "How to show the events");
+    sw.innerHTML = `<span>${list.length} ${list.length === 1 ? "event" : "events"}</span>
+      <button type="button" data-v="swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="1"/><path d="M3 7v10M21 7v10"/></svg>Swipe</button>
+      <button type="button" data-v="grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Grid</button>`;
+    box.parentNode.insertBefore(sw, box);
+    const setView = v => {
+      view = v; box.classList.toggle("ev-grid", v === "grid");
+      sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+      try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+      requestAnimationFrame(() => typeof update === "function" && update());
+    };
+    sw.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.v !== view) setView(b.dataset.v); });
+    setView(view);
+  }
+
+  /* ---------- scroll bar ---------- */
+  const maxScroll = () => viewport.scrollWidth - viewport.clientWidth;
+  function update() {
+    const barW = bar.clientWidth;
+    const ratio = viewport.clientWidth / viewport.scrollWidth;
+    const thumbW = Math.max(40, Math.round(barW * ratio));
+    const max = maxScroll();
+    const x = max > 0 ? (barW - thumbW) * (viewport.scrollLeft / max) : 0;
+    thumb.style.width = thumbW + "px";
+    thumb.style.transform = `translateX(${x}px)`;
+    prev.disabled = viewport.scrollLeft <= 1;
+    next.disabled = viewport.scrollLeft >= max - 1;
+  }
+  viewport.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  window.addEventListener("load", update);
+
+  /* ---------- remember where you left off ----------
+     Saved per page for this browser tab, so going to a leaderboard and pressing BACK
+     (or the browser's back) returns to the same spot in the list. */
+  const SCROLL_KEY = "scroll:" + location.pathname;
+  let saveTimer;
+  const save = () => { try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(viewport.scrollLeft))); } catch (e) {} };
+  viewport.addEventListener("scroll", () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 150); }, { passive: true });
+  window.addEventListener("pagehide", save);
+  track.addEventListener("pointerdown", e => { if (e.target.closest(".race-tile")) { clearTimeout(saveTimer); save(); } });
+  let saved = 0;
+  try { saved = parseInt(sessionStorage.getItem(SCROLL_KEY), 10) || 0; } catch (e) {}
+  if (saved > 0) {
+    const restore = () => { viewport.style.scrollBehavior = "auto"; viewport.scrollLeft = saved; viewport.style.scrollBehavior = ""; update(); };
+    restore();
+    requestAnimationFrame(restore);
+    window.addEventListener("load", restore, { once: true });
+  }
+
+  // drag the handle, or press anywhere on the bar to jump there and keep dragging
+  let dragging = false, grabOffset = 0;
+  function scrollToPointer(clientX) {
+    const r = bar.getBoundingClientRect();
+    const thumbW = thumb.offsetWidth;
+    const pos = Math.min(Math.max(clientX - r.left - grabOffset, 0), r.width - thumbW);
+    viewport.scrollLeft = (r.width - thumbW) > 0 ? pos / (r.width - thumbW) * maxScroll() : 0;
+  }
+  bar.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    dragging = true;
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add("dragging");
+    viewport.classList.add("no-smooth");
+    const t = thumb.getBoundingClientRect();
+    grabOffset = (e.target === thumb) ? e.clientX - t.left : thumb.offsetWidth / 2;
+    scrollToPointer(e.clientX);
+  });
+  bar.addEventListener("pointermove", e => { if (dragging) scrollToPointer(e.clientX); });
+  const stop = () => { dragging = false; bar.classList.remove("dragging"); viewport.classList.remove("no-smooth"); };
+  bar.addEventListener("pointerup", stop);
+  bar.addEventListener("pointercancel", stop);
+
+  // keyboard on the bar
+  bar.addEventListener("keydown", e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -4, PageDown: 4 }[e.key];
+    if (e.key === "Home") { e.preventDefault(); viewport.scrollTo({ left: 0 }); }
+    else if (e.key === "End") { e.preventDefault(); viewport.scrollTo({ left: maxScroll() }); }
+    else if (step) { e.preventDefault(); viewport.scrollBy({ left: step * tileStep() }); }
+  });
+
+  // arrow buttons move about one box-width
+  const tileStep = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width : 200) + 12;
+  prev.addEventListener("click", () => viewport.scrollBy({ left: -viewport.clientWidth * 0.9 }));
+  next.addEventListener("click", () => viewport.scrollBy({ left: viewport.clientWidth * 0.9 }));
+
+  // mouse wheel over the box scrolls sideways (page scrolls normally once you hit either end)
+  viewport.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // trackpads already scroll sideways
+    const max = maxScroll();
+    if ((e.deltaY < 0 && viewport.scrollLeft <= 0) || (e.deltaY > 0 && viewport.scrollLeft >= max)) return;
+    e.preventDefault();
+    viewport.classList.add("no-smooth");
+    viewport.scrollLeft += e.deltaY;
+    clearTimeout(viewport._t); viewport._t = setTimeout(() => viewport.classList.remove("no-smooth"), 150);
+  }, { passive: false });
+
+  update();
+})();
