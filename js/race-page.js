@@ -3,6 +3,8 @@
    until a race is given its own list. */
 (function () {
   const DEFAULT_AVATAR = "images/default-avatar.svg";
+  /* class icons, in the order they sit (top to bottom) in images/class-icons.png; classes not listed keep the text badge */
+  const CLASS_ICONS = ["A", "AB", "AR", "DD", "DF", "DR", "HC", "HT", "JS", "MT", "MX", "PB", "RR", "RX", "SR", "TC"];
 
   /* Places 1-10 start empty. 1st place is filled in live from The Big Sheet;
      2nd-8th show only the rank, default picture, SR badge and level until real data is added
