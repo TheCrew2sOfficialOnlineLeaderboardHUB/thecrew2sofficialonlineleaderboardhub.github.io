@@ -273,7 +273,7 @@
       const link = box.querySelector(".ac-link-discord");
       if (link) link.onclick = async () => {
         link.disabled = true; out.textContent = "Opening Discord…";
-        const { error } = await sb.auth.linkIdentity({ provider: "discord", options: { redirectTo: accountUrl + "?tab=account" } });
+        const { error } = await sb.auth.linkIdentity({ provider: "discord", options: { redirectTo: accountUrl + "?tab=settings" } });
         if (error) { link.disabled = false; out.textContent = authMsg(error, "Couldn't link Discord. Try again."); }
       };
       const pf = box.querySelector(".ac-pw");
@@ -367,30 +367,29 @@
           <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
         </div>
         <div class="ac-tabs" role="tablist" aria-label="Account sections">
-          <button type="button" role="tab" data-pane="profile">Profile</button><button type="button" role="tab" data-pane="records">Records</button><button type="button" role="tab" data-pane="settings">Settings</button><button type="button" role="tab" data-pane="account">Account</button>
+          <button type="button" role="tab" data-pane="profile"><span class="ac-tl">Customize Profile</span><span class="ac-ts">Profile</span></button><button type="button" role="tab" data-pane="personal"><span class="ac-tl">Personalization</span><span class="ac-ts">Personal</span></button><button type="button" role="tab" data-pane="records"><span class="ac-tl">Record Info</span><span class="ac-ts">Records</span></button><button type="button" role="tab" data-pane="settings">Settings</button>
         </div>
         <div class="ac-cols">
           <section>
             <div class="ac-pane" data-pane="profile"><div id="publicBox"></div></div>
-            <div class="ac-pane" data-pane="records"><div id="claimsBox"></div>
+            <div class="ac-pane" data-pane="personal"><div id="claimsBox"></div>
             <div id="favBox"></div>
-            <div id="starBox"></div>
-            <div id="hitBox"></div>
-            <div id="tiesBox"></div></div>
-            <div class="ac-pane" data-pane="settings">
+            <div id="starBox"></div></div>
+            <div class="ac-pane" data-pane="records"><div id="tiesBox"></div>
+            <div id="hitBox"></div></div>
+            <div class="ac-pane ac-setpane" data-pane="settings"><div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
               <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
               <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
               <div class="pf-set"><span>Animations<small>Moving stripes, flag, Live Xtrem lines and video on the homepage, and flowing gradient names</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Animations"></button></div>
-              <div class="pf-set"><span>Discord alerts<small>${u.discord ? "Your bot DMs you when someone beats one of your verified records" : "Our Discord bot DMs you when someone beats one of your verified records. Link Discord under Account to get them."}</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
+              <div class="pf-set"><span>Discord alerts<small>${u.discord ? "Your bot DMs you when someone beats one of your verified records" : "Our Discord bot DMs you when someone beats one of your verified records. Link Discord under Signing in, on this tab, to get them."}</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
               <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
               <div class="pf-set"><span>New record markers<small>NEW RECORD on the panels of records in Latest world records, and a ! on their discipline or skill category</small></span><button type="button" class="pf-tg${s.newMarks !== false ? " on" : ""}" data-key="newMarks" aria-pressed="${s.newMarks !== false}" aria-label="New record markers"></button></div>
               <div class="pf-set"><span>Favorite discipline<small>Shown on your public profile; its family goes first on the homepage</small></span>${favSelect("disc")}</div>
               <div class="pf-set"><span>Favorite skill<small>Shown on your public profile</small></span>${favSelect("skill")}</div>
             </div></div>
-          </section>
-          <aside class="ac-pane" data-pane="account">
+          <aside>
             <div id="adminBox"></div>
             <div class="pf-h"><h2>Signing in</h2></div>
             <div class="pf-box ac-login" id="acLogin"></div>
@@ -400,13 +399,14 @@
               <p><a href="privacy.html">Privacy: what's stored and why</a></p>
               <button type="button" class="ac-delete" data-act="delete">Delete my account</button>
             </div>
-          </aside>
+          </aside></div>
+          </section>
         </div>`;
 
       HUB_SETTINGS.paintName(page.querySelector(".pf-name"), ...myColors);
       wireLogin(page.querySelector("#acLogin"), user, u);
       if (recovering || new URLSearchParams(location.search).get("reset")) newPasswordBox(user);
-      // phones: one section at a time (css/mobile.css). Claim links open Records; the last tab is remembered.
+      // one section at a time, picked from the tabs. Claim links open Personalization; the last tab is remembered.
       const tabs = page.querySelector(".ac-tabs");
       const showPane = (k, scroll) => {
         page.querySelector(".ac-cols").dataset.show = k;
@@ -417,10 +417,11 @@
       let first = "profile";
       try { first = sessionStorage.getItem("hub-ac-tab") || first; } catch (e) {}
       const want = new URLSearchParams(location.search);
-      if (want.get("claim") || location.hash === "#claims") first = "records";
       if (want.get("tab")) first = want.get("tab");
+      if (want.get("claim") || location.hash === "#claims") first = "personal";
+      if (first === "account") first = "settings";   // signing in and account details now sit under Settings
       tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) showPane(b.dataset.pane, true); });
-      showPane(["profile", "records", "settings", "account"].includes(first) ? first : "profile");
+      showPane(["profile", "personal", "records", "settings"].includes(first) ? first : "profile");
 
       if (typeof HUB_CLAIMS !== "undefined") {
         HUB_CLAIMS.mountAccount(page.querySelector("#claimsBox"), { sb, user, profile });

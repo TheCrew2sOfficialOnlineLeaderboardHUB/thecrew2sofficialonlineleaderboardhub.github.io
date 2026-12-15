@@ -845,7 +845,7 @@ a.lb-avatar:hover img, a.lb-avatar:focus-visible img { transform: scale(1.08); }
 
 /* Phone-only parts (css/mobile.css shows them at 900px and below). Hidden here too, so they can never show
    up under the footer on a page that's missing the phone stylesheet. */
-.bn, .bn-sheet, .lb-more, .lb-stick, .lb-zoom, .ev-view, .rk-msel, .ac-tabs { display: none; }
+.bn, .bn-sheet, .lb-more, .lb-stick, .lb-zoom, .ev-view, .rk-msel { display: none; }
 .bn svg, .bn-sheet svg { width: 24px; height: 24px; }
 /* Short pages: the footer sits at the bottom of the window, so there's never empty space under it */
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }

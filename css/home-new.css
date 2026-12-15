@@ -542,7 +542,17 @@ html:has(body.hn) { overflow-x: clip; }
 .pf-seg button.on{background:#ffcf1a;color:#121416}
 .pf-set > span small{display:block;color:#a3a8ad;font-size:12px;margin-top:3px}
 button.pf-tg{border:0;cursor:pointer;flex:none}
-.ac-cols{display:grid;grid-template-columns:1fr 380px;gap:22px;margin-top:40px}
+.ac-cols{display:block;margin-top:22px}
+/* account page tabs: Customize Profile / Personalization / Record Info / Settings, one section at a time */
+.ac-tabs{display:flex;gap:4px;margin-top:34px;border-bottom:1px solid #2b2f33}
+.ac-tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:#9aa0a6;cursor:pointer;padding:14px 22px 12px;font:600 17px/1 'Oswald',sans-serif;letter-spacing:.07em;text-transform:uppercase;transition:color .15s,border-color .15s}
+.ac-tabs button:hover{color:#fff}
+.ac-tabs button.on{color:#fff;border-bottom-color:#ffcf1a}
+.ac-ts{display:none}
+.ac-cols[data-show] .ac-pane{display:none}
+.ac-cols[data-show="profile"] .ac-pane[data-pane="profile"],.ac-cols[data-show="personal"] .ac-pane[data-pane="personal"],.ac-cols[data-show="records"] .ac-pane[data-pane="records"],.ac-cols[data-show="settings"] .ac-pane[data-pane="settings"]{display:block}
+.ac-cols[data-show="settings"] .ac-setpane[data-pane]{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.ac-pane > .pf-h:first-child,.ac-pane > div:first-child > .pf-h:first-child,.ac-setpane > div > .pf-h:first-child,.ac-setpane aside > div:first-child + .pf-h,.ac-setpane aside > .pf-h:first-child{margin-top:0}
 .ac-saved{margin-left:auto;color:#2fd36b;font-size:13px;font-weight:700}
 .ac-info p{color:#e6e8ea;font-size:14px;line-height:1.6;margin:0 0 12px}
 .ac-info a,.ac-small a{color:#ffcf1a}
@@ -564,7 +574,7 @@ button.pf-tg{border:0;cursor:pointer;flex:none}
 .pv h2{font:italic 700 26px/1.1 'Oswald',sans-serif;text-transform:uppercase;color:#fff;margin:28px 0 10px}
 .pv p,.pv li{color:#d6d9dc;font-size:16px;line-height:1.7;max-width:820px}
 .pv a{color:#ffcf1a}
-@media (max-width:900px){.pf-card{grid-template-columns:90px 1fr;padding:22px}.pf-av{width:90px;height:90px;font-size:32px}.pf-name{font-size:38px}.pf-btns{grid-column:1/-1;flex-direction:row}.ac-cols,.pf-grid{grid-template-columns:1fr}.pf-stats{grid-template-columns:1fr 1fr}.hn-me span{display:none}.hn-me{padding:3px;margin-left:8px}.hn-signin{padding:8px 10px;margin-left:8px}}
+@media (max-width:900px){.pf-card{grid-template-columns:90px 1fr;padding:22px}.pf-av{width:90px;height:90px;font-size:32px}.pf-name{font-size:38px}.pf-btns{grid-column:1/-1;flex-direction:row}.pf-grid{grid-template-columns:1fr}.pf-stats{grid-template-columns:1fr 1fr}.hn-me span{display:none}.hn-me{padding:3px;margin-left:8px}.hn-signin{padding:8px 10px;margin-left:8px}}
 /* homepage animations switched off in account settings */
 html.still .d-speed i,html.still .live-dot,html.still .live-dot::after,html.still .xt-title{animation:none!important}
 .hn-signin{white-space:nowrap}

@@ -190,7 +190,6 @@
 }
 
 /* ---------- Account and player profiles ---------- */
-.ac-tabs { display: none; }
 @media (max-width: 900px) {
   /* header: picture and name on one line, then the details, then the badges as one swipeable strip */
   .pf-card { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; padding: 18px 16px; clip-path: none; align-items: center; }
@@ -207,15 +206,15 @@
   .pf-btns .pf-btn { min-height: 44px; display: inline-flex; align-items: center; }
 
   /* account page: one section at a time, picked from tabs that stay under the top bar */
-  .ac-tabs { display: grid; grid-template-columns: repeat(4, 1fr); position: sticky; top: 56px; z-index: 40; margin: 14px 0 6px; background: #121416; border-bottom: 1px solid #2b2f33; }
+  .ac-tabs { display: grid; gap: 0; grid-template-columns: repeat(4, 1fr); position: sticky; top: 56px; z-index: 40; margin: 14px 0 6px; background: #121416; border-bottom: 1px solid #2b2f33; }
   .ac-tabs button { height: 48px; background: none; border: 0; border-bottom: 3px solid transparent; color: #9aa0a6; cursor: pointer;
     font: 600 13px/1 'Oswald', sans-serif; letter-spacing: .07em; text-transform: uppercase; }
   .ac-tabs button.on { color: #fff; border-bottom-color: #5865f2; }
-  .ac-cols[data-show] .ac-pane { display: none; }
-  .ac-cols[data-show="profile"] .ac-pane[data-pane="profile"],
-  .ac-cols[data-show="records"] .ac-pane[data-pane="records"],
-  .ac-cols[data-show="settings"] .ac-pane[data-pane="settings"],
-  .ac-cols[data-show="account"] .ac-pane[data-pane="account"] { display: block; }
+  .ac-tabs button { padding: 0 4px; border-bottom-width: 3px; margin-bottom: 0; }
+  .ac-tl { display: none; }
+  .ac-ts { display: inline; }
+  .ac-cols { margin-top: 0; }
+  .ac-cols[data-show="settings"] .ac-setpane[data-pane] { grid-template-columns: 1fr; }
   .ac-pane > .pf-h:first-child, .ac-pane > div:first-child > .pf-h:first-child { margin-top: 8px; }
 
   /* settings rows: label above, choices below, full width */
