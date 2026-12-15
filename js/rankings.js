@@ -115,7 +115,7 @@
           <input class="rk-search" type="search" placeholder="Find a player" value="${esc(search)}" aria-label="Find a player">
         </div>
       </div>
-      <p class="rk-sum">${source === "solo" ? "Solo · " : ""}${all.length} players · ${totalWr} ${source === "solo" ? "solo " : ""}world records${group === "all" ? "" : " in " + G.name}${kind === "all" ? "" : " · " + (kind === "events" ? "events only" : "skills only")}</p>
+      <p class="rk-sum">${source === "solo" ? "Solo: " : ""}${all.length} players, ${totalWr} ${source === "solo" ? "solo " : ""}world records${group === "all" ? "" : " in " + G.name}${kind === "all" ? "" : " (" + (kind === "events" ? "events only" : "skills only") + ")"}</p>
       ${source === "solo" && soloFailed ? `<p class="cl-dim">The solo sheet couldn't be read. It needs to be shared as "Anyone with the link can view".</p>` : ""}
       <div class="rk-table${source === "solo" ? " rk-solo" : ""}" role="table">
         <div class="rk-head" role="row"><span>#</span><span>Player</span><span>World records</span><span>Top 10</span></div>

@@ -145,7 +145,7 @@ HUB_ACHIEVE.mountHitList = async function (el, { sb }) {
   const names = (claims || []).map(c => c.player_name);
   if (!names.length) {
     el.innerHTML = head("") + `<div class="pf-box hl-box hl-locked"><b>Your hit list unlocks with a verified name</b>
-      <p>Once your leaderboard name is verified, this shows every race where you're 2nd–10th, sorted by how close you are to the world record, so you know exactly which records to go for next.</p></div>`;
+      <p>Get a name verified to see the races where you're 2nd to 10th, closest to the record first.</p></div>`;
     return;
   }
   el.innerHTML = head("") + `<div class="pf-box hl-box"><p class="cl-dim">Loading your places…</p></div>`;
@@ -224,7 +224,7 @@ HUB_ACHIEVE.mountStars = async function (el, { sb, owner = false, stars = null, 
     el.innerHTML = `<div class="pf-h"><h2>Personal hit list</h2><span class="pp-count">${count}</span>
         ${owner ? `<div class="hs-vis" role="group" aria-label="Who can see your hit list"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">🔑 Public</button></div>` : ""}</div>
       <div class="pf-box hs-box">
-        ${owner ? `<p class="hs-intro">${pub ? (verified ? "🔑 Public: anyone can see this list on your profile." : "🔑 Public: it shows on your profile once you have a verified name.") : "🔒 Private: only you can see this list."} Star any race or skill with <b>☆ Star</b> on its leaderboard to add it.</p>` : `<p class="hs-intro">Races and skills ${esc(who || "this player")} is going for.</p>`}
+        ${owner ? `<p class="hs-intro">${pub ? (verified ? "🔑 Public: shows on your profile." : "🔑 Public: shows on your profile once you're verified.") : "🔒 Private: only you can see it."} Star any race or skill with <b>☆ Star</b> on its leaderboard to add it.</p>` : `<p class="hs-intro">Races and skills ${esc(who || "this player")} is going for.</p>`}
         ${list.length ? `<div class="hs-grid">${list.map(card).join("")}</div>` : `<p class="cl-dim">Nothing starred yet. Open any leaderboard and press ☆ Star.</p>`}
       </div>`;
     if (!owner) return;
@@ -257,9 +257,9 @@ HUB_ACHIEVE.mountHitLink = function (el, { kind = "star", href = "", count = 0, 
     <div class="pf-h"><h2>${L.Title}</h2></div>
     <a class="pf-box ti-link hs-link-box${fav ? " fav" : ""}" href="${href || L.page}">
       <span><b>${owner ? "Your " + L.title : esc(who) + "'s " + L.title}</b><small>${owner
-        ? (fav ? `Races and skills you favorited with ♡ on their leaderboard or panel (up to ${L.max}). ${count ? count + " of " + L.max + " · " : ""}`
-               : `Races and skills you starred with ☆ on their leaderboard or panel. ${count ? (count === 1 ? "1 starred" : count + " starred") + " · " : ""}`)
-          + (isPublic ? "🔑 Public: shown on your profile." : "🔒 Private: only you can see it.")
+        ? (fav ? `${count} of ${L.max} favorited. `
+               : `${count} starred. `)
+          + (isPublic ? "🔑 Public" : "🔒 Private")
         : fav ? `${esc(who)}'s ${count === 1 ? "favorite race or skill" : count + " favorite races and skills"}.` : `${many(count)} ${esc(who)} is going for.`}</small></span>
       <i aria-hidden="true">→</i></a>`;
 };
@@ -356,13 +356,13 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
     el.innerHTML = `
       <div class="hp-bar">
         <span class="hp-count">${fav ? `${list.length} of ${L.max} favorites` : list.length === 1 ? "1 starred" : list.length + " starred"}</span>
-        ${owner ? `<span class="hp-note">${pub ? (verified ? "🔑 Public: anyone can see this list on your profile." : "🔑 Public: it shows on your profile once you have a verified name.") : "🔒 Private: only you can see this list."}</span>
+        ${owner ? `<span class="hp-note">${pub ? (verified ? "🔑 Public: shows on your profile." : "🔑 Public: shows on your profile once you're verified.") : "🔒 Private: only you can see it."}</span>
         <div class="hs-vis" role="group" aria-label="Who can see your ${L.title}"><button type="button" data-v="0" class="${pub ? "" : "on"}">🔒 Private</button><button type="button" data-v="1" class="${pub ? "on" : ""}">🔑 Public</button></div>` : ""}
       </div>
       ${owner && L.reorder && list.length > 1 ? `<p class="hp-hint" aria-live="polite">Press and hold a panel, then drag it to change the order.</p>` : ""}
       ${list.length ? `<div class="hp-grid">${list.map(panel).join("")}</div>`
-        : fav ? `<div class="ac-box"><h2>No favorites yet</h2><p>Hover over any event or skill panel and press the ♡, or use ♡ Favorite on a leaderboard. You can pick up to ${L.max}.</p></div>`
-        : `<div class="ac-box"><h2>Nothing starred yet</h2><p>Hover over any event or skill panel and press the ☆, or use ☆ Star on a leaderboard. Starred races and skills show up here.</p></div>`}`;
+        : fav ? `<div class="ac-box"><h2>No favorites yet</h2><p>Hit ♡ on any panel or leaderboard. Up to ${L.max}.</p></div>`
+        : `<div class="ac-box"><h2>Nothing starred yet</h2><p>Hit ☆ on any panel or leaderboard.</p></div>`}`;
     // the world record on each panel, like the event lists
     if (typeof SHEET_SYNC !== "undefined") el.querySelectorAll(".hp-item").forEach(it => {
       const s = list.find(x => x.race.slug === it.dataset.slug), r = s.race, D = DISCIPLINES[r.discipline] || {};

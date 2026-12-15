@@ -50,7 +50,7 @@ const HUB_CLAIMS = (function () {
         <label class="ti-addproof ev-addfile">+ Upload screenshots or videos
           <input type="file" multiple accept="${EV_TYPES.join(",")}" hidden></label>
       </div>
-      <small class="ev-hint">PNG, JPG, WEBP, GIF, MP4, WEBM or MOV · up to ${EV_MAX_MB} MB each · ${EV_MAX_FILES} files max. Only you and the site admin can open them, and they're deleted once approved.</small>
+      <small class="ev-hint">Pictures or videos, ${EV_MAX_MB} MB each, ${EV_MAX_FILES} max. Private, deleted after review.</small>
       <p class="ev-err" aria-live="polite"></p>`;
     const links = host.querySelector(".ti-proofs"), filesEl = host.querySelector(".ev-files"), err = host.querySelector(".ev-err");
     const picker = host.querySelector("input[type=file]");
@@ -142,15 +142,15 @@ const HUB_CLAIMS = (function () {
     el.innerHTML = `
       <div class="pf-h"><h2>Leaderboard names</h2></div>
       <div class="pf-box cl-box">
-        <p class="cl-intro">Claim your in-game name to get your profile picture and a <b class="cl-tick">✓</b> next to it on every leaderboard. Each claim is checked by hand before it goes live. An account can have up to 2 names, like a main and an alt.</p>
+        <p class="cl-intro">Claim your in-game name to get a <b class="cl-tick">✓</b> next to it on the leaderboards. Up to 2 names (a main and an alt).</p>
         <div class="cl-list"><p class="cl-dim">Loading your names…</p></div>
-        <p class="cl-cap" hidden>You've reached the limit of 2 leaderboard names. To claim a different name, unlink one of yours above and the claim box will come back.</p>
+        <p class="cl-cap" hidden>That's the max of 2 names. Unlink one to claim another.</p>
         <form class="cl-form" autocomplete="off" novalidate>
           <label><span>Your name on the leaderboards</span>
             <input name="name" list="clNames" maxlength="40" placeholder="Start typing your in-game name" required></label>
           <datalist id="clNames"></datalist>
           <p class="cl-hint" aria-live="polite"></p>
-          <div class="ti-pick-h"><span>Proof</span><small>optional · links, notes, screenshots or videos</small></div>
+          <div class="ti-pick-h"><span>Proof</span><small>optional</small></div>
           <div class="cl-evidence"></div>
           <div class="cl-row"><button type="submit" class="pf-btn">Send claim</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
@@ -264,7 +264,7 @@ const HUB_CLAIMS = (function () {
         const it = b.closest(".cl-item"), c = mine.find(x => String(x.id) === it.dataset.id);
         const open = it.querySelector(".cl-pic"); if (open) { open.remove(); return; }
         it.querySelector(".cl-top").insertAdjacentHTML("afterend", `<div class="cl-nc cl-pic">
-          <span class="pp-nc-h">Leaderboard picture for ${esc(c.player_name)} <small>shown next to this name on every leaderboard · without one, your account picture is used</small></span>
+          <span class="pp-nc-h">Leaderboard picture for ${esc(c.player_name)} <small>defaults to your account picture</small></span>
           <div class="cl-pic-row"><span class="cl-pic-prev"></span>
             <div class="cl-pic-act"><label class="pf-btn cl-pic-up">Upload a picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
               <button type="button" class="ti-x cl-pic-reset">Use my account picture</button><button type="button" class="ti-x cl-nc-cancel">Close</button>
@@ -301,7 +301,7 @@ const HUB_CLAIMS = (function () {
         const it = b.closest(".cl-item"), c = mine.find(x => String(x.id) === it.dataset.id);
         const open = it.querySelector(".cl-nc");
         if (open) { open.remove(); return; }
-        it.querySelector(".cl-top").insertAdjacentHTML("afterend", `<div class="cl-nc">${ncEditorHtml("Leaderboard color for " + esc(c.player_name), "how this name looks on every leaderboard · pick colors or type hex codes", " lb-pv")}
+        it.querySelector(".cl-top").insertAdjacentHTML("afterend", `<div class="cl-nc">${ncEditorHtml("Leaderboard color for " + esc(c.player_name), "", " lb-pv")}
           <div class="cl-row"><button type="button" class="pf-btn cl-nc-save">Save color</button><button type="button" class="ti-x cl-nc-cancel">Cancel</button><span class="cl-msg" aria-live="polite"></span></div></div>`);
         const box = it.querySelector(".cl-nc"), ed = nameColorEditor(box.querySelector(".pp-nc"), c, () => c.player_name, { lightRow: true });
         box.querySelector(".cl-nc-cancel").onclick = () => box.remove();
@@ -563,7 +563,7 @@ const HUB_CLAIMS = (function () {
     el.innerHTML = `
       <div class="pf-h"><h2>Tied records</h2></div>
       <a class="pf-box ti-link" href="tied-records.html">
-        <span><b>Request tied records</b><small>For records that say "Too many ties": send the ones you've tied, with your vehicle and evidence.${counted || waiting ? ` ${counted ? plural(counted, "tie counted", "ties counted") : ""}${counted && waiting ? " · " : ""}${waiting ? plural(waiting, "waiting", "waiting") : ""}.` : ""}</small></span>
+        <span><b>Request tied records</b><small>For "Too many ties" records.${counted || waiting ? ` ${counted ? plural(counted, "tie counted", "ties counted") : ""}${counted && waiting ? " · " : ""}${waiting ? plural(waiting, "waiting", "waiting") : ""}.` : ""}</small></span>
         <i aria-hidden="true">→</i></a>`;
   }
 
@@ -580,26 +580,26 @@ const HUB_CLAIMS = (function () {
         <p class="ti-mine-help">Fix the vehicle, platform or Summit, or add a link to the run, with <b>Edit</b>. Changes to a record that already counts are checked by a community manager first; until then the leaderboard keeps the old details.</p></div>
       <div class="pf-h"><h2>Send tied records</h2></div>
       <div class="pf-box cl-box ti-page">
-        <p class="cl-intro">Some records say "Too many ties" on The Big Sheet, like maxed speedtraps and Buoy Smashing. Tick every one you've tied, choose the vehicle you used, add your evidence and send them together. Once approved, you're listed on that leaderboard as a tied 1st place and the ties count as world records on your profile.</p>
+        <p class="cl-intro">For records marked "Too many ties", like maxed speedtraps and Buoy Smashing. Pick the ones you've tied, add your vehicle and proof, and send them in. Approved ties count as world records.</p>
         <form class="cl-form ti-form" autocomplete="off" novalidate>
           <div class="ti-step"><b>1</b><span>Tied records</span><small class="ti-count">0 selected</small></div>
           <div class="ti-pick"><p class="cl-dim">Loading records…</p></div>
 
-          <div class="ti-step"><b>2</b><span>Details</span><small>shown on the leaderboard next to your name</small></div>
+          <div class="ti-step"><b>2</b><span>Details</span><small></small></div>
           <div class="ti-defaults">
             ${names.length > 1 ? `<label><span>Your name for these records</span><select name="name">${names.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>` : ""}
             <label><span>Platform</span>${platformSelect()}<small class="ti-hint" hidden></small></label>
-            <label class="ti-wide"><span>Vehicle</span><span class="ti-vdef">${vehiclePicker()}</span><small>Used for every record you tick. You can change it for single records below.</small></label>
-            <label><span>Summit</span>${summitSelect()}<small>Was it set during a Summit event? Shown in the leaderboard's SUMMIT column.</small></label>
-            <label><span>Helped</span>${helpedSelect()}<small>Did other players help with the run? Helped runs get the assisted mark (ᯓ➤) on the leaderboard.</small></label>
+            <label class="ti-wide"><span>Vehicle</span><span class="ti-vdef">${vehiclePicker()}</span><small>For all of them, unless you change one below</small></label>
+            <label><span>Summit</span>${summitSelect()}<small>Set during a Summit?</small></label>
+            <label><span>Helped</span>${helpedSelect()}<small>Other players helped (ᯓ➤)</small></label>
           </div>
           <div class="ti-each" hidden>
-            <div class="ti-pick-h"><span>Each record</span><small>change the vehicle, Summit or Helped for any record that's different, and add a link to each run if you have one</small></div>
+            <div class="ti-pick-h"><span>Each record</span><small>only if it's different, plus run links</small></div>
             <div class="ti-line ti-line-h" aria-hidden="true"><span>Record</span><span>Vehicle</span><span>Summit</span><span>Helped</span><span>Run link</span></div>
             <div class="ti-each-list"></div>
           </div>
 
-          <div class="ti-step"><b>3</b><span>Evidence</span><small>links, notes, screenshots or videos</small></div>
+          <div class="ti-step"><b>3</b><span>Evidence</span><small></small></div>
           <div class="ti-evidence"></div>
           <div class="cl-row"><button type="submit" class="pf-btn ti-send">Send tie request</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>
@@ -1050,48 +1050,48 @@ const HUB_CLAIMS = (function () {
       <div class="pf-h"><h2>Public profile</h2><a href="${P.profileUrl(user.id)}">View your profile →</a></div>
       <div class="pf-box cl-box">
         <p class="cl-intro">${isPublic
-          ? "Your profile is public: anyone can find it in the search bar or by clicking your name on a leaderboard. It shows your Discord name and avatar, your verified names and records, your favorite discipline and the details below."
-          : "Your profile becomes public once one of your leaderboard names is verified. Until then only you and community managers can see it."}</p>
+          ? "Anyone can see your profile from search or by clicking your name on a leaderboard."
+          : "Your profile goes public once a leaderboard name is verified. Until then only you and community managers can see it."}</p>
         <div class="pp-pic">
           <div class="pp-pic-prev"></div>
           <div class="pp-pic-act">
-            <div class="ti-pick-h"><span>Profile picture</span><small>shown on your profile, in search and next to your verified names on the leaderboards</small></div>
+            <div class="ti-pick-h"><span>Profile picture</span><small></small></div>
             <div class="ev-actions">
               <label class="ti-addproof pp-pic-up">Upload a picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
               <button type="button" class="ti-addproof pp-pic-reset">Use my Discord picture</button>
             </div>
-            <small class="ev-hint">PNG, JPG, WEBP or GIF, up to 10 MB. It's cropped to a square and made smaller. Animated GIFs show their first frame.</small>
+            <small class="ev-hint">PNG, JPG, WEBP or GIF, 10 MB max</small>
             <p class="ev-err pp-pic-msg" aria-live="polite"></p>
           </div>
         </div>
         <div class="pp-bg">
-          <div class="ti-pick-h"><span>Profile background</span><small>shown behind your public profile, your favorites and your personal hit list</small></div>
+          <div class="ti-pick-h"><span>Profile background</span><small></small></div>
           <div class="pp-bg-grid" role="radiogroup" aria-label="Profile background">${P.BACKGROUNDS.map(b =>
             `<button type="button" role="radio" class="pp-bg-sw" data-bg="${b.id}"><i class="pp-bg-th pbgt-${b.id || "default"}" aria-hidden="true"></i><span>${esc(b.name)}</span></button>`).join("")}</div>
           <div class="ev-actions"><label class="ti-addproof pp-pic-up">Upload a background<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label></div>
-          <small class="ev-hint">PNG, JPG or WEBP, up to 15 MB. Wide pictures work best, like a screenshot from the game. It's made smaller before it's uploaded.</small>
+          <small class="ev-hint">PNG, JPG or WEBP, 15 MB max. Wide game screenshots look best.</small>
           <p class="ev-err pp-pic-msg pp-bg-msg" aria-live="polite"></p>
         </div>
         <div class="pp-pc-wrap">
-          ${ncEditorHtml("Block color", "the panels on your public profile: the card at the top, the stat blocks and your name sections · Default is dark grey", " pp-pc")}
+          ${ncEditorHtml("Block color", "", " pp-pc")}
           <div class="cl-row"><button type="button" class="pf-btn pp-pc-save">Save block color</button><span class="cl-msg pp-pc-msg" aria-live="polite"></span></div>
         </div>
         <form class="cl-form pp-form" autocomplete="off" novalidate>
-          <label><span>Display name <small>shown at the top of your profile · your Discord name until you change it</small></span>
+          <label><span>Display name <small></small></span>
             <input name="display" maxlength="32" value="${esc(p.display_name || p.discord_name || "")}" placeholder="${esc(p.discord_name || "Your Discord name")}"></label>
-          ${ncEditorHtml("Display name color", "your name at the top of your profile, your account page and the top bar · pick colors or type hex codes")}
-          <label class="pp-loc"><span>Location <small>optional · your flag is shown next to your name on the leaderboards, rankings and your profile</small></span>
+          ${ncEditorHtml("Display name color", "")}
+          <label class="pp-loc"><span>Location <small>optional, adds your flag</small></span>
             <span class="pp-loc-row"><span class="pp-loc-flag">${p.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(p.location) : ""}</span>
             <span class="loc-cb"><input class="loc-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Location" autocomplete="off" spellcheck="false"
-              placeholder="Not shown · type a country" value="${esc(typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.name(p.location) : "")}"><input type="hidden" name="location" value="${esc(p.location || "")}"><span class="loc-arrow" aria-hidden="true"></span>
+              placeholder="Type a country" value="${esc(typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.name(p.location) : "")}"><input type="hidden" name="location" value="${esc(p.location || "")}"><span class="loc-arrow" aria-hidden="true"></span>
               <ul class="loc-list" role="listbox" hidden></ul></span></span></label>
-          <label><span>Bio <small>optional · up to 300 characters</small></span>
+          <label><span>Bio <small>optional, 300 characters max</small></span>
             <textarea name="bio" maxlength="300" rows="3" placeholder="A line or two about you and your runs">${esc(p.bio || "")}</textarea></label>
           <label><span>YouTube <small>optional</small></span>
             <input name="youtube" maxlength="180" value="${esc(p.youtube || "")}" placeholder="https://www.youtube.com/@yourchannel"></label>
           <label><span>Twitch <small>optional</small></span>
             <input name="twitch" maxlength="60" value="${esc(p.twitch || "")}" placeholder="https://www.twitch.tv/yourname"></label>
-          ${Object.entries(SOCIAL).map(([k, d]) => `<label><span>${d.label} <small>optional · ${d.hint}</small></span>
+          ${Object.entries(SOCIAL).map(([k, d]) => `<label><span>${d.label} <small>optional</small></span>
             <input name="${k}" maxlength="120" value="${esc(p[k] || "")}" placeholder="${k === "discord" ? "https://discord.gg/yourserver" : k === "snapchat" ? "yourname" : "@yourname"}" autocomplete="off" spellcheck="false"></label>`).join("")}
           <div class="cl-row"><button type="submit" class="pf-btn">Save profile</button><span class="cl-msg" aria-live="polite"></span></div>
         </form>

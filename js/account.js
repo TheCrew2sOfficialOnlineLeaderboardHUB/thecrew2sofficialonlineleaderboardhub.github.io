@@ -260,7 +260,7 @@
       if (!box) return;
       const hasEmail = (user.identities || []).some(i => i.provider === "email");
       box.innerHTML = `
-        <div class="ac-login-row"><img src="images/discord.png" alt=""><span><b>Discord</b><small>${u.discord ? `Linked${u.handle ? " as @" + esc(u.handle) : ""}. You can sign in with Discord.` : "Not linked. Link it to sign in with Discord too and to get Discord alerts when your records are beaten."}</small></span>
+        <div class="ac-login-row"><img src="images/discord.png" alt=""><span><b>Discord</b><small>${u.discord ? `Linked${u.handle ? " as @" + esc(u.handle) : ""}` : "Not linked"}</small></span>
           ${u.discord ? "" : `<button type="button" class="pf-btn ac-link-discord">Link Discord</button>`}</div>
         ${hasEmail ? `<div class="ac-login-row"><i aria-hidden="true">@</i><span><b>Email and password</b><small>${esc(u.email)}</small></span></div>
         <form class="cl-form ac-pw" novalidate>
@@ -319,7 +319,7 @@
 
     /* ---------- account page ---------- */
     // "🇺🇸 United States · " under the name (empty when no location is set); claims.js updates it after saving
-    const locLine = code => code && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(code) ? `${HUB_FLAGS.html(code)} ${esc(HUB_FLAGS.name(code))} ·` : "";
+    const locLine = code => code && typeof HUB_FLAGS !== "undefined" && HUB_FLAGS.name(code) ? `${HUB_FLAGS.html(code)} ${esc(HUB_FLAGS.name(code))}` : "";
     window.HUB_LOCLINE = locLine;
     // "Is this you? Claim it" on a leaderboard links here with ?claim=NAME: kept through the Discord sign-in
     const claimWant = new URLSearchParams(location.search).get("claim");
@@ -361,7 +361,7 @@
         <div class="pf-card">
           <div class="pf-av">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : esc(u.shown.slice(0, 2).toUpperCase())}</div>
           <div><h1 class="pf-name${/[\u{1D400}-\u{1D7FF}\u{1F100}-\u{1F1FF}\u24B6-\u24E9\uFF21-\uFF5A]/u.test(u.shown) ? " fancy" : ""}">${esc(u.shown)}</h1>
-            <div class="pf-sub">${u.discord ? `<img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) + " · " : ""}Signed in with Discord · ` : `Signed in with email · `}<span class="ac-loc">${locLine(profile && profile.location)}</span>Member since ${esc(since)}</div>
+            <div class="pf-sub">${u.discord ? `<span class="pf-dc"><img src="images/discord.png" alt="">${u.handle ? "@" + esc(u.handle) : "Discord"}</span>` : ""}<span class="ac-loc">${locLine(profile && profile.location)}</span><span>Member since ${esc(since)}</span></div>
             <div class="pf-tags"><span class="pf-tag d">Leaderboard HUB member</span></div>
             <div class="hb-row" id="acBadges" hidden></div></div>
           <div class="pf-btns"><button type="button" class="pf-btn g" data-act="out">Sign out</button></div>
@@ -380,16 +380,16 @@
             <div class="ac-pane ac-setpane" data-pane="settings"><div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
-              <div class="pf-set"><span>Units<small>Speedtraps and escapes, on leaderboards and panels</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
-              <div class="ac-unitnote">Imperial: MPH and yards · Metric: KM/H and meters · Both: 447.3 MPH | 719.9 KM/H</div>
-              <div class="pf-set"><span>Ranking<small>How places are numbered when players tie on a leaderboard</small></span>${seg("ranking", [["dense", "Dense"], ["standard", "Standard"]])}</div>
-              <div class="ac-unitnote">Dense: 1, 1, 1, 2, 3… every place down to 10th shows · Standard: 1, 1, 1, 4, 5… like sports, the place counts everyone ahead of you</div>
-              <div class="pf-set"><span>Animations<small>Moving stripes, flag, Live Xtrem lines and video on the homepage, and flowing gradient names</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Animations"></button></div>
-              <div class="pf-set"><span>Discord alerts<small>${u.discord ? "Your bot DMs you when someone beats one of your verified records" : "Our Discord bot DMs you when someone beats one of your verified records. Link Discord under Signing in, on this tab, to get them."}</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
-              <div class="pf-set"><span>Sound effects<small>Menu sounds when you hover over and open panels</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
-              <div class="pf-set"><span>New record markers<small>NEW RECORD on the panels of records in Latest world records, and a ! on their discipline or skill category</small></span><button type="button" class="pf-tg${s.newMarks !== false ? " on" : ""}" data-key="newMarks" aria-pressed="${s.newMarks !== false}" aria-label="New record markers"></button></div>
-              <div class="pf-set"><span>Favorite discipline<small>Shown on your public profile; its family goes first on the homepage</small></span>${favSelect("disc")}</div>
-              <div class="pf-set"><span>Favorite skill<small>Shown on your public profile</small></span>${favSelect("skill")}</div>
+              <div class="pf-set"><span>Units<small>Speedtraps and escapes</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
+              <div class="ac-unitnote">Imperial: MPH, yards &nbsp; Metric: KM/H, meters</div>
+              <div class="pf-set"><span>Ranking<small>How tied places are numbered</small></span>${seg("ranking", [["dense", "Dense"], ["standard", "Standard"]])}</div>
+              <div class="ac-unitnote">Dense: 1, 1, 1, 2, 3 &nbsp; Standard: 1, 1, 1, 4, 5</div>
+              <div class="pf-set"><span>Animations<small>Moving backgrounds and names</small></span><button type="button" class="pf-tg${s.anim ? " on" : ""}" data-key="anim" aria-pressed="${s.anim}" aria-label="Animations"></button></div>
+              <div class="pf-set"><span>Discord alerts<small>${u.discord ? "DM when someone beats your record" : "Our Discord bot DMs you when someone beats one of your verified records. Link Discord under Signing in, on this tab, to get them."}</small></span><button type="button" class="pf-tg${s.alerts !== false ? " on" : ""}" data-key="alerts" aria-pressed="${s.alerts !== false}" aria-label="Discord alerts"></button></div>
+              <div class="pf-set"><span>Sound effects<small>Menu sounds</small></span><button type="button" class="pf-tg${s.sfx !== false ? " on" : ""}" data-key="sfx" aria-pressed="${s.sfx !== false}" aria-label="Sound effects"></button></div>
+              <div class="pf-set"><span>New record markers<small>Flags records set since your last visit</small></span><button type="button" class="pf-tg${s.newMarks !== false ? " on" : ""}" data-key="newMarks" aria-pressed="${s.newMarks !== false}" aria-label="New record markers"></button></div>
+              <div class="pf-set"><span>Favorite discipline<small>Shown on your profile</small></span>${favSelect("disc")}</div>
+              <div class="pf-set"><span>Favorite skill<small>Shown on your profile</small></span>${favSelect("skill")}</div>
             </div></div>
           <aside>
             <div id="adminBox"></div>
@@ -397,7 +397,7 @@
             <div class="pf-box ac-login" id="acLogin"></div>
             <div class="pf-h"><h2>Your account</h2></div>
             <div class="pf-box ac-info">
-              <p>Your account keeps your ${u.discord ? "Discord name, avatar" : "name, email"}, the settings on this page, your public profile details and the leaderboard names you claim. Nothing is posted to Discord.</p>
+              <p>Nothing gets posted to Discord.</p>
               <p><a href="privacy.html">Privacy: what's stored and why</a></p>
               <button type="button" class="ac-delete" data-act="delete">Delete my account</button>
             </div>

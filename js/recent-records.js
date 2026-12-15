@@ -64,7 +64,7 @@
   } else if (variant === "2") {
     body = `<div class="rr-scroll"><button class="rr-arrow prev" type="button" aria-label="Earlier records">&#9664;</button><div class="rr-panels">${items.slice(0, 25).map(it => `
       <a class="rr-panel" data-key="${esc(it.key)}" href="${link(it)}" style="--c:${it.color}">
-        <span class="rr-new">NEW · ${ago(it.at)}</span>
+        <span class="rr-new">NEW&ensp;${ago(it.at)}</span>
         <div class="rec-card"><img src="${esc(it.race.image)}" alt="${esc(it.race.sheetEvent)}" loading="lazy"><span class="rec-text${it.time.length > 17 ? " longest" : it.time.length > 15 ? " longer" : it.time.length > 12 ? " long" : ""}">${esc(it.time)}</span></div>
         <div class="rr-plate"><b>${esc(it.holder)}</b><span>${it.beat}</span></div></a>`).join("")}</div><button class="rr-arrow next" type="button" aria-label="More records">&#9654;</button></div>`;
   } else {
@@ -72,7 +72,7 @@
     body = `<div class="rr-spot">
       <a class="rr-hero" data-key="${esc(top.key)}" href="${link(top)}" style="--c:${top.color}">
         <div class="rec-card rr-hero-panel"><img src="${esc(top.race.image)}" alt=""><span class="rec-text">${esc(top.time)}</span></div>
-        <div class="rr-hero-info"><span class="rr-label">Latest world record · ${ago(top.at)}</span>${tag(top)}
+        <div class="rr-hero-info"><span class="rr-label">Latest world record&ensp;<b>${ago(top.at)}</b></span>${tag(top)}
           <h3>${esc(top.race.sheetEvent)}</h3>
           <div class="rr-time big">${esc(top.time)}</div>
           <div class="rr-who big">${esc(top.holder)} <i>${esc(top.platform)}</i></div>
@@ -81,9 +81,9 @@
       <div class="rr-list">${rest.slice(0, 4).map(it => `
         <a class="rr-mini" data-key="${esc(it.key)}" href="${link(it)}" style="--c:${it.color}"><img src="${esc(it.race.image)}" alt="" loading="lazy">
           <div>${tag(it)}<div class="rr-ev">${esc(it.race.sheetEvent)}</div><div class="rr-time${it.time.length > 11 ? " long" : ""}">${esc(it.time)}</div>
-          <div class="rr-who">${esc(it.holder)} · <span>${ago(it.at)}</span></div></div></a>`).join("")}</div></div>`;
+          <div class="rr-who">${esc(it.holder)}&ensp;<span>${ago(it.at)}</span></div></div></a>`).join("")}</div></div>`;
   }
-  host.innerHTML = `<div class="d-head"><h2>Latest world records</h2><p><span class="live-dot"></span> Updated automatically from The Big Sheet</p></div>${body}`;
+  host.innerHTML = `<div class="d-head"><h2>Latest world records</h2></div>${body}`;
   host.hidden = false;
   addBins(list);
   const track = host.querySelector(".rr-panels");
