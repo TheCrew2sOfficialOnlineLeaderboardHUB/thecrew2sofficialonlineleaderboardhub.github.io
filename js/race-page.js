@@ -127,17 +127,21 @@
     if (!tied.length) return board;                                   // "Too many ties" with nobody named yet
     if (tied.length === 1 && !isOpenTie(live)) tied[0].tied = false;   // just the record holder: no tie
     const others = rest.filter(p => !seen.has(key(p.name)));
-    // equal results share a place and the next place follows on (1, 1, 1, 2 … 4, 4, 5)
+    /* Equal results always share a place. The next place depends on the "Ranking" setting:
+       dense (default): it follows on, 1, 1, 1, 2 … 4, 4, 5, and every place down to 10th gets a row,
+                        so a board with shared places has more than 10 rows
+       standard:        it counts everyone ahead, 1, 1, 1, 4 … 4, 4, 6, and places past 10th are left off */
+    const standard = typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.get().ranking === "standard";
     let rank = 1, prev = null;
-    const ranked = others.map(p => {
+    let ranked = others.map((p, i) => {
       const sk = scoreKey(p.time);
-      if (!(sk && sk === prev)) rank++;
+      if (!(sk && sk === prev)) rank = standard ? tied.length + i + 1 : rank + 1;
       prev = sk;
       return { ...p, rank };
     });
-    // every place down to 10th gets a row, so a board with shared places has more than 10 rows
+    if (standard) ranked = ranked.filter(p => p.rank <= PLACES);
     const rows = [...tied, ...ranked];
-    for (let r = rank + 1; r <= PLACES; r++) rows.push({ ...EMPTY, rank: r });
+    for (let r = standard ? rows.length + 1 : rank + 1; r <= PLACES; r++) rows.push({ ...EMPTY, rank: r });
     rows.tieCount = tied.length > 1 || isOpenTie(live) ? tied.length : 0;
     return rows;
   }

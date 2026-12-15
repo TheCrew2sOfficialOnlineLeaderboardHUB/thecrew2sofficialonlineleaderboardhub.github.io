@@ -3,10 +3,12 @@
    the next page load can use them straight away, even before the account has loaded. */
 const HUB_SETTINGS = (function () {
   const KEY = "hub-settings";
-  const DEFAULTS = { units: "both", anim: true, fav: "", favDisc: "", favSkill: "", newMarks: true, alerts: true, sfx: true };   // fav: family shown first on the homepage (follows favDisc) · newMarks: NEW tags on records set since your last visit   // sfx: menu sounds (js/sounds.js)   // alerts: Discord DM when a verified record is beaten   // units: "both" | "imperial" | "metric"
+  const DEFAULTS = { units: "both", ranking: "dense", anim: true, fav: "", favDisc: "", favSkill: "", newMarks: true, alerts: true, sfx: true };   // fav: family shown first on the homepage (follows favDisc) · newMarks: NEW tags on records set since your last visit   // sfx: menu sounds (js/sounds.js)   // alerts: Discord DM when a verified record is beaten   // units: "both" | "imperial" | "metric"
   let s = { ...DEFAULTS };
   const clean = o => { o = { ...DEFAULTS, ...(o || {}) }; delete o.speed; delete o.distance;
-    if (!["both", "imperial", "metric"].includes(o.units)) o.units = "both"; return o; };
+    if (!["both", "imperial", "metric"].includes(o.units)) o.units = "both";
+    if (!["dense", "standard"].includes(o.ranking)) o.ranking = "dense";   // ranking: how tied places are numbered on leaderboards
+    return o; };
   try { s = clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 
   /* Favorite discipline / skill choices, by family (Settings and public profiles). [key, name] */
