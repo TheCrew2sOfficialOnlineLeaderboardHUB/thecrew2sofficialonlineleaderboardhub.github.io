@@ -866,6 +866,10 @@ body > main { flex: 1 0 auto; }
   .lb-heading .lb-refresh { display: none; }  /* sat behind the rows anyway */
 }
 
+/* community managers: link to the 2-10 sheet (js/race-page.js) */
+.lb-sheet { display: inline-flex; align-items: center; background: #0f9d58; color: #fff; text-decoration: none; font: 700 calc(17 * var(--s))/1 'Montserrat', sans-serif; letter-spacing: .06em; padding: calc(9 * var(--s)) calc(16 * var(--s)); }
+.lb-sheet:hover { background: #0b8048; }
+@media (max-width: 900px) { .lb-sheet { font-size: 12px; padding: 9px 12px; min-height: 36px; } }
 /* Main / Solo switch (js/race-page.js) */
 .lb-mode { display: inline-flex; background: #1b1e21; padding: calc(3 * var(--s)); gap: calc(3 * var(--s)); }
 .lb-mode button { border: 0; background: transparent; color: #9aa0a6; cursor: pointer; font: 700 calc(17 * var(--s))/1 'Montserrat', sans-serif; letter-spacing: .06em; padding: calc(6 * var(--s)) calc(14 * var(--s)); }

@@ -243,6 +243,27 @@
     };
   }
 
+  /* Community managers: "2-10 SHEET" opens the main or solo 2-10 sheet at this event's rows */
+  let isCM = null;
+  function wireSheetLink() {
+    if (!race.sheetEvent || typeof SHEET_SYNC === "undefined" || !SHEET_SYNC.placesSheetLink) return;
+    const withSb = (fn, tries = 0) => window.HUB_ACCOUNT && window.HUB_ACCOUNT.sb ? fn(window.HUB_ACCOUNT.sb) : tries < 40 && setTimeout(() => withSb(fn, tries + 1), 250);
+    withSb(async sb => {
+      if (isCM === null) {
+        try { const { data: { session } } = await sb.auth.getSession(); isCM = !!session && !!(await sb.rpc("is_admin")).data; } catch (e) { isCM = false; }
+      }
+      const row = box.querySelector(".lb-actions");
+      if (!isCM || !row || row.querySelector(".lb-sheet")) return;
+      const solo = mode === "solo";
+      const a = document.createElement("a");
+      a.className = "lb-sheet"; a.target = "_blank"; a.rel = "noopener"; a.dataset.nosound = "";
+      a.textContent = solo ? "SOLO 2-10 SHEET ↗" : "2-10 SHEET ↗";
+      a.title = "Community managers: edit places 2-10 for this " + (solo ? "solo " : "") + "leaderboard";
+      a.href = "#"; row.appendChild(a);
+      a.href = await SHEET_SYNC.placesSheetLink(solo, D.section, race.sheetEvent, D.tab || "Events");
+    });
+  }
+
   function wireShare() {
     const b = document.querySelector(".lb-share");
     if (!b || b.dataset.wired) return;
@@ -364,7 +385,7 @@
 
   function render(players) {
     lastBoard = players;
-    setTimeout(() => { wireShare(); wireStar(); alignCorner(); fitNames(); });
+    setTimeout(() => { wireShare(); wireStar(); wireSheetLink(); alignCorner(); fitNames(); });
     const top = players[0];
     const pts = isPointsBoard(players);
     const shown = t => pts ? String(t || "").replace(/\s*\([^)]*\)/g, "").replace(PTS_RE, "") : unitsOf(t);

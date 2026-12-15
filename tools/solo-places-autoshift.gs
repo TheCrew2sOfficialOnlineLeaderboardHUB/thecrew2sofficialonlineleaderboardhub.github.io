@@ -7,7 +7,7 @@
  * Every 5 minutes it compares The Big Sheet with what it saw last time. When a NEW PLAYER takes a
  * world record, it updates this sheet the same way you would by hand:
  *   - the previous world record holder is put at place 2 (with their time, platform, summit,
- *     vehicle, video link and Helped mark),
+ *     vehicle and video link),
  *   - everyone below moves down one place,
  *   - whoever would end up 11th is removed,
  *   - if the new record holder was already somewhere in 2-10, they're taken out (they're 1st now)
@@ -188,7 +188,7 @@ function looksLikeTypo(a, b) {
 
 /* ---------- moving people in this sheet ---------- */
 // Columns in the 2-10 sheet: A Section, B Event, C Place, D Owner, E Platform, F Time/Score,
-// G 2nd unit (often a formula: never overwritten), H Summit, I Vehicle, J Source, K Helped
+// G 2nd unit (often a formula: never overwritten), H Summit, I Vehicle, J Source (solo runs: no Helped column)
 function applyShift(book, c) {
   const sh = book.getSheetByName(c.now.tab);
   if (!sh) return;
@@ -200,12 +200,12 @@ function applyShift(book, c) {
   rows.sort((x, y) => x.place - y.place);
 
   const first = rows[0].row, n = rows[rows.length - 1].row - first + 1;
-  const block = sh.getRange(first, 4, n, 8);          // D..K
+  const block = sh.getRange(first, 4, n, 7);          // D..J
   const values = block.getValues(), formulas = block.getFormulas();
   const entries = [];
   rows.forEach(r => {
     const v = values[r.row - first];
-    if (String(v[0]).trim()) entries.push({ owner: v[0], platform: v[1], time: v[2], time2: v[3], summit: v[4], vehicle: v[5], source: v[6], helped: v[7] });
+    if (String(v[0]).trim()) entries.push({ owner: v[0], platform: v[1], time: v[2], time2: v[3], summit: v[4], vehicle: v[5], source: v[6] });
   });
 
   const newKey = nameKey(c.now.owner), oldKey = nameKey(c.was.owner);
@@ -215,7 +215,7 @@ function applyShift(book, c) {
   list.unshift({
     owner: c.was.owner, platform: c.was.platform,
     time: speed ? c.was.time.split("|")[0].trim() : c.was.time, time2: c.was.time2,
-    summit: c.was.summit, vehicle: c.was.vehicle, source: c.was.link || "", helped: c.was.helped ? "Yes" : ""
+    summit: c.was.summit, vehicle: c.was.vehicle, source: c.was.link || ""
   });
   const dropped = list.slice(rows.length).map(e => e.owner);
   list = list.slice(0, rows.length);
@@ -226,7 +226,7 @@ function applyShift(book, c) {
     const keepG = formulas[at][3] !== "";
     sh.getRange(r.row, 4, 1, 3).setValues([[e.owner || "", e.platform || "", e.time || ""]]);   // D E F
     if (!keepG) sh.getRange(r.row, 7).setValue(e.time2 || "");                                    // G (only when it isn't a formula)
-    sh.getRange(r.row, 8, 1, 4).setValues([[e.summit || "", e.vehicle || "", e.source || "", e.helped || ""]]);   // H I J K
+    sh.getRange(r.row, 8, 1, 3).setValues([[e.summit || "", e.vehicle || "", e.source || ""]]);   // H I J
   });
 
   const notes = [c.was.owner + " moved to 2nd"];
@@ -243,7 +243,7 @@ function onEdit(e) {
   try {
     const sh = e && e.range && e.range.getSheet();
     if (!sh || TABS.indexOf(sh.getName()) < 0) return;
-    if (e.range.getLastColumn() < 4 || e.range.getColumn() > 11) return;   // only edits in D..K
+    if (e.range.getLastColumn() < 4 || e.range.getColumn() > 10) return;   // only edits in D..J
     const state = readState(sh.getParent());
     const records = state.records ? Object.keys(state.records).map(k => state.records[k]) : [];
     fixTieRows(sh.getParent(), records, sh.getName());
@@ -265,7 +265,7 @@ function fixTieRows(book, records, onlyTab) {
     if (!sh) return;
     const last = sh.getLastRow();
     if (last < 2) return;
-    const vals = sh.getRange(2, 1, last - 1, 11).getDisplayValues();
+    const vals = sh.getRange(2, 1, last - 1, 10).getDisplayValues();
     // the events, each a run of rows with the same Section + Event
     const blocks = [];
     let cur = null;
@@ -275,7 +275,7 @@ function fixTieRows(book, records, onlyTab) {
       const k = norm(v[0]) + "|" + norm(v[1]);
       if (!cur || cur.k !== k) { cur = { k: k, section: v[0], event: v[1], rows: [] }; blocks.push(cur); }
       cur.rows.push({ row: i + 2, place: place, owner: String(v[3]).trim(), time: v[5],
-                      filled: v.slice(3, 11).some(c => String(c).trim() !== "") });
+                      filled: v.slice(3, 10).some(c => String(c).trim() !== "") });
     });
     const jobs = [];
     blocks.forEach(b => {

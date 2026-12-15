@@ -259,10 +259,29 @@ const SHEET_SYNC = (function () {
   }
   /* Solo places 2-10: a copy of the 2-10 sheet for the solo leaderboards (same columns, same Apps Script).
      Put its ID here once it's made and shared as "Anyone with the link can view". Empty = Solo boards show 1st place only. */
-  const SOLO_PLACES_SHEET_ID = "";
+  const SOLO_PLACES_SHEET_ID = "1Jsxtj6Q0gASc1Df_XH_gFns5LKk4NP9lT0DS510RnDs";   // "Leaderboard HUB Website Solo 2-10"
   async function getSoloPlaces(sectionName, eventName, tab = "Events") {
     if (!SOLO_PLACES_SHEET_ID) return null;
     return findPlaces(await loadPlaces(tab, SOLO_PLACES_SHEET_ID), sectionName, eventName);
+  }
+
+  /* Community managers: a link straight to one event's rows in a 2-10 sheet (main or solo).
+     Finds the tab's id (gid) and the event's first row, so the sheet opens right there. */
+  const gidCache = {};
+  async function placesSheetLink(solo, sectionName, eventName, tab = "Events") {
+    const id = solo ? SOLO_PLACES_SHEET_ID : PLACES_SHEET_ID;
+    if (!id) return "";
+    let url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+    try {
+      if (!gidCache[id]) gidCache[id] = fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties(sheetId,title)&key=${encodeURIComponent(API_KEY)}`)
+        .then(r => r.ok ? r.json() : { sheets: [] }).then(j => Object.fromEntries((j.sheets || []).map(x => [x.properties.title, x.properties.sheetId])));
+      const gid = (await gidCache[id])[tab];
+      if (gid == null) return url;
+      const rows = await loadPlaces(tab, id);
+      const s = norm(sectionName), e = norm(eventName);
+      const i = rows.findIndex(r => norm(r[0]) === s && norm(r[1]) === e);
+      return url + `#gid=${gid}` + (i >= 0 ? `&range=A${i + 1}` : "");
+    } catch (err) { return url; }
   }
 
   let soloP = null;
@@ -272,6 +291,6 @@ const SHEET_SYNC = (function () {
     return soloP;
   }
 
-  return { getRecord, getPlaces, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!SOLO_PLACES_SHEET_ID, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  return { getRecord, getPlaces, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!SOLO_PLACES_SHEET_ID, placesSheetLink, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;
