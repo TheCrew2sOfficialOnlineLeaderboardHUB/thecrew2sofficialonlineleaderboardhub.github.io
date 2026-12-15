@@ -176,7 +176,7 @@
 .d-btn:hover { transform: translateX(3px); filter: brightness(1.1); }
 .d-btn.y { background: #ffcf1a; color: #141414 !important; }
 .d-btn.g { background: rgba(255,255,255,.12); color: #fff; }
-.d-hero { position: relative; height: min(80vh, 760px); min-height: 500px; overflow: hidden; }
+.d-hero { position: relative; height: min(66vh, 620px); min-height: 420px; overflow: hidden; }
 .d-hero .shade { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(10,11,12,.95) 0%, rgba(10,11,12,.75) 38%, rgba(10,11,12,.05) 70%), linear-gradient(0deg, var(--bg) 0%, transparent 28%); }
 .d-speed { position: absolute; left: -60px; top: -10%; height: 120%; width: 210px; transform: skewX(-22deg); display: flex; gap: 10px; opacity: .95; }
 .d-speed i { flex: none; width: 14px; height: 100%; }
@@ -185,7 +185,7 @@
 .d-hero .wrap { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-left: 150px; }
 .d-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .d-logo img { height: 46px; } .d-logo img.sq { height: 52px; }
-.d-hero h1 { font-size: clamp(46px, 6.2vw, 92px); line-height: .92; text-transform: uppercase; font-style: italic; margin: 4px 0 18px; max-width: 820px; }
+.d-hero h1 { font-size: clamp(40px, 4.4vw, 70px); line-height: .95; text-transform: uppercase; font-style: italic; margin: 10px 0 0; max-width: 1000px; }
 .d-hero h1 em { font-style: italic; color: #ffcf1a; }
 .d-hero p { max-width: 520px; font-size: 18px; line-height: 1.55; color: #d6d9dc; margin: 0 0 30px; }
 .d-hero .ctas { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -762,7 +762,7 @@ li.s-approved .ti-st{color:#2fd36b}li.s-rejected .ti-st{color:#ff8a8a}
     background: linear-gradient(180deg, var(--st) 0 25%, var(--or) 25% 50%, var(--fs) 50% 75%, var(--pr) 75%); }
   .d-hero .shade { background: linear-gradient(180deg, rgba(10,11,12,.55) 0%, rgba(10,11,12,.8) 55%, var(--bg) 100%); }
   .d-hero .wrap { padding: 0 22px 0 30px; justify-content: center; }
-  .d-hero h1 { font-size: clamp(38px, 11vw, 46px); }
+  .d-hero h1 { font-size: clamp(28px, 8.4vw, 36px); }
   .d-hero p { font-size: 16px; margin-bottom: 24px; }
   .d-hero .ctas { gap: 10px; }
 }
