@@ -193,10 +193,11 @@ const HUB_PLAYERS = (function () {
   const LISTS = {
     star: { kind: "star", table: "hit_stars", toggle: "toggle_star", setPublic: "set_hitlist_public", publicList: "public_hit_list", col: "hitlist_public",
             page: "hit-list.html", title: "personal hit list", Title: "Personal hit list", max: 300, defaultPublic: false,
+            reorder: "reorder_stars", reorderSql: "Supabase hit list order",
             icon: "☆", iconOn: "★", verb: "Star", verbOn: "Starred", undo: "Unstar?", done: "starred", sql: "Supabase personal hit list",
             svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>' },
     fav:  { kind: "fav", table: "favorites", toggle: "toggle_fav", setPublic: "set_favs_public", publicList: "public_favs", col: "favs_public",
-            page: "favorites.html", title: "favorites", Title: "Favorites", max: 40, defaultPublic: true, reorder: "reorder_favs",
+            page: "favorites.html", title: "favorites", Title: "Favorites", max: 40, defaultPublic: true, reorder: "reorder_favs", reorderSql: "Supabase favorites",
             icon: "♡", iconOn: "♥", verb: "Favorite", verbOn: "Favorited", undo: "Unfavorite?", done: "favorited", sql: "Supabase favorites",
             svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.8 3.6 4.3 7.1 4.3c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.9-1.8 4.7-9.3 9.3-9.3 9.3z"/></svg>' } };
   // is the list public? (a profile row; a missing column means the default)
