@@ -87,19 +87,52 @@ const HUB_SETTINGS = (function () {
        and the category's "!" stops counting it. Stored as race -> time of the newest record seen there. */
     const SEEN_KEY = "hub-seen-records";
     const seenMap = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } };
-    const markSeen = (slug, t) => {
+    const saveSeen = m => {
       try {
-        const m = seenMap(); if ((m[slug] || 0) >= t) return;
-        m[slug] = t;
         const keep = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 300);   // keep it small
         localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(keep)));
       } catch (e) {}
+    };
+    /* Signed in: what you've seen is also kept on your account (Supabase seen records update), so a record
+       you opened in one browser or device isn't NEW in another. Pulled at most once a minute and merged
+       (the later time wins); this browser's own seen records are pushed up at the same time. */
+    let acctAt = 0, acctP = null;
+    const withSb = () => new Promise(res => {
+      let n = 0;
+      const look = () => window.HUB_ACCOUNT && window.HUB_ACCOUNT.sb ? res(window.HUB_ACCOUNT.sb) : ++n > 40 ? res(null) : setTimeout(look, 150);
+      look();
+    });
+    const signedIn = async () => {
+      const sb = await withSb(); if (!sb) return null;
+      try { const { data } = await sb.auth.getSession(); return data && data.session ? sb : null; } catch (e) { return null; }
+    };
+    function syncSeen() {
+      if (acctP && Date.now() - acctAt < 60e3) return acctP;
+      acctAt = Date.now();
+      acctP = (async () => {
+        const sb = await signedIn(); if (!sb) return;
+        const { data, error } = await sb.rpc("my_seen");
+        if (error || !data || typeof data !== "object") return;   // not switched on yet
+        const m = seenMap(); let up = false;
+        Object.entries(data).forEach(([k, t]) => { if (typeof t === "number" && !((m[k] || 0) >= t)) m[k] = t; });
+        Object.entries(m).forEach(([k, t]) => { if (!((data[k] || 0) >= t)) up = true; });
+        saveSeen(m);
+        if (up) sb.rpc("mark_seen", { items: m }).then(() => {}, () => {});
+      })().catch(() => {});
+      return acctP;
+    }
+    // don't hold the page up for long: markers show with what's known after at most 1.5 s
+    const accountSeen = () => Promise.race([syncSeen(), new Promise(r => setTimeout(r, 1500))]);
+    const markSeen = (slug, t) => {
+      const m = seenMap(); if ((m[slug] || 0) >= t) return;
+      m[slug] = t; saveSeen(m);
+      signedIn().then(sb => sb && sb.rpc("mark_seen", { items: { [slug]: t } }).then(() => {}, () => {}));
     };
     // race slug -> time of its newest new record
     async function newRaces() {
       const m = new Map();
       if (s.newMarks === false || typeof RACES === "undefined") return m;
-      const [list, hid] = await Promise.all([recent(), hidden()]);
+      const [list, hid] = await Promise.all([recent(), hidden(), accountSeen()]);
       const seen = seenMap();
       list.filter(r => !hid.has(r.slug + "|" + r.at)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, SHOWN).forEach(r => {
         const t = Date.parse(r.at);
