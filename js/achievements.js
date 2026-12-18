@@ -101,7 +101,8 @@ const HUB_ACHIEVE = (function () {
       const groups = new Set(mine.map(e => groupOf[e.race.discipline]).filter(g => Object.values(GROUPS).includes(g)));
       if (groups.size === 4) add("allround", "All-rounder", "World records in Street Racing, Offroad, Freestyle and Pro Racing", "violet", "4");
 
-      const bosses = mine.filter(e => DISCIPLINES[e.race.discipline] && DISCIPLINES[e.race.discipline].boss).length;
+      // the 4 boss races only: Live Xtrem is set up like a boss in js/races.js but isn't one; each race counts once
+      const bosses = new Set(mine.filter(e => e.race.discipline !== "live-xtrem" && DISCIPLINES[e.race.discipline] && DISCIPLINES[e.race.discipline].boss).map(e => e.race.slug)).size;
       if (bosses) add("boss", "Boss slayer", `World record on ${bosses} boss race${bosses === 1 ? "" : "s"}`, "red", "B");
 
       const skills = mine.filter(e => { const D = DISCIPLINES[e.race.discipline]; return D && !D.boss && D.tab === "Skills"; }).length;
