@@ -334,5 +334,19 @@
    "link": "https://www.youtube.com/watch?v=cJXE2cdqyeQ",
    "until": "2026-12-14T22:05:16.363Z"
   }
+ ],
+ "street-race-everglades": [
+  {
+   "name": "Babba-",
+   "platform": "PC",
+   "time": "02:45.468",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true,
+   "link": "",
+   "until": "2026-12-18T17:14:48.520Z"
+  }
  ]
 }
