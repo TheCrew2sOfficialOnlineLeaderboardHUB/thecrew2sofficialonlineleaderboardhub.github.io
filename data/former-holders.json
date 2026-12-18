@@ -337,6 +337,18 @@
  ],
  "street-race-everglades": [
   {
+   "name": "Latence-I",
+   "platform": "Playstation",
+   "time": "02:44.745",
+   "time2": "",
+   "car": "Porsche 959",
+   "carClass": "SR",
+   "summit": "No",
+   "assisted": true,
+   "link": "https://vm.tiktok.com/ZN84pcwn7/",
+   "until": "2026-12-18T18:58:56.457Z"
+  },
+  {
    "name": "Babba-",
    "platform": "PC",
    "time": "02:45.468",
