@@ -50,11 +50,17 @@
 
   const mainSaved = (race.leaderboard || SAMPLE_LEADERBOARD).players;
   /* Main / Solo: the main leaderboards (The Big Sheet + the 2-10 sheet) or the solo ones (the solo sheet +
-     its own 2-10 sheet). Every leaderboard opens on Main; ?s=solo in the address (a shared solo link) opens Solo. Boss races and Live Xtrem
+     its own 2-10 sheet). Every leaderboard opens on Main. Only a link copied with SHARE while on Solo (?s=solo) opens
+     on Solo, and that bit is taken straight out of the address, so Back, refresh or a reopened tab is on Main again. Boss races and Live Xtrem
      can't be done in a crew, so they're solo already: no switch, and they always use the main sheets. */
   const soloOK = !D.boss && race.discipline !== "live-xtrem" && typeof SHEET_SYNC !== "undefined" && !!SHEET_SYNC.getSoloRecord;
   let mode = "main";
-  { const sp = new URLSearchParams(location.search).get("s"); if (sp) mode = sp; }
+  try { localStorage.removeItem("hub-lb-mode"); } catch (e) {}   // an older version remembered the last choice
+  {
+    const u = new URL(location.href);
+    if (u.searchParams.get("s") === "solo") mode = "solo";
+    if (u.searchParams.has("s")) { u.searchParams.delete("s"); try { history.replaceState(history.state, "", u.href); } catch (e) {} }
+  }
   if (mode !== "solo" || !soloOK) mode = "main";
   let saved = mode === "solo" ? SAMPLE_LEADERBOARD.players : mainSaved;
 
@@ -273,13 +279,14 @@
     let url = location.href.split("#")[0];
     fetch(preview, { method: "HEAD", cache: "no-store" }).then(r => { if (r.ok) url = preview; }).catch(() => {});
     b.onclick = async () => {
-      if (mode === "solo") url = location.href.split("#")[0];   // the preview page shows the main record
+      let link = url;
+      if (mode === "solo") { const u = new URL(location.href.split("#")[0]); u.searchParams.set("s", "solo"); link = u.href; }   // the preview page shows the main record
       const title = (race.sheetEvent || race.name) + (mode === "solo" ? " · The Crew 2 solo world record" : " · The Crew 2 world record");
       try {
-        if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, url }); return; }
-        await navigator.clipboard.writeText(url);
+        if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, url: link }); return; }
+        await navigator.clipboard.writeText(link);
         b.textContent = "LINK COPIED ✓";
-      } catch (e) { if (e && e.name === "AbortError") return; prompt("Copy this link:", url); }
+      } catch (e) { if (e && e.name === "AbortError") return; prompt("Copy this link:", link); }
       setTimeout(() => { b.textContent = "SHARE"; }, 2200);
     };
   }
@@ -518,10 +525,7 @@
   box.addEventListener("click", e => {
     const b = e.target.closest(".lb-mode button");
     if (!b || b.dataset.m === mode) return;
-    mode = b.dataset.m;
-    const u = new URL(location.href);
-    if (mode === "solo") u.searchParams.set("s", "solo"); else u.searchParams.delete("s");
-    try { history.replaceState(history.state, "", u.href); } catch (err) {}
+    mode = b.dataset.m;   // the address doesn't change, so the next leaderboard opens on Main
     saved = mode === "solo" ? SAMPLE_LEADERBOARD.players : mainSaved;
     render(saved);
     load();

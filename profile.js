@@ -120,7 +120,7 @@
     const flat = [].concat(...recs);
     const wr = flat.filter(r => r.place === 1).length, other = flat.length - wr;
     // Count races and skills separately so the label fits: "Disciplines", "Skills" or "Disciplines & skills"
-    const kinds = new Set(flat.filter(r => r.race).map(r => DISCIPLINES[r.race.discipline].boss ? "boss" : r.race.discipline));
+    const kinds = new Set(flat.filter(r => r.race).map(r => r.race.discipline !== "live-xtrem" && DISCIPLINES[r.race.discipline].boss ? "boss" : r.race.discipline));
     const isSkill = k => k !== "boss" && DISCIPLINES[k].tab === "Skills";
     const nSkill = [...kinds].filter(isSkill).length, nRace = kinds.size - nSkill, disc = kinds.size;
     const discLabel = nRace && nSkill ? "Disciplines &amp; skills" : nSkill ? (nSkill === 1 ? "Skill" : "Skills") : (nRace === 1 ? "Discipline" : "Disciplines");
@@ -143,8 +143,9 @@
       const g = new Map();
       list.slice().sort((a, b) => a.place - b.place).forEach(r => {
         const D = r.race ? DISCIPLINES[r.race.discipline] : null;
-        const k = !D ? "zz" : D.boss ? "boss" : r.race.discipline;
-        if (!g.has(k)) g.set(k, { label: !D ? "Other" : D.boss ? "Bosses" : D.section, at: !D ? 999 : D.boss ? 998 : order.indexOf(r.race.discipline), items: [] });
+        const lx = r.race && r.race.discipline === "live-xtrem";   // set up like a boss in js/races.js, but its own group
+        const k = !D ? "zz" : lx ? "live-xtrem" : D.boss ? "boss" : r.race.discipline;
+        if (!g.has(k)) g.set(k, { label: !D ? "Other" : lx ? "Live Xtrem" : D.boss ? "Bosses" : D.section, at: !D ? 999 : lx ? 997.5 : D.boss ? 997 : order.indexOf(r.race.discipline), items: [] });
         g.get(k).items.push(r);
       });
       return [...g.values()].sort((a, b) => a.at - b.at).map(x => `

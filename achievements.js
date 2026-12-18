@@ -101,7 +101,8 @@ const HUB_ACHIEVE = (function () {
       const groups = new Set(mine.map(e => groupOf[e.race.discipline]).filter(g => Object.values(GROUPS).includes(g)));
       if (groups.size === 4) add("allround", "All-rounder", "World records in Street Racing, Offroad, Freestyle and Pro Racing", "violet", "4");
 
-      const bosses = mine.filter(e => DISCIPLINES[e.race.discipline] && DISCIPLINES[e.race.discipline].boss).length;
+      // the 4 boss races only: Live Xtrem is set up like a boss in js/races.js but isn't one; each race counts once
+      const bosses = new Set(mine.filter(e => e.race.discipline !== "live-xtrem" && DISCIPLINES[e.race.discipline] && DISCIPLINES[e.race.discipline].boss).map(e => e.race.slug)).size;
       if (bosses) add("boss", "Boss slayer", `World record on ${bosses} boss race${bosses === 1 ? "" : "s"}`, "red", "B");
 
       const skills = mine.filter(e => { const D = DISCIPLINES[e.race.discipline]; return D && !D.boss && D.tab === "Skills"; }).length;
@@ -188,7 +189,8 @@ HUB_ACHIEVE.mountStars = async function (el, { sb, owner = false, stars = null, 
   el.id = el.id || "stars";
   let list = stars;
   if (owner) {
-    const { data, error } = await sb.from("hit_stars").select("race_slug, created_at").order("created_at", { ascending: false });
+    const { data, error } = await sb.from("hit_stars").select("race_slug, created_at, position").order("position", { ascending: true, nullsFirst: true }).order("created_at", { ascending: false })
+      .then(r => r.error ? sb.from("hit_stars").select("race_slug, created_at").order("created_at", { ascending: false }) : r);   // before the hit list order update
     if (error) {
       el.innerHTML = `<div class="pf-h"><h2>Personal hit list</h2></div><div class="pf-box"><p class="cl-dim">${/hit_stars|relation|does not exist/i.test(error.message || "") ? "The personal hit list isn't switched on yet (Supabase personal hit list update needed)." : "Couldn't load your hit list. Refresh to try again."}</p></div>`;
       return;
@@ -445,7 +447,7 @@ HUB_ACHIEVE.mountHitPage = async function (el, { title, crumbs, back, kind = "st
       list.sort((x, y) => now.indexOf(x.race.slug) - now.indexOf(y.race.slug));
       if (hint) hint.textContent = "Saving the new order…";
       const { error } = await sb.rpc(L.reorder, { slugs: now });
-      if (hint) hint.textContent = error ? (/reorder|function/i.test(error.message || "") ? "Reordering isn't switched on yet (Supabase favorites update needed)." : "Couldn't save the order. Try again.")
+      if (hint) hint.textContent = error ? (/reorder|function/i.test(error.message || "") ? "Reordering isn't switched on yet (" + L.reorderSql + " update needed)." : "Couldn't save the order. Try again.")
                                          : "Order saved ✓";
     };
     grid.addEventListener("pointerup", end);

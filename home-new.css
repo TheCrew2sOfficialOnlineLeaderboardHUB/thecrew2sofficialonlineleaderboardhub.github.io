@@ -1407,3 +1407,25 @@ html.still .hp-item.hp-drag { transform: none; }
 .ac-signin .ac-email .cl-row{justify-content:center}
 .ac-signin .ac-msg{text-align:center}
 #accountPage:has(> .ac-signin){align-self:stretch;width:100%}
+/* leaderboard names suggested by a community manager (js/claims.js) */
+.cl-sugg{display:grid;gap:10px;margin:0 0 14px}
+.cl-sg{background:#14261b;border:1px solid #2fd36b55;border-left:4px solid #2fd36b;padding:14px 16px}
+.cl-sg-t{display:flex;flex-direction:column;gap:2px}
+.cl-sg-t span{color:#8fd8a8;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cl-sg-t b{color:#fff;font:700 24px/1.1 'Oswald',sans-serif;text-transform:uppercase;font-style:italic}
+.cl-sg-n{margin:8px 0 0;color:#cfd3d6;font-size:14px}
+.cl-sg-q{margin:10px 0 8px;color:#a3a8ad;font-size:14px}
+.cl-sg .cl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cl-sg-no{background:none;border:1px solid #4a5056;color:#cfd3d6;padding:9px 16px;cursor:pointer;font:600 14px 'Inter',sans-serif}
+.cl-sg-no:hover{border-color:#9aa0a6;color:#fff}
+.acl-names>.acl-sg{display:inline-flex;align-items:center;gap:6px;background:#14261b;border:1px dashed #2fd36b88;color:#8fd8a8;font-size:12px;padding:3px 4px 3px 8px}
+.acl-sg-x{background:none;border:0;color:#8fd8a8;cursor:pointer;font-size:12px;padding:0 4px}
+.acl-sg-x:hover{color:#fff}
+.acl-sg-btn{background:none;border:1px dashed #4a5056;color:#9aa0a6;cursor:pointer;font:600 12px 'Inter',sans-serif;padding:4px 8px}
+.acl-sg-btn:hover{border-color:#2fd36b;color:#2fd36b}
+.acl-sg-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}
+.acl-sg-form input{background:#121416;border:1px solid #33383d;color:#fff;font:400 13px 'Inter',sans-serif;padding:7px 9px;min-width:0;flex:1 1 150px}
+.acl-sg-form .pf-btn{padding:7px 14px;font-size:13px}
+.acl-sg-btns{display:inline-flex;gap:6px}
+.acl-sg-cancel{background:none;border:0;color:#9aa0a6;cursor:pointer;font-size:13px}
+.acl-sg-form .cl-msg{flex-basis:100%;color:#ff8a8a;font-size:12px}
