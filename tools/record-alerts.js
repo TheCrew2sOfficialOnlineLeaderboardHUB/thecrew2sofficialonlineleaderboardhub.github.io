@@ -11,7 +11,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://thecrew2sofficialonlineleaderboardhub.github.io/";
-const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
 
 function supabaseConfig() {
   const src = fs.readFileSync(path.join(ROOT, "js/account-config.js"), "utf8");

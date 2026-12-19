@@ -45,7 +45,7 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
      Yards (yd) | Score: | Meters (m)) counts as a new record. Everything else (links, vehicle,
      platform, Summit) is ignored, and so are spelling-only edits: capital letters, spaces and
      punctuation in a name, or a time written differently ("1:16.762" = "01:16.762"). */
-  const ownerKey = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ownerKey = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names: "Jexziu" and "Jexziu." are different players
   const resultKey = t => {
     t = String(t || "").split("|")[0].replace(/\([^)]*\)/g, "");
     const m = t.match(/(\d+):(\d+(?:\.\d+)?)/);

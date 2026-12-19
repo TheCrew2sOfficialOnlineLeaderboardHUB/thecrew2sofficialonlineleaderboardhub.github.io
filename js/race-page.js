@@ -97,7 +97,7 @@
      twice keeps their best (first) entry; the current record holder is never listed below 1st.
      When every result is a race time, the places are put in time order as well. */
   function withFormerHolders(board, former, live) {
-    const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
     const holder = live && live.name ? key(live.name) : "";
     const seen = new Set(), list = [];
     const add = p => { const k = key(p.name); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
@@ -121,7 +121,7 @@
   const scoreKey = t => String(t || "").split("|")[0].replace(/\([^)]*\)/g, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
   function withTies(board, live, ties) {
     if (!live || !live.time) return board;
-    const key = n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
     const wr = scoreKey(live.time), wrTime = formatResult(live.time, live.time2);
     const seen = new Set(), tied = [];
     const add = p => { const k = key(p.name); if (!k || seen.has(k)) return; seen.add(k); tied.push({ ...p, rank: 1, tied: true }); };

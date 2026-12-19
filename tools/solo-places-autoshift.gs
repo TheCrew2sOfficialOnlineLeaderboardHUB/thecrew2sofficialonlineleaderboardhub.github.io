@@ -91,7 +91,8 @@ function checkRecords() {
 
 /* ---------- reading The Big Sheet (same rules as the website) ---------- */
 function norm(s) { return String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " "); }
-function nameKey(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+// exact names: only capitals and extra spaces are ignored ("Jexziu" and "Jexziu." are different players)
+function nameKey(s) { return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }
 function resultKey(s) {
   const t = String(s || "").split("|")[0].replace(/\([^)]*\)/g, "").trim();
   const m = t.match(/^(\d+):(\d+(?:\.\d+)?)$/);
