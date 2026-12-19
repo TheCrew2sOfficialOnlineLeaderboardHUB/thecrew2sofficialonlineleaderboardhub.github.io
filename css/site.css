@@ -494,10 +494,10 @@ footer .right .creator span { color: var(--red); }
 }
 
 /* 1st place with a video link: only the WATCH RUN button opens the run */
-/* fixed width = a 15-character name, so WATCH RUN sits in the same spot on every row */
-.lb-player { flex: 0 1 calc(29 * var(--s) * 10.6); width: calc(29 * var(--s) * 10.6); }
-/* WATCH RUN sits centered in the empty space between the car name and the Platform box */
-.lb-watch { flex: 1 0 auto; display: grid; place-items: center; padding: 0 calc(var(--cut) / 2) 0 0; }
+/* the name and vehicle get all the room up to WATCH RUN, so long vehicle names ("LP 5000 Quattrovalvole")
+   fit on one line; WATCH RUN has a fixed-width spot at the right, the same on every row */
+.lb-player { flex: 1 1 auto; width: auto; min-width: 0; }
+.lb-watch { flex: 0 0 calc(200 * var(--s)); display: grid; place-items: center; padding: 0 calc(var(--cut) / 2) 0 0; }
 .lb-watch a {
   display: inline-block; text-decoration: none; cursor: pointer; transition: background .15s ease, transform .15s ease;
   font-size: calc(14 * var(--s)); font-weight: 800; letter-spacing: .06em; white-space: nowrap;
