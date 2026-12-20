@@ -1446,3 +1446,6 @@ html.still .hp-item.hp-drag { transform: none; }
 
 /* race pages: the footer line in the discipline's colour (set by js/race-page.js) */
 .page-race.d .hn-foot::before { background: var(--foot-line, var(--accent, #ffd41b)); }
+
+/* Live Xtrem series page: the footer line in the Live Xtrem green, like its leaderboards */
+body.d[data-discipline="live-xtrem"] .hn-foot::before { background: #09c83d; }
