@@ -390,7 +390,7 @@
       p.summit ? `<span><i>Summit</i>${esc(/^y/i.test(p.summit) ? "Yes" : /^n/i.test(p.summit) ? "No" : p.summit)}</span>` : "",
       p.assisted ? `<span><i>Run</i>Helped ᯓ➤</span>` : "",
       p.tied ? `<span><i>Record</i>Tied 1st place</span>` : ""].join("");
-    const claim = claimPrompt(p, l) ? `<a class="lb-m-btn claim" href="account.html?claim=${encodeURIComponent(p.name)}">Is this you? Claim it</a>` : "";
+    const claim = claimPrompt(p, l) ? `<a class="lb-m-btn claim" href="account.html?claim=${encodeURIComponent(claimNameOf(p))}">Is this you? Claim it</a>` : "";
     const btns = [
       p.link ? `<a class="lb-m-btn watch" href="${esc(p.link)}" target="_blank" rel="noopener">&#9654; Watch run</a>` : "",
       l && l.user_id ? `<a class="lb-m-btn" href="${HUB_PLAYERS.profileUrl(l.user_id)}">View profile</a>` : "", claim].join("");
@@ -412,7 +412,7 @@
         <div class="lb-plate">
           <span class="lb-rank">${p.rank || i + 1}</span>
           <span class="lb-player">
-            <span class="lb-name">${l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "lb-flag") : ""}${p.name ? (l && l.user_id ? `<a class="lb-profile${ncClass(l)}" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile"${ncStyle(l)}>${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}${claimPrompt(p, l)}</span>
+            <span class="lb-name">${l && l.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(l.location, "lb-flag") : ""}${p.name ? (l && l.user_id ? `<a class="lb-profile${ncClass(l)}" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View profile"${ncStyle(l)}>${esc(p.name)}</a>` : claimPrompt(p, l) ? `<a class="lb-unclaimed" href="account.html?claim=${encodeURIComponent(claimNameOf(p))}" title="Is this you? Click to claim this name">${esc(p.name)}</a>` : esc(p.name)) : "&nbsp;"}${verifiedMark(l)}</span>
             <span class="lb-car">${D.boss ? (p.car ? `<span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}` : "&nbsp;") : carLine(p, players[0] && players[0].carClass)}</span>
           </span>
           ${p.link ? `<span class="lb-watch"><a href="${esc(p.link)}" target="_blank" rel="noopener" title="Watch this run">&#9654; WATCH RUN</a></span>` : ""}
@@ -422,6 +422,8 @@
         <div class="lb-time">${esc(shown(p.time))}</div>
       </div>${moreFor(p, l)}`; }).join("");
 
+    // one line over the list instead of a claim button on every row: unclaimed names are links to claim them
+    const claimHint = players.some(p => claimPrompt(p, linkOf(p))) ? "Your name here? Click it to claim it" : "";
     intro.keep();
     box.innerHTML = `
     <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.sheetEvent || race.name)} leaderboard">
@@ -435,7 +437,8 @@
           <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount > 1 ? `${players.tieCount} PLAYERS TIED` : `<span class="lb-rec-who${ncClass(linkOf(top))}"${ncStyle(linkOf(top))}>${esc(top.name)}</span>`}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
         </div>
         <div class="lb-list">
-          <div class="lb-colheads" aria-hidden="true"><span></span><span></span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
+          <div class="lb-colheads" aria-hidden="true"><span></span><span class="lb-claimhint">${claimHint}</span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
+          ${claimHint ? `<div class="lb-claimhint-m">Your name here? Tap it, then Claim it</div>` : ""}
           ${rows}
         </div>
         ${race.image !== "images/race-placeholder.jpg" && (race.image !== D.placeholder || D.boss)

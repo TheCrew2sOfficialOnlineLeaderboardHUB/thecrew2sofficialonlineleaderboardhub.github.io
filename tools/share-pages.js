@@ -34,7 +34,8 @@ function result(D, full, time) {
   if (/^[\d.,]+\s*(PTS?)?$/i.test(a)) return a.replace(/\s*PTS?$/i, "") + " PTS";
   return a;
 }
-const label = (r, D) => D.boss ? `${D.label} (Boss)` : `${r.sheetEvent || r.name} · ${D.section.replace(/s$/, "")}`;
+// plain wording for link previews (no emoji or "·" separators): "Alpha Grand Prix: Jersey City", "The Switch (Boss)"
+const label = (r, D) => D.boss ? `${D.label} (Boss)` : `${D.section.replace(/s$/, "")}: ${r.sheetEvent || r.name}`;
 
 function page(r, rec) {
   const D = DISCIPLINES[r.discipline];
@@ -42,15 +43,15 @@ function page(r, rec) {
   const target = `../race.html?race=${encodeURIComponent(r.slug)}`;
   const has = rec && rec.time && rec.holder && !/^too many ties$/i.test(rec.holder);
   const desc = has
-    ? `🏆 World record: ${result(D, rec.full, rec.time)} by ${clean(rec.holder)}${rec.platform ? " (" + rec.platform + ")" : ""}. See the top 10 and the run.`
-    : rec && /^too many ties$/i.test(rec.holder || "") ? `World record: ${result(D, rec.full, rec.time)}, held by too many players to list. See the top 10.`
-    : "See the world record and the top 10 for this race.";
+    ? `World record ${result(D, rec.full, rec.time)} by ${clean(rec.holder)}${rec.platform ? " on " + rec.platform : ""}.`
+    : rec && /^too many ties$/i.test(rec.holder || "") ? `World record ${result(D, rec.full, rec.time)}, tied by too many players to list.`
+    : "The world record and top 10 for this race.";
   const img = SITE + (r.image || D.placeholder || "images/icon-192.png");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${esc(title)} | The Crew 2 world record</title>
+<title>${esc(title)} | The Crew 2 world records</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:type" content="website">

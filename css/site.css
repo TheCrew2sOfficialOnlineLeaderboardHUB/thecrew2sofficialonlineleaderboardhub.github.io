@@ -883,3 +883,15 @@ body > main { flex: 1 0 auto; }
    the panel tucks 1px under the strip, so the white page behind them can't show through the seam */
 .page-race .lb-body { margin-top: -1px; }
 .page-race .stage::before { bottom: -1px; }
+
+/* unclaimed names link to claiming them (instead of a "Claim it" button on every row) */
+.lb-name a.lb-unclaimed { color: inherit; text-decoration: none; }
+.lb-row:hover a.lb-unclaimed, a.lb-unclaimed:focus-visible { text-decoration: underline dashed; text-decoration-thickness: .06em; text-underline-offset: .14em; }
+.lb-colheads .lb-claimhint { text-align: left; padding-left: calc(24 * var(--s)); text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.lb-colheads .lb-claimhint::before { content: "✓ "; color: #2fd36b; }
+.lb-claimhint-m { display: none; }
+@media (max-width: 900px) {
+  .lb-name a.lb-unclaimed { pointer-events: none; }     /* phones: a tap opens the row's strip, which has the claim button */
+  .lb-claimhint-m { display: block; margin: 0 0 8px; font: 600 12px/1.3 'Montserrat', sans-serif; color: #c9ccd0; letter-spacing: .04em; text-transform: uppercase; }
+  .lb-claimhint-m::before { content: "✓ "; color: #2fd36b; }
+}
