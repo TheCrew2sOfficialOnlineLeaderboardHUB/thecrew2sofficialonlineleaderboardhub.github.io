@@ -1429,3 +1429,20 @@ html.still .hp-item.hp-drag { transform: none; }
 .acl-sg-btns{display:inline-flex;gap:6px}
 .acl-sg-cancel{background:none;border:0;color:#9aa0a6;cursor:pointer;font-size:13px}
 .acl-sg-form .cl-msg{flex-basis:100%;color:#ff8a8a;font-size:12px}
+
+/* ===== Calmer home page: shorter hero, plain section headings, even spacing ===== */
+@media (min-width: 901px) {
+  .d-hero { height: min(46vh, 430px); min-height: 330px; }
+  .d-hero .wrap { padding-left: 28px; }                  /* title lines up with the content below */
+  .d-hero h1 { font-size: clamp(36px, 3.6vw, 58px); }
+  .d-logo img { height: 40px; }
+  .d-zone .sec { padding-top: 52px; }
+  .d-zone { padding-bottom: 56px; }
+}
+.d-zone .sec .d-head { margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.d-zone .sec .d-head::before { display: none; }
+.d-zone .sec .d-head h2 { font: 600 22px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .08em; color: #e9ecee; }
+@media (max-width: 520px) { .d-zone .sec .d-head h2 { font-size: 19px; } }
+
+/* race pages: the footer line in the discipline's colour (set by js/race-page.js) */
+.page-race.d .hn-foot::before { background: var(--foot-line, var(--accent, #ffd41b)); }

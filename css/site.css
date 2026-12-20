@@ -879,3 +879,7 @@ body > main { flex: 1 0 auto; }
 .lb-actions .lb-star-note { margin: 0; }   /* the "Added to your …" note sits at the end of the button row */
 @media (max-width: 900px) { .lb-actions .lb-star-note { flex-basis: 100%; } }
 @media (min-width: 901px) { .lb-actions .lb-star-note { font-size: calc(17 * var(--s)); padding: calc(9 * var(--s)) calc(14 * var(--s)); } }
+/* no hairline between the white strip and the dark panel at Windows display scaling (125%, 150% …):
+   the panel tucks 1px under the strip, so the white page behind them can't show through the seam */
+.page-race .lb-body { margin-top: -1px; }
+.page-race .stage::before { bottom: -1px; }

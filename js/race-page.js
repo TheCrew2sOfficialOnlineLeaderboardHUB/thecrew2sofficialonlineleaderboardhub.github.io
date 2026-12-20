@@ -44,6 +44,8 @@
   // discipline colour for the corners and the badge (Street yellow unless set)
   const root = document.documentElement.style;
   if (D.accent) root.setProperty("--accent", D.accent);
+  // the footer's top line: this discipline's colour only (Live Xtrem's corner is black, so its line is the Live Xtrem green)
+  root.setProperty("--foot-line", race.discipline === "live-xtrem" ? "#09c83d" : D.accent || "#ffd41b");
   if (D.onAccent) root.setProperty("--on-accent", D.onAccent);
   if (D.backColor) root.setProperty("--back", D.backColor);
   if (D.highlight) { root.setProperty("--hl-a", D.highlight[0]); root.setProperty("--hl-b", D.highlight[1]); }
