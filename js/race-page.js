@@ -100,8 +100,7 @@
     const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
     const holder = live && live.name ? key(live.name) : "";
     const seen = new Set(), list = [];
-    const pk = p => key(p.name) + (typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.isSplit && HUB_PLAYERS.isSplit(p.name) ? "|" + key(p.platform) : "");   // same name on 2 platforms = 2 players if split
-    const add = p => { const k = pk(p); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
+    const add = p => { const k = key(p.name); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
     former.forEach(f => add({ ...EMPTY, ...f, time: formatResult(f.time, f.time2) }));
     board.slice(1).forEach(add);
     // keep the 2-10 sheet's own order: never re-sort it
@@ -125,7 +124,8 @@
     const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
     const wr = scoreKey(live.time), wrTime = formatResult(live.time, live.time2);
     const seen = new Set(), tied = [];
-    const add = p => { const k = key(p.name); if (!k || seen.has(k)) return; seen.add(k); tied.push({ ...p, rank: 1, tied: true }); };
+    const pk = p => key(p.name) + (typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.isSplit && HUB_PLAYERS.isSplit(p.name) ? "|" + key(p.platform) : "");   // same name on 2 platforms = 2 players if split
+    const add = p => { const k = pk(p); if (!k || seen.has(k)) return; seen.add(k); tied.push({ ...p, rank: 1, tied: true }); };
     // 1. the 1st place cell (one name, or several with "/")
     const first = board[0] || EMPTY;
     if (!isOpenTie(live) && first.name) first.name.split("/").map(n => n.trim()).filter(Boolean).forEach(n => add({ ...first, name: n }));
