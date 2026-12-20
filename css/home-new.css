@@ -1449,3 +1449,6 @@ html.still .hp-item.hp-drag { transform: none; }
 
 /* Live Xtrem series page: the footer line in the Live Xtrem green, like its leaderboards */
 body.d[data-discipline="live-xtrem"] .hn-foot::before { background: #09c83d; }
+
+/* Live Xtrem first, then the bosses, then The Big Sheet (PC; phones place them in their own grid) */
+@media (min-width: 901px) { .d-more { grid-template-columns: 1fr 2fr 1fr; } }
