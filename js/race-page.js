@@ -100,7 +100,8 @@
     const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
     const holder = live && live.name ? key(live.name) : "";
     const seen = new Set(), list = [];
-    const add = p => { const k = key(p.name); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
+    const pk = p => key(p.name) + (typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.isSplit && HUB_PLAYERS.isSplit(p.name) ? "|" + key(p.platform) : "");   // same name on 2 platforms = 2 players if split
+    const add = p => { const k = pk(p); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
     former.forEach(f => add({ ...EMPTY, ...f, time: formatResult(f.time, f.time2) }));
     board.slice(1).forEach(add);
     // keep the 2-10 sheet's own order: never re-sort it
@@ -140,7 +141,7 @@
     });
     if (!tied.length) return board;                                   // "Too many ties" with nobody named yet
     if (tied.length === 1 && !isOpenTie(live)) tied[0].tied = false;   // just the record holder: no tie
-    const others = rest.filter(p => !seen.has(key(p.name)));
+    const others = rest.filter(p => !seen.has(pk(p)));
     /* Equal results always share a place. The next place depends on the "Ranking" setting:
        dense (default): it follows on, 1, 1, 1, 2 … 4, 4, 5, and every place down to 10th gets a row,
                         so a board with shared places has more than 10 rows
@@ -191,10 +192,12 @@
 
   /* Names linked to a Discord account (approved claims): their avatar and a check mark */
   let LINKS = new Map(), lastBoard = null, linksReady = false;
-  const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.key(p.name)) : null;
+  const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.entryKey ? HUB_PLAYERS.entryKey(p.name, p.platform) : HUB_PLAYERS.key(p.name)) : null;
+  // a name two players share on different platforms is claimed as "Name (Platform)"
+  const claimNameOf = p => typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.nameOf ? HUB_PLAYERS.nameOf(p.name, p.platform) : p.name;
   /* "Is this you?" on names nobody has verified yet: links to the account page with the name filled in */
   const claimPrompt = (p, l) => !linksReady || l || !p.name || p.request || /\/|^too many ties$/i.test(p.name) ? ""
-    : `<a class="lb-claim" href="account.html?claim=${encodeURIComponent(p.name)}" title="Is this you? Claim this name on your account"><span>Is this you? </span><b>Claim it</b></a>`;
+    : `<a class="lb-claim" href="account.html?claim=${encodeURIComponent(claimNameOf(p))}" title="Is this you? Claim this name on your account"><span>Is this you? </span><b>Claim it</b></a>`;
   const verifiedMark = l => l ? `<span class="lb-verified" title="Verified player${l.discord_name ? " · Discord: " + esc(l.discord_name) : ""}" aria-label="Verified player">✓</span>` : "";
 
   /* Points races: The Big Sheet writes "54,021PTS" but the 2-10 sheet just "50,759". A race counts as

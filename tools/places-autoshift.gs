@@ -93,6 +93,14 @@ function checkRecords() {
 function norm(s) { return String(s || "").normalize("NFC").replace(/:\s*$/, "").trim().toLowerCase().replace(/\s+/g, " "); }
 // exact names: only capitals and extra spaces are ignored ("Jexziu" and "Jexziu." are different players)
 function nameKey(s) { return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+// Same player = same name AND same platform. One name on two platforms (e.g. "ImRacer81" on PC and on
+// Playstation) is two different accounts. If either row has no platform, the name alone decides.
+function platKey(p) { return String(p || "").replace(/\s+/g, "").toLowerCase(); }
+function samePlayer(a, b) {
+  if (nameKey(a.owner) !== nameKey(b.owner)) return false;
+  const x = platKey(a.platform), y = platKey(b.platform);
+  return !x || !y || x === y;
+}
 function resultKey(s) {
   const t = String(s || "").split("|")[0].replace(/\([^)]*\)/g, "").trim();
   const m = t.match(/^(\d+):(\d+(?:\.\d+)?)$/);
@@ -150,7 +158,7 @@ function indexRecords(list, before) {
   list.forEach(r => {
     const was = before && before[recKey(r)];
     let prev = was ? was.prev || null : null;
-    if (was && nameKey(was.owner) === nameKey(r.owner) && resultKey(was.time) !== resultKey(r.time)) {
+    if (was && samePlayer(was, r) && resultKey(was.time) !== resultKey(r.time)) {
       prev = Object.assign({}, was); delete prev.prev;
     }
     m[recKey(r)] = prev ? Object.assign({}, r, { prev: prev }) : r;
@@ -166,13 +174,13 @@ function findChanges(before, now) {
     const was = before[recKey(r)];
     if (!was) return;
     const a = nameKey(was.owner), b = nameKey(r.owner);
-    if (!a || !b || a === b) return;
+    if (!a || !b || samePlayer(was, r)) return;
     if (/^toomanyties$/.test(a) || /^toomanyties$/.test(b)) return;
     if (/\//.test(was.owner) || /\//.test(r.owner)) return;   // "Player1/Player2" ties
     const resultChanged = resultKey(was.time) !== resultKey(r.time);
     if (!resultChanged && looksLikeTypo(a, b)) return;
     // result unchanged since an earlier edit -> the old holder's real row is the one saved before that edit
-    const old = !resultChanged && was.prev && nameKey(was.prev.owner) === a ? was.prev : was;
+    const old = !resultChanged && was.prev && samePlayer(was.prev, was) ? was.prev : was;
     out.push({ now: r, was: old });
   });
   return out;
@@ -209,9 +217,8 @@ function applyShift(book, c) {
     if (String(v[0]).trim()) entries.push({ owner: v[0], platform: v[1], time: v[2], time2: v[3], summit: v[4], vehicle: v[5], source: v[6], helped: v[7] });
   });
 
-  const newKey = nameKey(c.now.owner), oldKey = nameKey(c.was.owner);
-  const removed = entries.filter(e => nameKey(e.owner) === newKey).map(e => e.owner);
-  let list = entries.filter(e => { const k = nameKey(e.owner); return k !== newKey && k !== oldKey; });
+    const removed = entries.filter(e => samePlayer(e, c.now)).map(e => e.owner);
+  let list = entries.filter(e => !samePlayer(e, c.now) && !samePlayer(e, c.was));
   const speed = /\|/.test(c.was.time) && !c.was.time2;   // speedtraps: "447.3 | 719.9" in one cell -> MPH only (G works out KM/H)
   list.unshift({
     owner: c.was.owner, platform: c.was.platform,
@@ -245,9 +252,17 @@ function onEdit(e) {
     const sh = e && e.range && e.range.getSheet();
     if (!sh || TABS.indexOf(sh.getName()) < 0) return;
     if (e.range.getLastColumn() < 4 || e.range.getColumn() > 11) return;   // only edits in D..K
-    const state = readState(sh.getParent());
-    const records = state.records ? Object.keys(state.records).map(k => state.records[k]) : [];
-    fixTieRows(sh.getParent(), records, sh.getName());
+    // One run at a time. Typing fast starts a run for every cell; without this they all read the sheet
+    // at once and each added its own extra rows (duplicate, jumbled place numbers). A run that has to
+    // wait re-reads the sheet first; if it can't get a turn, the 5-minute check catches up.
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(15000)) return;
+    try {
+      const state = readState(sh.getParent());
+      const records = state.records ? Object.keys(state.records).map(k => state.records[k]) : [];
+      fixTieRows(sh.getParent(), records, sh.getName());
+      SpreadsheetApp.flush();
+    } finally { lock.releaseLock(); }
   } catch (err) {}
 }
 
@@ -257,6 +272,38 @@ function scoreKey(t) {
   return String(t || "").split("|")[0].replace(/\([^)]*\)/g, "").replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
 }
 
+/* How many results in an event share a result with the one above them (the first row is compared with
+   the world record). Only the result counts: the same time or score twice is a tie, whoever set it. */
+function tieCount(rows, rec) {
+  let prevK = rec ? scoreKey(rec.time) : "", shared = 0;
+  rows.forEach(r => {
+    if (!r.owner) return;
+    const k = scoreKey(r.time);
+    if (k && k === prevK) shared++;
+    prevK = k;
+  });
+  return shared;
+}
+
+/* The events on a tab, each a run of rows with the same Section + Event */
+function eventBlocks(sh) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const vals = sh.getRange(2, 1, last - 1, 11).getDisplayValues();
+  const blocks = [];
+  let cur = null;
+  vals.forEach((v, i) => {
+    const place = parseInt(v[2], 10);
+    if (!String(v[1]).trim() || !(place >= 2)) { cur = null; return; }
+    const k = norm(v[0]) + "|" + norm(v[1]);
+    if (!cur || cur.k !== k) { cur = { k: k, section: v[0], event: v[1], rows: [] }; blocks.push(cur); }
+    cur.rows.push({ row: i + 2, place: place, owner: String(v[3]).trim(), platform: v[4], time: v[5],
+                    filled: v.slice(3, 11).some(c => String(c).trim() !== "") });
+  });
+  return blocks;
+}
+const inOrder = b => b.rows.every((r, i) => r.place === i + 2);   // places 2, 3, 4 … with no repeats or gaps
+
 function fixTieRows(book, records, onlyTab) {
   const wr = {};
   (records || []).forEach(r => { wr[recKey(r)] = r; });
@@ -264,30 +311,13 @@ function fixTieRows(book, records, onlyTab) {
     if (onlyTab && tab !== onlyTab) return;
     const sh = book.getSheetByName(tab);
     if (!sh) return;
-    const last = sh.getLastRow();
-    if (last < 2) return;
-    const vals = sh.getRange(2, 1, last - 1, 11).getDisplayValues();
-    // the events, each a run of rows with the same Section + Event
-    const blocks = [];
-    let cur = null;
-    vals.forEach((v, i) => {
-      const place = parseInt(v[2], 10);
-      if (!String(v[1]).trim() || !(place >= 2)) { cur = null; return; }
-      const k = norm(v[0]) + "|" + norm(v[1]);
-      if (!cur || cur.k !== k) { cur = { k: k, section: v[0], event: v[1], rows: [] }; blocks.push(cur); }
-      cur.rows.push({ row: i + 2, place: place, owner: String(v[3]).trim(), time: v[5],
-                      filled: v.slice(3, 11).some(c => String(c).trim() !== "") });
-    });
     const jobs = [];
+    const blocks = eventBlocks(sh), seen = {};
+    blocks.forEach(b => { seen[b.k] = (seen[b.k] || 0) + 1; });
     blocks.forEach(b => {
+      if (!inOrder(b) || seen[b.k] > 1) return;   // mixed-up place numbers, or the event in more than one spot: leave it alone (run repairPlaces)
       const rec = wr[[tab, norm(b.section), norm(b.event)].join("|")];
-      let prev = rec ? scoreKey(rec.time) : "", shared = 0;
-      b.rows.slice().sort((x, y) => x.place - y.place).forEach(r => {
-        if (!r.owner) return;
-        const k = scoreKey(r.time);
-        if (k && k === prev) shared++;
-        prev = k;
-      });
+      const shared = tieCount(b.rows, rec);
       const need = Math.min(9 + shared, MAX_PLACE - 1);
       const end = b.rows[b.rows.length - 1];
       if (need > b.rows.length) {
@@ -323,6 +353,99 @@ function fixTieRows(book, records, onlyTab) {
       }
     });
   });
+}
+
+/* ---------- one-time repair ----------
+   Run "repairPlaces" once (pick it next to Run) to clean up events whose rows got mixed up or scattered:
+   - every row of an event, wherever it is on the tab, is brought back together where the event first appears,
+   - rows with anything typed in them come first, in the order they're in now; they're never removed and
+     their contents aren't touched,
+   - empty extra rows are removed, so the event has places 2-10 plus one per real tie,
+   - the place numbers are written again as 2, 3, 4 …
+   Every event it changes is written to the "Auto changes" tab, with any filled row whose place number changed. */
+function eventGroups(sh) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const vals = sh.getRange(2, 1, last - 1, 11).getDisplayValues();
+  const groups = [], byKey = {};
+  vals.forEach((v, i) => {
+    const place = parseInt(v[2], 10);
+    if (!String(v[1]).trim() || !(place >= 2)) return;
+    const k = norm(v[0]) + "|" + norm(v[1]);
+    if (!byKey[k]) { byKey[k] = { k: k, section: v[0], event: v[1], rows: [] }; groups.push(byKey[k]); }
+    byKey[k].rows.push({ row: i + 2, place: place, owner: String(v[3]).trim(), platform: v[4], time: v[5],
+                        filled: v.slice(3, 11).some(c => String(c).trim() !== "") });
+  });
+  return groups;
+}
+function groupSize(g, rec) {
+  const filled = g.rows.filter(r => r.filled);
+  return Math.max(Math.min(9 + tieCount(filled, rec), MAX_PLACE - 1), filled.length);
+}
+function groupIsFine(g, rec) {
+  const first = g.rows[0].row;
+  const together = g.rows.every((r, i) => r.row === first + i);
+  const numbered = g.rows.every((r, i) => r.place === i + 2);
+  const filledFirst = g.rows.every((r, i) => !r.filled || i === 0 || g.rows[i - 1].filled);
+  return together && numbered && filledFirst && g.rows.length <= groupSize(g, rec);
+}
+function repairPlaces() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error("The automatic check is running right now. Try again in a minute.");
+  try {
+    const book = SpreadsheetApp.getActive();
+    const state = readState(book);
+    const wr = {};
+    Object.keys(state.records || {}).forEach(k => { const r = state.records[k]; wr[recKey(r)] = r; });
+    let events = 0, removed = 0;
+    TABS.forEach(tab => {
+      const sh = book.getSheetByName(tab);
+      if (!sh) return;
+      const recOf = g => wr[[tab, norm(g.section), norm(g.event)].join("|")];
+      for (let guard = 0; guard < 2000; guard++) {
+        const g = eventGroups(sh).find(x => !groupIsFine(x, recOf(x)));
+        if (!g) break;
+        const rec = recOf(g), size = groupSize(g, rec);
+        const pieces = 1 + g.rows.filter((r, i) => i > 0 && r.row !== g.rows[i - 1].row + 1).length;
+        const before = {};
+        g.rows.forEach((r, i) => { if (r.filled) before[r.row] = r.place; });
+        // 1. keep the filled rows and the first empty rows needed to fill the event up; remove the other empty rows
+        let emptiesLeft = size - g.rows.filter(r => r.filled).length;
+        const gone = [];
+        g.rows.forEach(r => { if (!r.filled) { if (emptiesLeft > 0) emptiesLeft--; else gone.push(r.row); } });
+        gone.sort((x, y) => y - x);
+        for (let i = 0; i < gone.length; ) {
+          let j = i;
+          while (j + 1 < gone.length && gone[j + 1] === gone[j] - 1) j++;
+          sh.deleteRows(gone[j], j - i + 1);
+          i = j + 1;
+        }
+        // where the kept rows are now (rows above a removed row don't move; rows below move up)
+        const kept = g.rows.filter(r => gone.indexOf(r.row) < 0).map(r => ({ was: r, pos: r.row - gone.filter(x => x < r.row).length }));
+        // 2. bring them together where the event starts: filled rows first (in their current order), then the empty ones
+        const order = kept.filter(x => x.was.filled).concat(kept.filter(x => !x.was.filled));
+        const anchor = Math.min.apply(null, kept.map(x => x.pos));
+        order.forEach((item, i) => {
+          const target = anchor + i;
+          if (item.pos === target) return;
+          sh.moveRows(sh.getRange(item.pos + ":" + item.pos), target);   // moves it up, above the row now at "target"
+          kept.forEach(x => { if (x !== item && x.pos >= target && x.pos < item.pos) x.pos++; });
+          item.pos = target;
+        });
+        // 3. places 2, 3, 4 …
+        sh.getRange(anchor, 3, order.length, 1).setValues(order.map((x, i) => [i + 2]));
+        const moved = [];
+        order.forEach((x, i) => { if (x.was.filled && before[x.was.row] !== i + 2) moved.push(x.was.owner + " " + before[x.was.row] + "→" + (i + 2)); });
+        events++; removed += gone.length;
+        log(book, ["Repaired", tab, g.section, g.event,
+          (pieces > 1 ? "Brought " + pieces + " scattered pieces back together. " : "") +
+          (gone.length ? "Removed " + gone.length + " empty extra " + (gone.length === 1 ? "row" : "rows") + ". " : "") +
+          "Places now 2-" + (order.length + 1) + "." + (moved.length ? " Moved: " + moved.join(", ") + "." : "")]);
+      }
+    });
+    book.toast(events ? "Repaired " + events + (events === 1 ? " event" : " events") + " and removed " + removed + " empty rows. Details in Auto changes."
+                      : "Nothing to repair.", "Leaderboard HUB", 10);
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- memory and log ---------- */

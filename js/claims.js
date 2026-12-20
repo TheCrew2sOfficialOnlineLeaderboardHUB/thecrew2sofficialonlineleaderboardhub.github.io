@@ -208,7 +208,12 @@ const HUB_CLAIMS = (function () {
       if (l) { hint.textContent = "This name is already linked to another account. If it's yours, ask in the Discord server."; hint.classList.add("bad"); return false; }
       if (known && known.size) {
         const x = known.get(k);
-        if (!x) { hint.textContent = "This name isn't on any leaderboard right now. Check the spelling."; hint.classList.add("bad"); return false; }
+        if (!x) {
+          const split = allNames.filter(n => n.key.indexOf(k + " (") === 0);
+          hint.textContent = split.length ? "Different players use this name on different platforms. Pick yours: " + split.map(n => n.name).join(", ")
+            : "This name isn't on any leaderboard right now. Check the spelling.";
+          hint.classList.add("bad"); return false;
+        }
         hint.textContent = "Found on the leaderboards: " + [x.wr ? plural(x.wr, "world record", "world records") : "", x.count - x.wr ? plural(x.count - x.wr, "other place", "other places") : ""].filter(Boolean).join(" · ");
         hint.classList.add("good");
       } else hint.textContent = "";

@@ -62,7 +62,7 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
     const was = old[slug];
     if (!was || !cur.time) continue;
     if (resultKey(cur.time) === resultKey(was.time) && ownerKey(cur.holder) === ownerKey(was.holder)) continue;
-    changes.push({ slug, ...cur, prevHolder: was.time ? was.holder : "", prevTime: was.time || "", at: new Date().toISOString() });
+    changes.push({ slug, ...cur, prevHolder: was.time ? was.holder : "", prevPlatform: was.platform || "", prevTime: was.time || "", at: new Date().toISOString() });
   }
   if (!old) console.log("First run: saved the current records as the starting point.");
   else if (changes.length > MAX_CHANGES) console.log(`${changes.length} changes at once: treated as a sheet reorganisation, starting point updated.`);
@@ -85,12 +85,15 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
     // "Your record was beaten" DMs for verified players (tools/record-alerts.js)
     try {
       const share = require("./share-pages.js");
-      const alerts = changes.filter(c => c.prevHolder && ownerKey(c.prevHolder) !== ownerKey(c.holder)
+      const plat = p => String(p || "").replace(/\s+/g, "").toLowerCase();
+      // a different player: another name, or the same name on another platform (record-alerts.js checks
+      // whether both are the same verified account)
+      const alerts = changes.filter(c => c.prevHolder && (ownerKey(c.prevHolder) !== ownerKey(c.holder) || (plat(c.prevPlatform) && plat(c.platform) && plat(c.prevPlatform) !== plat(c.platform)))
           && !/^too many ties$/i.test(c.prevHolder) && !/^too many ties$/i.test(c.holder) && !/\//.test(c.prevHolder + c.holder)
           && resultKey(c.time) !== resultKey(old[c.slug].time))   // a tie (same result) isn't a beaten record
         .map(c => {
           const r = RACES.find(x => x.slug === c.slug), D = DISCIPLINES[r.discipline];
-          return { slug: c.slug, title: share.label(r, D), image: r.image, color: share.colorOf(D), holder: c.holder, prevHolder: c.prevHolder,
+          return { slug: c.slug, title: share.label(r, D), image: r.image, color: share.colorOf(D), holder: c.holder, prevHolder: c.prevHolder, platform: c.platform || "", prevPlatform: c.prevPlatform || "",
             newResult: share.result(D, now[c.slug].full, now[c.slug].time), prevResult: share.result(D, old[c.slug].full, old[c.slug].time) };
         });
       await require("./record-alerts.js").sendAlerts(alerts);

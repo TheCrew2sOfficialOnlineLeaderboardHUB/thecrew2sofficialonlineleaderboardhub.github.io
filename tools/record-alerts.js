@@ -12,6 +12,9 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://thecrew2sofficialonlineleaderboardhub.github.io/";
 const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
+const platformOf = p => /xbox/i.test(p) ? "Xbox" : /play\s*station|^ps/i.test(p) ? "Playstation" : /^pc\b/i.test(String(p || "").trim()) ? "PC" : "";
+// a verified name: plain, or "Name (Platform)" for a name different players share on different platforms
+const findId = (who, n, pf) => who.get(key(n)) || (platformOf(pf) ? who.get(key(n + " (" + platformOf(pf) + ")")) : undefined);
 
 function supabaseConfig() {
   const src = fs.readFileSync(path.join(ROOT, "js/account-config.js"), "utf8");
@@ -47,9 +50,9 @@ async function sendAlerts(alerts, { fetchImpl } = {}) {
 
   let sent = 0;
   for (const a of alerts) {
-    const id = who.get(key(a.prevHolder));
+    const id = findId(who, a.prevHolder, a.prevPlatform);
     if (!id) continue;                                // old holder isn't a verified player (or switched alerts off)
-    if (who.get(key(a.holder)) === id) continue;      // beaten by their own other name: no alert
+    if (findId(who, a.holder, a.platform) === id) continue;      // beaten by their own other name: no alert
     const dm = await discord(token, "POST", "/users/@me/channels", { recipient_id: id });
     if (!dm.ok) { console.log(`Record alerts: couldn't open a DM with ${a.prevHolder} (${dm.status}).`); continue; }
     const msg = await discord(token, "POST", `/channels/${dm.json.id}/messages`, { embeds: [{

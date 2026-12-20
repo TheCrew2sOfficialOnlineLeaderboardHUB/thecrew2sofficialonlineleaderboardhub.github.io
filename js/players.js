@@ -5,6 +5,18 @@ const HUB_PLAYERS = (function () {
   // same matching as the database and the record checker: lowercase letters and numbers only
   // exact names: only capitals and extra spaces are ignored ("Jexziu" and "Jexziu." are different players)
   const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();
+  /* Names used by DIFFERENT players on different platforms. Each platform becomes its own name on the site:
+     "ImRacer81 (PC)", "ImRacer81 (Playstation)" … for claims, profiles, badges and the check mark.
+     Add a name here (any capitals) when two people share it. */
+  const SPLIT_NAMES = ["ImRacer81"];
+  const SPLIT = new Set(SPLIT_NAMES.map(key));
+  const isSplit = n => SPLIT.has(key(n));
+  // the name a leaderboard entry belongs to: the plain name, or "Name (Platform)" for a split name
+  const nameOf = (n, platform) => {
+    const pf = isSplit(n) ? platformOf(platform || "") : "";
+    return pf ? String(n).trim() + " (" + pf + ")" : n;
+  };
+  const entryKey = (n, platform) => key(nameOf(n, platform));
   const CACHE = "hub-linked-v2-exact", CACHE_MS = 5 * 60 * 1000;
   /* The picture to show for a player: their own upload if they have one, else their Discord picture */
   const pictureUrl = path => cfg.url + "/storage/v1/object/public/avatars/" + String(path).split("/").map(encodeURIComponent).join("/");
@@ -80,7 +92,7 @@ const HUB_PLAYERS = (function () {
       [].concat(...list.filter(e => !e.open && e.name).map(e => {
         const race = byEvent.get([e.tab, normEv(e.section), normEv(e.event)].join("|")) || null;
         const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
-        return names.map(n => ({ ...e, race, name: n, key: key(n), tie: names.length > 1 }));
+        return names.map(n => ({ ...e, race, name: n, key: entryKey(n, e.platform), claimName: nameOf(n, e.platform), tie: names.length > 1 }));
       })));
     return soloP;
   }
@@ -95,7 +107,7 @@ const HUB_PLAYERS = (function () {
     allP = Promise.all([raw, approvedTies()]).then(([list, ties]) => {
       const named = [].concat(...list.filter(e => !e.open).map(e => {
         const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
-        return names.map(n => ({ ...e, name: n, key: key(n), tie: names.length > 1 }));
+        return names.map(n => ({ ...e, name: n, key: entryKey(n, e.platform), claimName: nameOf(n, e.platform), tie: names.length > 1 }));
       }));
       const open = new Map(list.filter(e => e.open && e.race).map(e => [e.race.slug, e]));
       const tied = ties.filter(t => open.has(t.race_slug)).map(t => {
@@ -126,7 +138,7 @@ const HUB_PLAYERS = (function () {
   /* Names for the claim box: one entry per name, with how many places it holds */
   const names = () => all().then(list => {
     const m = new Map();
-    list.forEach(e => { const x = m.get(e.key) || { name: e.name, key: e.key, count: 0, wr: 0 }; x.count++; if (e.place === 1) x.wr++; m.set(e.key, x); });
+    list.forEach(e => { const x = m.get(e.key) || { name: e.claimName || e.name, key: e.key, count: 0, wr: 0 }; x.count++; if (e.place === 1) x.wr++; m.set(e.key, x); });
     return [...m.values()].sort((a, b) => b.wr - a.wr || b.count - a.count || a.name.localeCompare(b.name));
   });
 
@@ -172,14 +184,14 @@ const HUB_PLAYERS = (function () {
     }).catch(() => []);
   }
   /* The platform a player uses, from their places on the leaderboards: "PC" | "Playstation" | "Xbox" | "" */
-  const platformOf = p => /xbox/i.test(p) ? "Xbox" : /play\s*station|^ps/i.test(p) ? "Playstation" : /^pc\b/i.test(String(p).trim()) ? "PC" : "";
+  function platformOf(p) { return /xbox/i.test(p) ? "Xbox" : /play\s*station|^ps/i.test(p) ? "Playstation" : /^pc\b/i.test(String(p).trim()) ? "PC" : ""; }
   function platformFor(keys) {
     const want = new Set(keys);
     const src = typeof SHEET_SYNC !== "undefined" ? SHEET_SYNC.getAllNames() : Promise.resolve([]);
     return src.then(list => {
       const count = {};
       list.forEach(e => {
-        if (!e.name || !e.name.split("/").some(n => want.has(key(n)))) return;
+        if (!e.name || !e.name.split("/").some(n => want.has(key(n)) || want.has(entryKey(n, e.platform)))) return;
         const pf = platformOf(e.platform || "");
         if (pf) count[pf] = (count[pf] || 0) + 1;
       });
@@ -251,5 +263,5 @@ const HUB_PLAYERS = (function () {
     main.classList.remove("dark"); main.classList.add("pbg-light"); main.style.setProperty("--dt", "#141414");
   }
 
-  return { key, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg, panelBg, scoreKey, LISTS, listPublic };
+  return { key, entryKey, nameOf, isSplit, SPLIT_NAMES, linked, forget, all, solo, openTies, approvedTies, vehicles, platformFor, platformOf, recordsFor, names, accounts, profile, profileUrl, avatarFor, pictureUrl, BACKGROUNDS, applyBg, panelBg, scoreKey, LISTS, listPublic };
 })();
