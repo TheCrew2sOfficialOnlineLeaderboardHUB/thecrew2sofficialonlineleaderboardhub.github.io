@@ -46,7 +46,8 @@ const SHEET_SYNC = (function () {
       const r = rows[ri];
       const filled = r.filter(c => c.trim() !== "");
       const labels = r.map(norm);
-      const isHeader = (labels.includes("event") || labels.includes("skill")) && labels.includes("owner");
+      // a header row: "Event:"/"Skill:" plus "Owner:" (or just "Platform:", when the "Owner:" label was left out)
+      const isHeader = (labels.includes("event") || labels.includes("skill")) && (labels.includes("owner") || labels.includes("platform"));
       const title = filled.find(c => /:\s*$/.test(c));
       if (!isHeader && title && filled.length <= 2) {
         // section title row like "Street Races:" (a colon-ended name and at most one stray cell)
@@ -58,7 +59,8 @@ const SHEET_SYNC = (function () {
         const value = labels.findIndex(l => ["time/score", "time", "score"].includes(l) || /^mph\b|^yards\b/.test(l));
         // escapes put yards and meters in two columns under one heading ("Yards (yd) | Score: | Meters (m)")
         const time2 = value >= 0 && /\|/.test(labels[value]) && labels[value + 1] === "" ? value + 1 : -1;
-        cols = { event: at("event", "skill"), owner: at("owner"), platform: at("platform"),
+        // no "Owner:" label: the owner is the column just before "Platform:"
+        cols = { event: at("event", "skill"), owner: at("owner") >= 0 ? at("owner") : at("platform") - 1, platform: at("platform"),
                  time: value, time2, summit: at("summit"), vehicle: at("vehicle"), source: at("source") };
         continue;
       }
@@ -185,10 +187,11 @@ const SHEET_SYNC = (function () {
     for (const r of rows) {
       const filled = r.filter(c => c.trim() !== "");
       const labels = r.map(norm);
-      const isHeader = (labels.includes("event") || labels.includes("skill")) && labels.includes("owner");
+      // a header row: "Event:"/"Skill:" plus "Owner:" (or just "Platform:", when the "Owner:" label was left out)
+      const isHeader = (labels.includes("event") || labels.includes("skill")) && (labels.includes("owner") || labels.includes("platform"));
       const title = filled.find(c => /:\s*$/.test(c));
       if (!isHeader && title && filled.length <= 2) { section = title.replace(/:\s*$/, "").trim(); continue; }
-      if (isHeader) { cols = { event: labels.findIndex(l => l === "event" || l === "skill"), owner: labels.indexOf("owner"), platform: labels.indexOf("platform"), vehicle: labels.indexOf("vehicle"),
+      if (isHeader) { cols = { event: labels.findIndex(l => l === "event" || l === "skill"), owner: labels.indexOf("owner") >= 0 ? labels.indexOf("owner") : labels.indexOf("platform") - 1, platform: labels.indexOf("platform"), vehicle: labels.indexOf("vehicle"),
         time: labels.findIndex(l => ["time/score", "time", "score"].includes(l) || /^mph\b|^yards\b/.test(l)) }; continue; }
       if (!cols || !section || cols.owner < 0) continue;
       const event = (r[cols.event] || "").replace(/:\s*$/, "").trim(), name = (r[cols.owner] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
