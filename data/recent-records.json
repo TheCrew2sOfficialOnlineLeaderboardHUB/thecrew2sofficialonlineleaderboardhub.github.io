@@ -1,6 +1,30 @@
 {
  "records": [
   {
+   "slug": "motocross-motorflix-round-9",
+   "time": "245,420PTS",
+   "holder": "HKR-Dizzy",
+   "platform": "PC",
+   "car": "Nighthawk",
+   "link": "",
+   "prevHolder": "District984",
+   "prevPlatform": "Playstation",
+   "prevTime": "243,985PTS",
+   "at": "2026-12-21T18:12:09.696Z"
+  },
+  {
+   "slug": "motocross-motorflix-round-6",
+   "time": "215,900PTS",
+   "holder": "District984",
+   "platform": "Playstation",
+   "car": "Nighthawk",
+   "link": "",
+   "prevHolder": "District984",
+   "prevPlatform": "PC",
+   "prevTime": "213,355PTS",
+   "at": "2026-12-21T18:12:09.697Z"
+  },
+  {
    "slug": "motocross-rien-ne-va-plus",
    "time": "269,640PTS",
    "holder": "HKR-Dizzy",
