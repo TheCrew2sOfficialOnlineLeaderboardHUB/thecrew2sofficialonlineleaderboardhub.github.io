@@ -388,5 +388,19 @@
    "link": "",
    "until": "2026-12-21T18:12:09.696Z"
   }
+ ],
+ "drift-second-track": [
+  {
+   "name": "Bazooka_Finatic",
+   "platform": "Playstation",
+   "time": "887,320PTS",
+   "time2": "",
+   "car": "Forsberg Racing Ed",
+   "carClass": "DF",
+   "summit": "No",
+   "assisted": false,
+   "link": "https://youtu.be/YDvThmii6_g?is=3a3_TUvuUifEbmuG",
+   "until": "2026-12-21T20:17:04.222Z"
+  }
  ]
 }

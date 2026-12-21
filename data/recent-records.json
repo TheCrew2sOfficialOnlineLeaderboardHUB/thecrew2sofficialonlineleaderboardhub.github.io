@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "drift-second-track",
+   "time": "888,295PTS",
+   "holder": "Nekister.",
+   "platform": "PC",
+   "car": "Forsberg Racing Ed",
+   "link": "",
+   "prevHolder": "Bazooka_Finatic",
+   "prevPlatform": "Playstation",
+   "prevTime": "887,320PTS",
+   "at": "2026-12-21T20:17:04.222Z"
+  },
+  {
    "slug": "motocross-motorflix-round-9",
    "time": "245,420PTS",
    "holder": "HKR-Dizzy",
