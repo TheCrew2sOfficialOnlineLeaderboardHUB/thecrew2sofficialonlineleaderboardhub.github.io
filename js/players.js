@@ -84,6 +84,26 @@ const HUB_PLAYERS = (function () {
   };
   /* Solo world records (the solo sheet): one entry per player per record, matched to the same races.
      "A/B" ties count for each player; "Too many ties" rows are left out. */
+  /* The places sheets keep players pushed out of the top 10 (rows 11th, 12th … at the bottom of an event,
+     so no data is lost). The site only counts the top 10: places follow the results (equal results share a
+     place, like on the leaderboards), and anyone past 10th is left out of profiles, badges and rankings. */
+  function topTen(rows, raceKeyOf) {
+    const byRace = new Map();
+    rows.forEach(e => { const k = raceKeyOf(e); if (!byRace.has(k)) byRace.set(k, []); byRace.get(k).push(e); });
+    const out = [];
+    byRace.forEach(list => {
+      list.sort((a, b) => a.place - b.place);
+      let rank = 1, prev = null;
+      list.forEach(e => {
+        if (e.place === 1) { out.push(e); return; }
+        const sk = scoreKey(e.time) || "#" + e.place;
+        if (sk !== prev) rank++;
+        prev = sk;
+        if (rank <= 10) out.push(e);
+      });
+    });
+    return out;
+  }
   let soloP = null;
   function solo() {
     if (soloP) return soloP;
@@ -93,7 +113,7 @@ const HUB_PLAYERS = (function () {
         const race = byEvent.get([e.tab, normEv(e.section), normEv(e.event)].join("|")) || null;
         const names = e.name.split("/").map(n => n.trim()).filter(Boolean);
         return names.map(n => ({ ...e, race, name: n, key: entryKey(n, e.platform), claimName: nameOf(n, e.platform), tie: names.length > 1 }));
-      })));
+      }))).then(rows => topTen(rows, e => e.race ? e.race.slug : [e.tab, normEv(e.section), normEv(e.event)].join("|")));
     return soloP;
   }
 
@@ -129,7 +149,7 @@ const HUB_PLAYERS = (function () {
       // and on the 2-10 sheet counts once
       const best = new Map();
       rows.forEach(e => { const k = raceKey(e) + "#" + e.key; const b = best.get(k); if (!b || e.place < b.place) best.set(k, e); });
-      return [...best.values()];
+      return topTen([...best.values()], raceKey);
     });
     return allP;
   }

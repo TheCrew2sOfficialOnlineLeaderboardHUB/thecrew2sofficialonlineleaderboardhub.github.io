@@ -225,13 +225,29 @@ function applyShift(book, c) {
     time: speed ? c.was.time.split("|")[0].trim() : c.was.time, time2: c.was.time2,
     summit: c.was.summit, vehicle: c.was.vehicle, source: c.was.link || "", helped: c.was.helped ? "Yes" : ""
   });
-  const dropped = list.slice(rows.length).map(e => e.owner);
-  list = list.slice(0, rows.length);
+  // nobody is dropped: when the list no longer fits (the 10th place is pushed down), the event gets an extra
+  // row at the end, like a tie row, so the pushed-down player is kept on the sheet as 11th, 12th …
+  // (the website only shows the top 10; the rows past 10th are the event's history)
+  const kept = [], rowsSection = sh.getRange(rows[0].row, 1).getValue(), rowsEvent = sh.getRange(rows[0].row, 2).getValue();
+  if (list.length > rows.length) {
+    const extra = list.length - rows.length, lastRow = rows[rows.length - 1].row, lastPlace = rows[rows.length - 1].place;
+    sh.insertRowsAfter(lastRow, extra);
+    const width = sh.getLastColumn(), src = sh.getRange(lastRow, 1, 1, width), g = sh.getRange(lastRow, 7).getFormulaR1C1();
+    for (let k = 1; k <= extra; k++) {
+      const dst = sh.getRange(lastRow + k, 1, 1, width);
+      src.copyTo(dst, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);           // same look
+      src.copyTo(dst, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);  // same dropdowns
+      sh.getRange(lastRow + k, 1, 1, 3).setValues([[rowsSection, rowsEvent, lastPlace + k]]);
+      if (g) sh.getRange(lastRow + k, 7).setFormulaR1C1(g);                         // the 2nd unit formula, if there is one
+      rows.push({ row: lastRow + k, place: lastPlace + k });
+      kept.push(list[rows.length - 1].owner + " (" + (lastPlace + k) + "th)");
+    }
+  }
 
   rows.forEach((r, i) => {
     const e = list[i] || {};
     const at = r.row - first;
-    const keepG = formulas[at][3] !== "";
+    const keepG = formulas[at] ? formulas[at][3] !== "" : !!sh.getRange(r.row, 7).getFormula();
     sh.getRange(r.row, 4, 1, 3).setValues([[e.owner || "", e.platform || "", e.time || ""]]);   // D E F
     if (!keepG) sh.getRange(r.row, 7).setValue(e.time2 || "");                                    // G (only when it isn't a formula)
     sh.getRange(r.row, 8, 1, 4).setValues([[e.summit || "", e.vehicle || "", e.source || "", e.helped || ""]]);   // H I J K
@@ -239,7 +255,7 @@ function applyShift(book, c) {
 
   const notes = [c.was.owner + " moved to 2nd"];
   if (removed.length) notes.push(removed.join(", ") + " taken out of 2-10 (new world record holder)");
-  if (dropped.length) notes.push(dropped.join(", ") + " dropped (would be 11th)");
+  if (kept.length) notes.push("Kept below the top 10 in a new row: " + kept.join(", "));
   log(book, ["Moved", c.now.tab, c.now.section, c.now.event, "New record by " + c.now.owner + ". " + notes.join(". ") + "."]);
 }
 

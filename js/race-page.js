@@ -55,7 +55,8 @@
      its own 2-10 sheet). Every leaderboard opens on Main. Only a link copied with SHARE while on Solo (?s=solo) opens
      on Solo, and that bit is taken straight out of the address, so Back, refresh or a reopened tab is on Main again. Boss races and Live Xtrem
      can't be done in a crew, so they're solo already: no switch, and they always use the main sheets. */
-  const soloOK = !D.boss && race.discipline !== "live-xtrem" && typeof SHEET_SYNC !== "undefined" && !!SHEET_SYNC.getSoloRecord;
+  const soloOK = !D.boss && race.discipline !== "live-xtrem" && race.discipline !== "drift" &&   // drift scores can't be beaten in a crew, so solo is the same board
+    typeof SHEET_SYNC !== "undefined" && !!SHEET_SYNC.getSoloRecord;
   let mode = "main";
   try { localStorage.removeItem("hub-lb-mode"); } catch (e) {}   // an older version remembered the last choice
   {
@@ -149,7 +150,8 @@
     /* Equal results always share a place. The next place depends on the "Ranking" setting:
        dense (default): it follows on, 1, 1, 1, 2 … 4, 4, 5, and every place down to 10th gets a row,
                         so a board with shared places has more than 10 rows
-       standard:        it counts everyone ahead, 1, 1, 1, 4 … 4, 4, 6, and places past 10th are left off */
+       standard:        it counts everyone ahead, 1, 1, 1, 4 … 4, 4, 6
+       Either way, anyone past 10th (kept on the places sheet so no data is lost) isn't shown. */
     const standard = typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.get().ranking === "standard";
     let rank = 1, prev = null;
     let ranked = others.map((p, i) => {
@@ -158,7 +160,7 @@
       prev = sk;
       return { ...p, rank };
     });
-    if (standard) ranked = ranked.filter(p => p.rank <= PLACES);
+    ranked = ranked.filter(p => p.rank <= PLACES);   // the places sheet keeps players pushed past 10th; the board shows the top 10
     const rows = [...tied, ...ranked];
     for (let r = standard ? rows.length + 1 : rank + 1; r <= PLACES; r++) rows.push({ ...EMPTY, rank: r });
     rows.tieCount = tied.length > 1 || isOpenTie(live) ? tied.length : 0;
@@ -397,6 +399,12 @@
     return facts || btns ? `<div class="lb-more" hidden><div class="lb-m-facts">${facts}</div>${btns ? `<div class="lb-m-btns">${btns}</div>` : ""}</div>` : "";
   }
 
+  /* Platform buttons: All platforms (the default whenever a leaderboard opens), PC, Playstation, Xbox, Stadia.
+     A platform shows only its rows, numbered 1, 2, 3 … among that platform's players (equal results share a
+     place, like on the full board). Icons: images/platform-*.png (white shapes, coloured by CSS). */
+  const PLATFORMS = [["", "ALL PLATFORMS"], ["pc", "PC"], ["ps", "PLAYSTATION"], ["xbox", "XBOX"], ["stadia", "STADIA"]];
+  const platOf = p => /xbox/i.test(p) ? "xbox" : /stadia/i.test(p) ? "stadia" : /play\s*station|^\s*ps/i.test(p) ? "ps" : /^\s*pc\b/i.test(p) ? "pc" : "";
+  let plat = "";
   function render(players) {
     lastBoard = players;
     setTimeout(() => { wireShare(); wireStar(); wireSheetLink(); alignCorner(); fitNames(); });
@@ -406,7 +414,20 @@
     // column heading: the discipline's units, else PTS for points races, else TIME for clock times
     const isTime = !pts && players.some(p => /\d:\d\d/.test(String(p.time || "")));
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
-    const rows = players.map((p, i) => { const l = linkOf(p); return `
+    let view = players;
+    if (plat) {
+      let n = 0, prev = null;
+      view = players.filter(p => p.name && platOf(p.platform || "") === plat).map(p => {
+        const sk = scoreKey(p.time) || "#" + Math.random();
+        if (sk !== prev) n++;
+        prev = sk;
+        return { ...p, rank: n };
+      });
+    }
+    const platName = plat ? PLATFORMS.find(x => x[0] === plat)[1] : "";
+    const rows = plat && !view.length
+      ? `<div class="lb-empty">No ${platName === "PLAYSTATION" ? "Playstation" : platName === "XBOX" ? "Xbox" : platName === "STADIA" ? "Stadia" : "PC"} times on this leaderboard yet.</div>`
+      : view.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ` title="Tied world record${p.request ? " (approved tie request)" : ""}"` : ""}>
         ${(img => l && l.user_id ? `<a class="lb-avatar" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View ${esc(p.name)}'s profile" tabindex="-1">${img}</a>` : `<div class="lb-avatar">${img}</div>`)(`<img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}>`)}
         <div class="lb-plate">
@@ -430,6 +451,7 @@
       <div class="lb-body">
         <div class="lb-heading">
           <div class="lb-big">LEADERBOARDS</div>
+          <div class="lb-plats" role="group" aria-label="Platform">${PLATFORMS.map(([k, t]) => `<button type="button" data-p="${k}" class="lb-p-${k || "all"}${plat === k ? " on" : ""}" aria-pressed="${plat === k}">${k ? `<span class="lb-pi" aria-hidden="true"></span>` : `<img class="lb-pi-hub" src="images/platform-all.jpg" alt="">`}${t}</button>`).join("")}</div>
           <div class="lb-actions">${soloOK ? `<div class="lb-mode" role="group" aria-label="Main or solo leaderboard"><button type="button" data-m="main" class="${mode === "main" ? "on" : ""}" aria-pressed="${mode === "main"}">MAIN</button><button type="button" data-m="solo" class="${mode === "solo" ? "on" : ""}" aria-pressed="${mode === "solo"}">SOLO</button></div>` : ""}<button type="button" class="lb-share" title="Copy a link with a preview of this record">SHARE</button><button type="button" class="lb-star lb-fav${marked.fav ? " on" : ""}" aria-pressed="${!!marked.fav}" title="Add this to your favorites" aria-label="Add this to your favorites">${marked.fav ? "♥ HEARTED" : "♡ HEART"}</button><button type="button" class="lb-star${starred ? " on" : ""}" aria-pressed="${!!starred}" title="Add this to your personal hit list">${starred ? "★ STARRED" : "☆ STAR"}</button></div>
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
@@ -531,6 +553,14 @@
     });
   }
   load();
+  // the platform buttons
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".lb-plats button");
+    if (!b || !lastBoard) return;
+    if (plat === b.dataset.p) return;
+    plat = b.dataset.p;
+    render(lastBoard);
+  });
   // the Main / Solo switch
   box.addEventListener("click", e => {
     const b = e.target.closest(".lb-mode button");
