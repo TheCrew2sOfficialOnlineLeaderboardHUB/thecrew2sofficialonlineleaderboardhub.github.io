@@ -3555,17 +3555,17 @@
   }
  },
  "motocross-rien-ne-va-plus": {
-  "time": "267,880PTS",
-  "holder": "KROZVEX",
-  "platform": "Playstation",
+  "time": "269,640PTS",
+  "holder": "HKR-Dizzy",
+  "platform": "PC",
   "car": "Nighthawk",
   "link": "",
   "full": {
-   "time": "267,880PTS",
+   "time": "269,640PTS",
    "time2": "",
    "car": "Nighthawk",
    "carClass": "MX",
-   "summit": "Yes",
+   "summit": "No",
    "assisted": false
   }
  },

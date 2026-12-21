@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "motocross-rien-ne-va-plus",
+   "time": "269,640PTS",
+   "holder": "HKR-Dizzy",
+   "platform": "PC",
+   "car": "Nighthawk",
+   "link": "",
+   "prevHolder": "KROZVEX",
+   "prevPlatform": "Playstation",
+   "prevTime": "267,880PTS",
+   "at": "2026-12-21T17:30:33.854Z"
+  },
+  {
    "slug": "street-race-everglades",
    "time": "02:41.965",
    "holder": "WheelModeAbuser",

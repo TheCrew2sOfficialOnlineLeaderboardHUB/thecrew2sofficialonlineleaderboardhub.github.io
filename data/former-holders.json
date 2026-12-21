@@ -360,5 +360,19 @@
    "link": "",
    "until": "2026-12-18T17:14:48.520Z"
   }
+ ],
+ "motocross-rien-ne-va-plus": [
+  {
+   "name": "KROZVEX",
+   "platform": "Playstation",
+   "time": "267,880PTS",
+   "time2": "",
+   "car": "Nighthawk",
+   "carClass": "MX",
+   "summit": "Yes",
+   "assisted": false,
+   "link": "",
+   "until": "2026-12-21T17:30:33.854Z"
+  }
  ]
 }
