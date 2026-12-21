@@ -55,7 +55,8 @@
      its own 2-10 sheet). Every leaderboard opens on Main. Only a link copied with SHARE while on Solo (?s=solo) opens
      on Solo, and that bit is taken straight out of the address, so Back, refresh or a reopened tab is on Main again. Boss races and Live Xtrem
      can't be done in a crew, so they're solo already: no switch, and they always use the main sheets. */
-  const soloOK = !D.boss && race.discipline !== "live-xtrem" && race.discipline !== "drift" &&   // drift scores can't be beaten in a crew, so solo is the same board
+  const soloOK = !D.boss && race.discipline !== "live-xtrem" && race.discipline !== "drift" && (race.discipline !== "air-race" || race.sheetEvent === "The Delivery") &&   // air race: main only, except The Delivery
+      // drift scores can't be beaten in a crew, so solo is the same board
     typeof SHEET_SYNC !== "undefined" && !!SHEET_SYNC.getSoloRecord;
   let mode = "main";
   try { localStorage.removeItem("hub-lb-mode"); } catch (e) {}   // an older version remembered the last choice
