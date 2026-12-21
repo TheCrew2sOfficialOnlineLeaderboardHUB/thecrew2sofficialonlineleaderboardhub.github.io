@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "hypercar-white-rocks-hills",
+   "time": "02:19.855",
+   "holder": "Jexziu.",
+   "platform": "PC",
+   "car": "T.50",
+   "link": "https://www.youtube.com/watch?v=og3CnH-aLJY",
+   "prevHolder": "WheelModeAbuser",
+   "prevPlatform": "PC",
+   "prevTime": "02:22.345",
+   "at": "2026-12-21T22:42:16.961Z"
+  },
+  {
    "slug": "drift-second-track",
    "time": "888,295PTS",
    "holder": "Nekister.",
