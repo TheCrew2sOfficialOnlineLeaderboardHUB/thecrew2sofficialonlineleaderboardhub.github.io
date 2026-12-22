@@ -868,6 +868,9 @@ const HUB_CLAIMS = (function () {
       let sugg = sgRes.data || [];
       const reloadSugg = async () => { const r = await sb.rpc("admin_name_suggestions"); if (!r.error) sugg = r.data || []; };
       let filter = "all", q = "";
+      let me = null;   // your own account: no Delete button on it
+      try { me = ((await sb.auth.getSession()).data.session || {}).user.id; } catch (e) {}
+      const toolsMsg = t => (/function .*(admin_unlink_name|admin_delete_account)|does not exist/i.test(t) ? "Run Supabase account tools.sql in the Supabase SQL editor first." : t.length < 160 ? t : "Something went wrong. Try again.");
       const ago = d => {
         if (!d) return "never";
         const m = (Date.now() - new Date(d)) / 60000;
@@ -896,13 +899,34 @@ const HUB_CLAIMS = (function () {
             ${(inner => a.names.length ? `<a class="acl-pic" href="${P.profileUrl(a.id)}" title="Open profile">${inner}</a>` : `<span class="acl-pic">${inner}</span>`)(pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<i>${esc(name.slice(0, 1).toUpperCase())}</i>`)}
             <span class="acl-who"><b>${a.names.length ? `<a href="${P.profileUrl(a.id)}">${esc(name)}</a>` : esc(name)}${a.is_admin ? `<em class="acl-cm">Community Manager</em>` : ""}</b>
               <small>${a.location && typeof HUB_FLAGS !== "undefined" ? HUB_FLAGS.html(a.location) + " " : ""}${a.discord_handle ? "@" + esc(String(a.discord_handle).replace(/#0$/, "")) : "Discord"}${a.display_name && a.discord_name && a.display_name !== a.discord_name ? " · " + esc(a.discord_name) : ""}</small></span>
-            <span class="acl-names">${a.names.length ? a.names.map((n, i) => `<span class="${i ? "" : "main"}">${esc(n)}${i ? "" : ` <b class="rk-v" title="Verified">✓</b>`}</span>`).join("") : `<span class="acl-none">No verified name</span>`}${waiting}${sugg.filter(x => x.user_id === a.id).map(x => `<span class="acl-sg" data-sid="${x.id}">Suggested: ${esc(x.player_name)} <button type="button" class="acl-sg-x" title="Take back this suggestion" aria-label="Take back this suggestion">✕</button></span>`).join("")}${suggestOK && a.names.length < 2 ? `<button type="button" class="acl-sg-btn" data-uid="${a.id}">+ Suggest a name</button>` : ""}</span>
-            <span class="acl-dates"><span>Joined ${esc(day(a.created_at))}</span><span>Last sign-in ${esc(ago(a.last_sign_in_at))}</span>${a.ties_counted ? `<span>${plural(a.ties_counted, "tie", "ties")} counted</span>` : ""}</span>
+            <span class="acl-names">${a.names.length ? a.names.map((n, i) => `<span class="${i ? "" : "main"}">${esc(n)}${i ? "" : ` <b class="rk-v" title="Verified">✓</b>`}<button type="button" class="acl-un" data-uid="${a.id}" data-n="${esc(n)}" title="Unlink ${esc(n)} from this account" aria-label="Unlink ${esc(n)}">✕</button></span>`).join("") : `<span class="acl-none">No verified name</span>`}${waiting}${sugg.filter(x => x.user_id === a.id).map(x => `<span class="acl-sg" data-sid="${x.id}">Suggested: ${esc(x.player_name)} <button type="button" class="acl-sg-x" title="Take back this suggestion" aria-label="Take back this suggestion">✕</button></span>`).join("")}${suggestOK && a.names.length < 2 ? `<button type="button" class="acl-sg-btn" data-uid="${a.id}">+ Suggest or link a name</button>` : ""}</span>
+            <span class="acl-dates"><span>Joined ${esc(day(a.created_at))}</span><span>Last sign-in ${esc(ago(a.last_sign_in_at))}</span>${a.ties_counted ? `<span>${plural(a.ties_counted, "tie", "ties")} counted</span>` : ""}${a.is_admin || a.id === me ? "" : `<button type="button" class="acl-del" data-uid="${a.id}">Delete account</button>`}</span>
           </div>`; }).join("") : `<p class="cl-dim acl-empty">No accounts match.</p>`;
       }
       el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; el.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b)); draw(); });
       el.querySelector(".acl-search").addEventListener("input", e => { q = e.target.value; draw(); });
       // suggest a leaderboard name to an account; the player accepts or dismisses it on their account page
+      // unlink a name / delete an account: each asks once (click again to confirm)
+      listEl.addEventListener("click", async e => {
+        const un = e.target.closest(".acl-un"), del = e.target.closest(".acl-del");
+        const b = un || del;
+        if (!b) return;
+        if (!b.classList.contains("sure")) {
+          listEl.querySelectorAll(".acl-un.sure, .acl-del.sure").forEach(x => { x.classList.remove("sure"); x.textContent = x.classList.contains("acl-del") ? "Delete account" : "✕"; });
+          b.classList.add("sure");
+          b.textContent = un ? "Unlink?" : "Delete for good?";
+          return;
+        }
+        b.disabled = true;
+        const row = all.find(a => a.id === b.dataset.uid);
+        const { error } = un ? await sb.rpc("admin_unlink_name", { target: b.dataset.uid, name: b.dataset.n })
+                             : await sb.rpc("admin_delete_account", { target: b.dataset.uid });
+        if (error) { b.disabled = false; b.classList.remove("sure"); b.textContent = toolsMsg(error.message || ""); return; }
+        if (un && row) row.names = row.names.filter(n => P.key(n) !== P.key(b.dataset.n));
+        if (del) all.splice(all.indexOf(row), 1);
+        try { sessionStorage.removeItem("hub-linked-v2-exact"); } catch (x) {}
+        draw();
+      });
       listEl.addEventListener("click", async e => {
         const x = e.target.closest(".acl-sg-x");
         if (x) {
@@ -917,7 +941,7 @@ const HUB_CLAIMS = (function () {
         b.insertAdjacentHTML("afterend", `<form class="acl-sg-form" autocomplete="off">
           <input name="n" list="aclNames" maxlength="40" placeholder="Leaderboard name" required>
           <input name="note" maxlength="300" placeholder="Note for the player (optional)">
-          <span class="acl-sg-btns"><button type="submit" class="pf-btn">Suggest</button><button type="button" class="acl-sg-cancel">Cancel</button></span>
+          <span class="acl-sg-btns"><button type="submit" class="pf-btn" title="The player accepts or turns it down on their account page">Suggest</button><button type="button" class="pf-btn acl-link" title="Link it to this account now, no answer needed">Link now</button><button type="button" class="acl-sg-cancel">Cancel</button></span>
           <span class="cl-msg" aria-live="polite"></span></form>`);
         const f = b.nextElementSibling, m = f.querySelector(".cl-msg");
         f.elements.n.focus();
@@ -935,6 +959,31 @@ const HUB_CLAIMS = (function () {
           if (error) { m.textContent = (error.message || "").length < 160 ? error.message : "Something went wrong. Try again."; f.querySelectorAll("button").forEach(x => x.disabled = false); return; }
           await reloadSugg(); draw();
         };
+        // link it right away (community managers know it's theirs): no claim, no waiting for the player
+        const link = async move => {
+          const n = f.elements.n.value.trim();
+          if (!n) { f.elements.n.focus(); return; }
+          f.querySelectorAll("button").forEach(x => x.disabled = true); m.textContent = "";
+          const { data, error } = await sb.rpc("force_link_name", { target: b.dataset.uid, name: n, move: !!move });
+          if (error) {
+            const msg = error.message || "";
+            f.querySelectorAll("button").forEach(x => x.disabled = false);
+            const other = msg.match(/^LINKED_TO:(.*)$/);
+            if (other) {
+              m.innerHTML = `${esc(n)} is linked to <b>${esc(other[1])}</b>. <button type="button" class="pf-btn acl-move">Move it to this account</button>`;
+              m.querySelector(".acl-move").onclick = () => link(true);
+            } else m.textContent = /function .*force_link_name|does not exist/i.test(msg) ? "Run Supabase force link.sql in the Supabase SQL editor first." : msg.length < 160 ? msg : "Something went wrong. Try again.";
+            return;
+          }
+          const row = all.find(x => x.id === b.dataset.uid);
+          all.forEach(x => { if (x !== row) x.names = x.names.filter(y => P.key(y) !== P.key(n)); });
+          if (row && !row.names.some(y => P.key(y) === P.key(n))) row.names.push(n);
+          try { sessionStorage.removeItem("hub-linked-v2-exact"); localStorage.removeItem("hub-linked-v2-exact"); } catch (x) {}
+          await reloadSugg(); draw();
+          const msgEl = document.createElement("p"); msgEl.className = "cl-dim acl-done"; msgEl.textContent = data || "Linked.";
+          el.querySelector(".acl-sum").after(msgEl); setTimeout(() => msgEl.remove(), 6000);
+        };
+        f.querySelector(".acl-link").onclick = () => link(false);
       });
       draw();
     })();

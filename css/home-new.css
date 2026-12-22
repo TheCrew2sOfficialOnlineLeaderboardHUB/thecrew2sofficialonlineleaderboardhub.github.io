@@ -1452,3 +1452,11 @@ body.d[data-discipline="live-xtrem"] .hn-foot::before { background: #09c83d; }
 
 /* Live Xtrem first, then the bosses, then The Big Sheet (PC; phones place them in their own grid) */
 @media (min-width: 901px) { .d-more { grid-template-columns: 1fr 2fr 1fr; } }
+
+/* All accounts: unlink a name (✕ on the name) and delete an account; each asks once before doing it */
+.acl-un { margin-left: 6px; border: 0; background: transparent; color: #8a9096; font: 700 12px/1 'Montserrat', sans-serif; cursor: pointer; padding: 2px 4px; }
+.acl-un:hover { color: #ff5a5a; }
+.acl-un.sure, .acl-del.sure { background: #d9343c; color: #fff; }
+.acl-del { margin-top: 6px; align-self: flex-end; border: 1px solid #5a2a2e; background: transparent; color: #ff7b7b; font: 700 11px/1 'Montserrat', sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 6px 10px; cursor: pointer; }
+.acl-del:hover { border-color: #d9343c; color: #fff; }
+.acl-un:disabled, .acl-del:disabled { opacity: .6; cursor: default; }
