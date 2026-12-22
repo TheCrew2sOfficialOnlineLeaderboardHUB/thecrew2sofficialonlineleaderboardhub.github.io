@@ -54,7 +54,7 @@ const EXTRA_SEARCH = [
   { name: "The Crew 2 | The Official Escape Leaderboards Nitroless", url: "https://docs.google.com/spreadsheets/d/1B7F5WBp5xXQO_9T7Fd5mn1kCRn285A3Cfn_WOTgAKAg/edit?gid=692083318#gid=692083318" },
   { name: "The Crew 2 | The Complete List Of All Boosted Sets", url: "https://docs.google.com/spreadsheets/d/1AvwjooIXqz-omaDnqWqocKQjMmqH27X-A5sbhQm7OXk/edit?gid=0#gid=0" },
   { name: "The Crew 2 | The Official Jetsprint Hornet Leaderboards", url: "https://docs.google.com/spreadsheets/d/1xqllAr9NBy9ho2YH2vgtq9m_dzLD1F4COBvzQeVEJVI/edit?gid=0#gid=0" },
-  { name: "Discord", url: "https://discord.gg/BEWwE57akY" },
+  { name: "Discord", url: "https://discord.gg/Rjjt8pp4NH" },
   { name: "YouTube", url: "https://www.youtube.com/@TheCrew2sOnlineLeaderboardHUB" },
 ];
 
