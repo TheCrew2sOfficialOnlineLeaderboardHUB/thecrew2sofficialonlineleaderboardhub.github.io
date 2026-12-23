@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "drag-race-death-valley",
+   "time": "00:12.932",
+   "holder": "Specialx-Lw/strong-speed-1",
+   "platform": "Playstation",
+   "car": "Stingray",
+   "link": "",
+   "prevHolder": "Specialx-Lw",
+   "prevPlatform": "Playstation",
+   "prevTime": "00:12.932",
+   "at": "2026-12-23T21:26:22.458Z"
+  },
+  {
    "slug": "hypercar-dallas",
    "time": "08:58.609",
    "holder": "TTV.itsTRSTN_",
