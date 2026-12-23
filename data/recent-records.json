@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "drag-race-bellflower",
+   "time": "00:13.247",
+   "holder": "IRunOnDD/slndr-0",
+   "platform": "Playstation",
+   "car": "Stingray",
+   "link": "",
+   "prevHolder": "IRunOnDD",
+   "prevPlatform": "Playstation",
+   "prevTime": "00:13.247",
+   "at": "2026-12-23T22:01:49.195Z"
+  },
+  {
    "slug": "drag-race-death-valley",
    "time": "00:12.932",
    "holder": "Specialx-Lw/strong-speed-1",
