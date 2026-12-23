@@ -176,7 +176,7 @@ const SHEET_SYNC = (function () {
      and leaves out whoever holds 1st on that leaderboard's Big Sheet. The result has the same layout as the old
      2-10 sheets (with place numbers), so everything that read those keeps working.
      Empty = the old 2-10 sheets above are used. */
-  const RUNS_SHEET_ID = "";
+  const RUNS_SHEET_ID = "1QeRTOX1mDvDO-rpkZ3k1dcAe-zmulhrJgFSzlcPLFTE";   // "Leaderboard HUB Website Runs"
   const runsMemo = {};
   const resultNum = t => { const x = String(t || "").replace(/\s*(ᯓ|➤)+\s*/g, "").split("|")[0].trim();
     if (/:/.test(x)) { const p = x.split(":").map(Number); return { time: true, v: p.reduce((a, b) => a * 60 + b, 0) }; }
