@@ -1,6 +1,30 @@
 {
  "records": [
   {
+   "slug": "hypercar-dallas",
+   "time": "08:58.609",
+   "holder": "TTV.itsTRSTN_",
+   "platform": "PC",
+   "car": "Divine",
+   "link": "",
+   "prevHolder": "trstn-",
+   "prevPlatform": "PC",
+   "prevTime": "08:58.609",
+   "at": "2026-12-23T07:37:57.966Z"
+  },
+  {
+   "slug": "touring-car-motorflix-stage-04-dallas-to-santa-fe",
+   "time": "03:23.204",
+   "holder": "TTV.itsTRSTN_",
+   "platform": "PC",
+   "car": "S7R",
+   "link": "",
+   "prevHolder": "trstn-",
+   "prevPlatform": "PC",
+   "prevTime": "03:23.204",
+   "at": "2026-12-23T07:37:57.967Z"
+  },
+  {
    "slug": "hypercar-latrells-car-part-2",
    "time": "02:33.613",
    "holder": "Jexziu",
