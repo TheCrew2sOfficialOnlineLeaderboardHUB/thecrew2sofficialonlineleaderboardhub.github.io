@@ -223,7 +223,7 @@ function applyShift(book, c) {
   list.unshift({
     owner: c.was.owner, platform: c.was.platform,
     time: speed ? c.was.time.split("|")[0].trim() : c.was.time, time2: c.was.time2,
-    summit: c.was.summit, vehicle: c.was.vehicle, source: c.was.link || "", helped: c.was.helped ? "Yes" : ""
+    summit: c.was.summit, vehicle: c.was.vehicle, source: c.was.link || "", helped: c.was.helped ? "Yes" : "No"   // ᯓ➤ on The Big Sheet = helped; no mark = not helped
   });
   // nobody is dropped: when the list no longer fits (the 10th place is pushed down), the event gets an extra
   // row at the end, like a tie row, so the pushed-down player is kept on the sheet as 11th, 12th …

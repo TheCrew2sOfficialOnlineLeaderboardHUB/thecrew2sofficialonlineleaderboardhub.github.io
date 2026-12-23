@@ -287,7 +287,7 @@
       const solo = mode === "solo";
       const a = document.createElement("a");
       a.className = "lb-sheet"; a.target = "_blank"; a.rel = "noopener"; a.dataset.nosound = "";
-      a.textContent = solo ? "SOLO 2-10 SHEET ↗" : "2-10 SHEET ↗";
+      a.textContent = SHEET_SYNC.usesRuns && SHEET_SYNC.usesRuns() ? "RUNS SHEET ↗" : solo ? "SOLO 2-10 SHEET ↗" : "2-10 SHEET ↗";
       a.title = "Community managers: edit places 2-10 for this " + (solo ? "solo " : "") + "leaderboard";
       a.href = "#"; row.appendChild(a);
       a.href = await SHEET_SYNC.placesSheetLink(solo, D.section, race.sheetEvent, D.tab || "Events");

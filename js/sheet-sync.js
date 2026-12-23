@@ -169,7 +169,69 @@ const SHEET_SYNC = (function () {
     }
     return out.length ? Array.from({ length: Math.max(9, out.length) }, (_, i) => out[i] || null) : null;
   }
+  /* ---------- Runs sheet: "Leaderboard HUB Website Runs" (replaces both 2-10 sheets once its ID is set) ----------
+     Every run from 2nd place down, once: Section, Event, Place, Solo place (both filled in by its script), Owner,
+     Platform, Time / Score, 2nd unit, Summit, Vehicle, Source, Helped (columns found by their headings) (Yes = crew help, only counts on Main; No = solo, counts on Main and Solo). No place numbers:
+     the site sorts the runs (times fastest first, scores highest first), keeps each player's best run per platform,
+     and leaves out whoever holds 1st on that leaderboard's Big Sheet. The result has the same layout as the old
+     2-10 sheets (with place numbers), so everything that read those keeps working.
+     Empty = the old 2-10 sheets above are used. */
+  const RUNS_SHEET_ID = "";
+  const runsMemo = {};
+  const resultNum = t => { const x = String(t || "").replace(/\s*(ᯓ|➤)+\s*/g, "").split("|")[0].trim();
+    if (/:/.test(x)) { const p = x.split(":").map(Number); return { time: true, v: p.reduce((a, b) => a * 60 + b, 0) }; }
+    const n = parseFloat(x.replace(/[^\d.]/g, "")); return { time: false, v: isNaN(n) ? NaN : n }; };
+  const platOf = p => /xbox/i.test(p) ? "xbox" : /stadia/i.test(p) ? "stadia" : /play\s*station|^\s*ps/i.test(p) ? "ps" : /^\s*pc\b/i.test(p) ? "pc" : "";
+  const nk = n => String(n || "").replace(/\s*(ᯓ|➤)+\s*/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  function runsPlaces(tab, solo) {
+    const k = tab + (solo ? "|solo" : "|main");
+    if (!runsMemo[k]) runsMemo[k] = (async () => {
+      const [rows, holders] = await Promise.all([
+        loadPlaces(tab, RUNS_SHEET_ID),
+        (solo ? loadSolo(tab) : loadSheet(tab).then(d => d.rows)).then(r => listRecords(r, tab)).catch(() => [])
+      ]);
+      const wr = {};
+      holders.forEach(h => { (wr[norm(h.section) + "|" + norm(h.event)] = wr[norm(h.section) + "|" + norm(h.event)] || []).push(h); });
+      // the columns, by their headings (so a column added or moved in the sheet doesn't break anything)
+      const head = (rows.find(r => r.some(c => norm(c) === "owner")) || []).map(norm);
+      const at = (re, d) => { const i = head.findIndex(h => re.test(h)); return i >= 0 ? i : d; };
+      const ix = { sec: at(/^section/, 0), ev: at(/^event|^skill/, 1), owner: at(/^owner/, 4), plat: at(/^platform/, 5), time: at(/^time|^score/, 6),
+                   t2: at(/^2nd unit/, 7), summit: at(/^summit/, 8), veh: at(/^vehicle/, 9), src: at(/^source/, 10), helped: at(/^helped/, 11) };
+      const events = new Map();
+      rows.forEach(row => {
+        const r = [row[ix.sec], row[ix.ev], row[ix.owner], row[ix.plat], row[ix.time], row[ix.t2], row[ix.summit], row[ix.veh], row[ix.src], row[ix.helped]].map(c => c == null ? "" : String(c));
+        const name = r[2].replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
+        if (!name || norm(r[2]) === "owner" || !r[4].trim()) return;
+        if (solo && !/^\s*n/i.test(r[9])) return;   // Solo: only runs with Helped = No
+        const ek = norm(r[0]) + "|" + norm(r[1]);
+        if (!events.has(ek)) events.set(ek, []);
+        events.get(ek).push(r);
+      });
+      const out = [];
+      events.forEach((list, ek) => {
+        const holderList = wr[ek] || [];
+        const isHolder = r => holderList.some(h => h.name.split("/").some(n => nk(n) === nk(r[2]) && (!platOf(h.platform) || !platOf(r[3]) || platOf(h.platform) === platOf(r[3]))));
+        const allTimes = list.every(r => resultNum(r[4]).time);
+        list = list.filter(r => !isHolder(r)).sort((a, b) => {
+          const x = resultNum(a[4]), y = resultNum(b[4]);
+          if (isNaN(x.v)) return 1; if (isNaN(y.v)) return -1;
+          return allTimes ? x.v - y.v : y.v - x.v;
+        });
+        const seen = new Set();
+        let place = 2;
+        list.forEach(r => {
+          const pk = nk(r[2]) + "|" + platOf(r[3] || "");
+          if (seen.has(pk)) return;   // a player's slower run on the same platform
+          seen.add(pk);
+          out.push([r[0], r[1], String(place++), r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9]]);
+        });
+      });
+      return out;
+    })().finally(() => setTimeout(() => { delete runsMemo[k]; }, CACHE_MS));
+    return runsMemo[k];
+  }
   async function getPlaces(sectionName, eventName, tab = "Events") {
+    if (RUNS_SHEET_ID) return findPlaces(await runsPlaces(tab, false), sectionName, eventName);
     if (!PLACES_SHEET_ID) return null;
     return findPlaces(await loadPlaces(tab), sectionName, eventName);
   }
@@ -206,7 +268,7 @@ const SHEET_SYNC = (function () {
   async function getAllNames() {
     const tabs = ["Events", "Skills"];
     const big = await Promise.all(tabs.map(t => loadSheet(t).then(d => listRecords(d.rows, t)).catch(() => [])));
-    const places = PLACES_SHEET_ID ? await Promise.all(tabs.map(t => loadPlaces(t).then(rows => rows.map(r => {
+    const places = PLACES_SHEET_ID || RUNS_SHEET_ID ? await Promise.all(tabs.map(t => (RUNS_SHEET_ID ? runsPlaces(t, false) : loadPlaces(t)).then(rows => rows.map(r => {
       const place = parseInt(r[2], 10), name = (r[3] || "").replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
       return place >= 2 && place <= 60 && name ? { name, section: (r[0] || "").trim(), event: (r[1] || "").trim(), tab: t, place,
         platform: (r[4] || "").trim(), vehicle: (r[8] || "").trim(), time: (r[5] || "").trim() } : null;
@@ -264,6 +326,7 @@ const SHEET_SYNC = (function () {
      Put its ID here once it's made and shared as "Anyone with the link can view". Empty = Solo boards show 1st place only. */
   const SOLO_PLACES_SHEET_ID = "1Jsxtj6Q0gASc1Df_XH_gFns5LKk4NP9lT0DS510RnDs";   // "Leaderboard HUB Website Solo 2-10"
   async function getSoloPlaces(sectionName, eventName, tab = "Events") {
+    if (RUNS_SHEET_ID) return findPlaces(await runsPlaces(tab, true), sectionName, eventName);
     if (!SOLO_PLACES_SHEET_ID) return null;
     return findPlaces(await loadPlaces(tab, SOLO_PLACES_SHEET_ID), sectionName, eventName);
   }
@@ -272,7 +335,7 @@ const SHEET_SYNC = (function () {
      Finds the tab's id (gid) and the event's first row, so the sheet opens right there. */
   const gidCache = {};
   async function placesSheetLink(solo, sectionName, eventName, tab = "Events") {
-    const id = solo ? SOLO_PLACES_SHEET_ID : PLACES_SHEET_ID;
+    const id = RUNS_SHEET_ID || (solo ? SOLO_PLACES_SHEET_ID : PLACES_SHEET_ID);   // one runs sheet for both, once it's set
     if (!id) return "";
     let url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
     try {
@@ -282,7 +345,7 @@ const SHEET_SYNC = (function () {
       if (gid == null) return url;
       const rows = await loadPlaces(tab, id);
       const s = norm(sectionName), e = norm(eventName);
-      const i = rows.findIndex(r => norm(r[0]) === s && norm(r[1]) === e);
+      const i = rows.findIndex(r => norm(r[0]) === s && norm(r[1]) === e);   // same columns A and B in the runs sheet
       return url + `#gid=${gid}` + (i >= 0 ? `&range=A${i + 1}` : "");
     } catch (err) { return url; }
   }
@@ -294,6 +357,6 @@ const SHEET_SYNC = (function () {
     return soloP;
   }
 
-  return { getRecord, getPlaces, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!SOLO_PLACES_SHEET_ID, placesSheetLink, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  return { getRecord, getPlaces, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!(SOLO_PLACES_SHEET_ID || RUNS_SHEET_ID), usesRuns: () => !!RUNS_SHEET_ID, placesSheetLink, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;
