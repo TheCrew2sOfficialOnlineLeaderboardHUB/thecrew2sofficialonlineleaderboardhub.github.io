@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "hypercar-motorflix-highspeed-takedown",
+   "time": "00:11.406",
+   "holder": "Neo-_-Starz/face-de-poulpe49",
+   "platform": "Playstation",
+   "car": "Chiron Interception Unit",
+   "link": "",
+   "prevHolder": "Neo-_-Starz",
+   "prevPlatform": "Playstation",
+   "prevTime": "00:11.406",
+   "at": "2026-12-23T04:53:24.688Z"
+  },
+  {
    "slug": "hypercar-white-rocks-hills",
    "time": "02:19.855",
    "holder": "Jexziu.",
