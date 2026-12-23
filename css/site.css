@@ -924,3 +924,7 @@ body > main { flex: 1 0 auto; }
   .lb-plats button { font-size: 11px; padding: 0 10px; min-height: 30px; }
   .lb-empty { margin: 24px 12px; font-size: 15px; }
 }
+
+/* a second vehicle on the same row ("540 V3 / [A] Mark II"): slash, then its own class square */
+.lb-car .lb-sep { margin: 0 .35em 0 .3em; opacity: .55; font-weight: 600; }
+.lb-car .lb-sep + .lb-badge { margin-right: .3em; }

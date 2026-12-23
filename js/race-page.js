@@ -174,12 +174,24 @@
     const cls = D.badgeFromCar ? (p.carClass || recordClass || "") : "";
     const badge = cls || D.badge;
     const level = (cls && CLASS_LEVELS[cls]) || D.level || 280;
+    /* Races with two vehicles (The Delivery: a plane, then an Alpha GP car) are written "540 V3 / [A] Mark II":
+       each "[X]" after a "/" becomes its own class square, like the first one. An empty row shows both squares. */
+    const parts = String(p.car || "").split(/\s*\/\s*(?=\[[A-Z]+\])/);
+    let more = parts.slice(1).map(x => { const m = x.match(/^\[([A-Z]+)\]\s*(.*)$/);
+      return `<span class="lb-sep">/</span>${classTag(m[1])}<b>${secondLevel(m[1])}</b> <span class="lb-carname">${esc(m[2])}</span>`; }).join("");
+    const two = SECOND_CLASS[race.sheetEvent];
+    if (!p.car && two) more = `<span class="lb-sep">/</span>${classTag(two[0])}<b>${two[1]}</b>`;
+    return `${classTag(badge)}<b>${level}</b> <span class="lb-carname">${esc(parts[0])}</span>${more}${assistMark(p)}`;
+  }
+  // the second vehicle's class on races that use two (shown on empty rows too)
+  const SECOND_CLASS = { "The Delivery": ["A", 340] };   // class and level of the second vehicle
+  const secondLevel = c => { const two = SECOND_CLASS[race.sheetEvent]; return two && two[0] === c ? two[1] : CLASS_LEVELS[c] || ""; };
+  function classTag(badge) {
     const color = CLASS_COLORS[badge];
     const ic = CLASS_ICONS.indexOf(badge);
-    const tag = ic >= 0
+    return ic >= 0
       ? `<span class="lb-badge lb-ic" role="img" aria-label="${esc(badge)}" title="${esc(badge)}" style="background-position:0 ${(ic / (CLASS_ICONS.length - 1) * 100).toFixed(4)}%"></span>`
       : `<span class="lb-badge"${color ? ` style="background:${color}"` : ""}>${esc(badge)}</span>`;
-    return `${tag}<b>${level}</b> <span class="lb-carname">${esc(p.car)}</span>${assistMark(p)}`;
   }
   /* ᯓ➤ after the vehicle: the run was helped by multiple players (marked on The Big Sheet / places sheet) */
   function assistMark(p) {
