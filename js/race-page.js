@@ -100,14 +100,16 @@
   /* The previous record holder becomes 2nd and everyone else moves down one place. A player listed
      twice keeps their best (first) entry; the current record holder is never listed below 1st.
      When every result is a race time, the places are put in time order as well. */
-  // one player on the board: their name, plus the platform for a name two people share (js/players.js SPLIT_NAMES)
-  const pk = p => { const k = String(p && p.name || "").replace(/\s+/g, " ").trim().toLowerCase();
-    return k && typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.isSplit && HUB_PLAYERS.isSplit(p.name) ? k + "|" + String(p.platform || "").replace(/\s+/g, "").toLowerCase() : k; };
+  /* One entry on the board = name + platform: the same name on two platforms is two rows (two accounts, or one
+     player's runs on two platforms). A row with no platform counts as the same entry as that name on any platform. */
+  const nameK = p => String(p && p.name || "").replace(/\s+/g, " ").trim().toLowerCase();
+  const platK = p => { const x = String(p && p.platform || ""); return /xbox/i.test(x) ? "xbox" : /stadia/i.test(x) ? "stadia" : /play\s*station|^\s*ps/i.test(x) ? "ps" : /^\s*pc\b/i.test(x) ? "pc" : ""; };
+  const sameEntry = (a, b) => nameK(a) && nameK(a) === nameK(b) && (!platK(a) || !platK(b) || platK(a) === platK(b));
+  const pk = p => nameK(p) + "|" + platK(p);
   function withFormerHolders(board, former, live) {
     const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
-    const holder = live && live.name ? pk(live) : "";
-    const seen = new Set(), list = [];
-    const add = p => { const k = pk(p); if (!k || k === holder || seen.has(k)) return; seen.add(k); list.push(p); };
+    const seen = [], list = [];
+    const add = p => { if (!nameK(p) || (live && live.name && sameEntry(p, live)) || seen.some(q => sameEntry(p, q))) return; seen.push(p); list.push(p); };
     former.forEach(f => add({ ...EMPTY, ...f, time: formatResult(f.time, f.time2) }));
     board.slice(1).forEach(add);
     // keep the 2-10 sheet's own order: never re-sort it
@@ -131,7 +133,7 @@
     const key = n => String(n || "").replace(/\s+/g, " ").trim().toLowerCase();   // exact names, like js/players.js
     const wr = scoreKey(live.time), wrTime = formatResult(live.time, live.time2);
     const seen = new Set(), tied = [];
-    const add = p => { const k = pk(p); if (!k || seen.has(k)) return; seen.add(k); tied.push({ ...p, rank: 1, tied: true }); };
+    const add = p => { if (!nameK(p) || [...seen].some(q => sameEntry(p, q))) return; seen.add(p); tied.push({ ...p, rank: 1, tied: true }); };
     // 1. the 1st place cell (one name, or several with "/")
     const first = board[0] || EMPTY;
     if (!isOpenTie(live) && first.name) first.name.split("/").map(n => n.trim()).filter(Boolean).forEach(n => add({ ...first, name: n }));
@@ -147,7 +149,7 @@
     });
     if (!tied.length) return board;                                   // "Too many ties" with nobody named yet
     if (tied.length === 1 && !isOpenTie(live)) tied[0].tied = false;   // just the record holder: no tie
-    const others = rest.filter(p => !seen.has(pk(p)));
+    const others = rest.filter(p => ![...seen].some(q => sameEntry(p, q)));
     /* Equal results always share a place. The next place depends on the "Ranking" setting:
        dense (default): it follows on, 1, 1, 1, 2 … 4, 4, 5, and every place down to 10th gets a row,
                         so a board with shared places has more than 10 rows
