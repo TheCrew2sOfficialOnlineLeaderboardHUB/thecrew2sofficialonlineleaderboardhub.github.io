@@ -263,6 +263,37 @@ function applyShift(book, c) {
 /* ---------- extra rows for ties ---------- */
 /* Runs by itself when you edit the Events or Skills tab (a simple trigger: nothing to set up). It uses the
    world records the 5-minute check last saw; the 5-minute check also runs it with fresh ones. */
+/* ---------- add a place by hand ----------
+   The sheet has a "Leaderboard HUB" menu: click any row of an event, then "Add a place to this event". A new
+   row is added at the end of that event (same look and dropdowns, the next place number), ready to fill in.
+   The website shows every place you fill in (11th, 12th …). */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("Leaderboard HUB").addItem("Add a place to this event", "addPlace").addToUi();
+}
+function addPlace() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error("The automatic check is running right now. Try again in a minute.");
+  try {
+    const book = SpreadsheetApp.getActive(), sh = book.getActiveSheet();
+    if (TABS.indexOf(sh.getName()) < 0) throw new Error("Click a row of an event on the " + TABS.join(" or ") + " tab first.");
+    const at = sh.getActiveRange().getRow();
+    const b = eventBlocks(sh).find(x => x.rows.some(r => r.row === at));
+    if (!b) throw new Error("Click a row of the event (its Section, Event and Place filled in) first.");
+    const end = b.rows[b.rows.length - 1];
+    if (end.place + 1 > MAX_PLACE) throw new Error("This event already has " + MAX_PLACE + " places, the most allowed.");
+    const width = sh.getLastColumn();
+    sh.insertRowsAfter(end.row, 1);
+    const src = sh.getRange(end.row, 1, 1, width), dst = sh.getRange(end.row + 1, 1, 1, width);
+    src.copyTo(dst, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    src.copyTo(dst, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+    if (sh.getRange(end.row, 7).getFormula()) sh.getRange(end.row, 7).copyTo(sh.getRange(end.row + 1, 7), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
+    sh.getRange(end.row + 1, 1, 1, 3).setValues([[b.section, b.event, end.place + 1]]);
+    sh.getRange(end.row + 1, 4).activate();
+    log(book, ["Added rows", sh.getName(), b.section, b.event, "Added place " + (end.place + 1) + " by hand."]);
+    book.toast("Added place " + (end.place + 1) + " to " + b.event + ".", "Leaderboard HUB", 5);
+  } finally { lock.releaseLock(); }
+}
+
 function onEdit(e) {
   try {
     const sh = e && e.range && e.range.getSheet();
@@ -321,6 +352,11 @@ function eventBlocks(sh) {
 const inOrder = b => b.rows.every((r, i) => r.place === i + 2);   // places 2, 3, 4 … with no repeats or gaps
 
 function fixTieRows(book, records, onlyTab) {
+  // tie rows this script added, per event ("tab|section|event" → how many): only those are ever removed again,
+  // so places you add yourself (11th, 12th …) stay, even while they're still empty
+  const state = readState(book);
+  const added = state.tieRows || (state.tieRows = {});
+  let changed = false;
   const wr = {};
   (records || []).forEach(r => { wr[recKey(r)] = r; });
   TABS.forEach(tab => {
@@ -336,17 +372,19 @@ function fixTieRows(book, records, onlyTab) {
       const shared = tieCount(b.rows, rec);
       const need = Math.min(9 + shared, MAX_PLACE - 1);
       const end = b.rows[b.rows.length - 1];
+      const ek = [tab, norm(b.section), norm(b.event)].join("|");
       if (need > b.rows.length) {
-        jobs.push({ at: end.row, add: need - b.rows.length, b: b, from: end.place, shared: shared });
+        jobs.push({ at: end.row, add: need - b.rows.length, b: b, from: end.place, shared: shared, ek: ek });
       } else if (b.rows.length > need) {
-        // take away extra rows (past place 10) from the bottom, only while they're empty
+        // take away extra rows (past place 10) from the bottom, only while they're empty, and only as many
+        // as this script added for ties (never rows you added yourself)
         const gone = [];
-        for (let i = b.rows.length - 1; i >= 0 && b.rows.length - gone.length > need; i--) {
+        for (let i = b.rows.length - 1; i >= 0 && b.rows.length - gone.length > need && gone.length < (added[ek] || 0); i--) {
           const r = b.rows[i];
           if (r.place <= 10 || r.filled) break;
           gone.push(r.row);
         }
-        if (gone.length) jobs.push({ at: Math.min.apply(null, gone), del: gone.length, b: b });
+        if (gone.length) jobs.push({ at: Math.min.apply(null, gone), del: gone.length, b: b, ek: ek });
       }
     });
     // bottom of the sheet first, so the row numbers above stay right
@@ -361,14 +399,17 @@ function fixTieRows(book, records, onlyTab) {
         const abc = [];
         for (let i = 1; i <= j.add; i++) abc.push([j.b.section, j.b.event, j.from + i]);
         sh.getRange(j.at + 1, 1, j.add, 3).setValues(abc);
+        added[j.ek] = (added[j.ek] || 0) + j.add; changed = true;
         log(book, ["Added rows", tab, j.b.section, j.b.event, "Added place" + (j.add > 1 ? "s " + (j.from + 1) + "-" + (j.from + j.add) : " " + (j.from + 1)) +
           " because " + j.shared + (j.shared === 1 ? " result is" : " results are") + " tied with the one above."]);
       } else {
         sh.deleteRows(j.at, j.del);
+        added[j.ek] = Math.max(0, (added[j.ek] || 0) - j.del); if (!added[j.ek]) delete added[j.ek]; changed = true;
         log(book, ["Removed rows", tab, j.b.section, j.b.event, "Removed " + j.del + " empty extra " + (j.del === 1 ? "row" : "rows") + " (fewer ties now)."]);
       }
     });
   });
+  if (changed) writeState(book, state);
 }
 
 /* ---------- one-time repair ----------
@@ -396,7 +437,11 @@ function eventGroups(sh) {
 }
 function groupSize(g, rec) {
   const filled = g.rows.filter(r => r.filled);
-  return Math.max(Math.min(9 + tieCount(filled, rec), MAX_PLACE - 1), filled.length);
+  // the event's own rows (the first unbroken run) are all kept, so places added by hand (11th, 12th …) stay;
+  // only empty extra copies elsewhere on the tab are removed
+  let firstRun = 1;
+  while (firstRun < g.rows.length && g.rows[firstRun].row === g.rows[0].row + firstRun) firstRun++;
+  return Math.max(Math.min(9 + tieCount(filled, rec), MAX_PLACE - 1), filled.length, Math.min(firstRun, MAX_PLACE - 1));
 }
 function groupIsFine(g, rec) {
   const first = g.rows[0].row;

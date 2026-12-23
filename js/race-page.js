@@ -152,7 +152,7 @@
        dense (default): it follows on, 1, 1, 1, 2 … 4, 4, 5, and every place down to 10th gets a row,
                         so a board with shared places has more than 10 rows
        standard:        it counts everyone ahead, 1, 1, 1, 4 … 4, 4, 6
-       Either way, anyone past 10th (kept on the places sheet so no data is lost) isn't shown. */
+       Either way, places past 10th on the places sheet are shown too (profiles and badges still count the top 10). */
     const standard = typeof HUB_SETTINGS !== "undefined" && HUB_SETTINGS.get().ranking === "standard";
     let rank = 1, prev = null;
     let ranked = others.map((p, i) => {
@@ -161,7 +161,7 @@
       prev = sk;
       return { ...p, rank };
     });
-    ranked = ranked.filter(p => p.rank <= PLACES);   // the places sheet keeps players pushed past 10th; the board shows the top 10
+    // every filled place is shown, past 10th too (places added on the sheet: 11th, 12th …); empty rows only fill up to 10th
     const rows = [...tied, ...ranked];
     for (let r = standard ? rows.length + 1 : rank + 1; r <= PLACES; r++) rows.push({ ...EMPTY, rank: r });
     rows.tieCount = tied.length > 1 || isOpenTie(live) ? tied.length : 0;
