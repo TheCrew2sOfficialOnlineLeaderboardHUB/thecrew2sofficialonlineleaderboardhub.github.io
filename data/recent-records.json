@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "hypercar-latrells-car-part-2",
+   "time": "02:33.613",
+   "holder": "Jexziu",
+   "platform": "Playstation",
+   "car": "T.50",
+   "link": "https://www.youtube.com/watch?v=g_kwMYmid4o",
+   "prevHolder": "Jexziu",
+   "prevPlatform": "Playstation",
+   "prevTime": "02:33.612",
+   "at": "2026-12-23T06:23:50.607Z"
+  },
+  {
    "slug": "hypercar-dominion-frozen-4",
    "time": "02:17.311",
    "holder": "Jexziu",
