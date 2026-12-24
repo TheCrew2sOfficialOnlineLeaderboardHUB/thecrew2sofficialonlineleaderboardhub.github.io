@@ -419,7 +419,10 @@
      place, like on the full board). Icons: images/platform-*.png (white shapes, coloured by CSS). */
   const PLATFORMS = [["", "ALL PLATFORMS"], ["pc", "PC"], ["ps", "PLAYSTATION"], ["xbox", "XBOX"], ["stadia", "STADIA"]];
   const platOf = p => /xbox/i.test(p) ? "xbox" : /stadia/i.test(p) ? "stadia" : /play\s*station|^\s*ps/i.test(p) ? "ps" : /^\s*pc\b/i.test(p) ? "pc" : "";
-  let plats = new Set();   // the platforms picked (any number); none picked = All platforms
+  let plats = new Set();   // the platforms picked (any number of PC / Playstation / Xbox); none picked = All platforms
+  // Stadia is apart from the other three: its own runs (the Stadia sheet), its own places from 1,
+  // and never mixed with PC / Playstation / Xbox. All platforms = PC, Playstation and Xbox.
+  let stadia = null, stadiaFor = "";
   function render(players) {
     lastBoard = players;
     setTimeout(() => { wireShare(); wireStar(); wireSheetLink(); alignCorner(); fitNames(); });
@@ -430,7 +433,15 @@
     const isTime = !pts && players.some(p => /\d:\d\d/.test(String(p.time || "")));
     const unitLabel = D.unitLabel || (pts ? "PTS" : isTime ? "TIME" : "");
     let view = players;
-    if (plats.size) {
+    if (plats.has("stadia")) {
+      let n = 0, prev = null;
+      view = (stadia || []).map(p => {
+        const sk = scoreKey(p.time) || "#" + Math.random();
+        if (sk !== prev) n++;
+        prev = sk;
+        return { ...p, time: formatResult(p.time, p.time2), rank: n };
+      });
+    } else if (plats.size) {
       let n = 0, prev = null;
       view = players.filter(p => p.name && plats.has(platOf(p.platform || ""))).map(p => {
         const sk = scoreKey(p.time) || "#" + Math.random();
@@ -569,6 +580,17 @@
     });
   }
   load();
+  // Stadia's board, loaded when its button is picked (again after a Main / Solo switch)
+  function loadStadia() {
+    const want = mode;
+    if (stadiaFor === want) return render(lastBoard);
+    if (!race.sheetEvent || typeof SHEET_SYNC === "undefined" || !SHEET_SYNC.getStadia) { stadia = null; stadiaFor = want; return render(lastBoard); }
+    SHEET_SYNC.getStadia(D.section, race.sheetEvent, want === "solo", D.tab || "Events").catch(() => null).then(list => {
+      if (mode !== want) return;
+      stadia = list; stadiaFor = want;
+      if (plats.has("stadia")) render(lastBoard);
+    });
+  }
   // the platform buttons
   box.addEventListener("click", e => {
     const b = e.target.closest(".lb-plats button");
@@ -576,9 +598,10 @@
     const k = b.dataset.p;
     if (!k) { if (!plats.size) return; plats.clear(); }   // All platforms
     else if (plats.has(k)) plats.delete(k);               // click a lit platform again to take it off
-    else plats.add(k);
-    if (plats.size === 4) plats.clear();                  // all four picked = All platforms
-    render(lastBoard);
+    else if (k === "stadia") { plats.clear(); plats.add(k); }   // Stadia on its own
+    else { plats.delete("stadia"); plats.add(k); }
+    if (plats.size === 3 && !plats.has("stadia")) plats.clear();   // PC, Playstation and Xbox = All platforms
+    if (plats.has("stadia")) loadStadia(); else render(lastBoard);
   });
   // the Main / Solo switch
   box.addEventListener("click", e => {
@@ -588,5 +611,6 @@
     saved = mode === "solo" ? SAMPLE_LEADERBOARD.players : mainSaved;
     render(saved);
     load();
+    if (plats.has("stadia")) loadStadia();
   });
 })();

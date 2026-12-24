@@ -202,6 +202,7 @@ const SHEET_SYNC = (function () {
         const r = [row[ix.sec], row[ix.ev], row[ix.owner], row[ix.plat], row[ix.time], row[ix.t2], row[ix.summit], row[ix.veh], row[ix.src], row[ix.helped]].map(c => c == null ? "" : String(c));
         const name = r[2].replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
         if (!name || norm(r[2]) === "owner" || !r[4].trim()) return;
+        if (platOf(r[3]) === "stadia") return;   // Stadia has its own sheet and its own boards (see getStadia)
         if (solo && !/^\s*n/i.test(r[9])) return;   // Solo: only runs with Helped = No
         const ek = norm(r[0]) + "|" + norm(r[1]);
         if (!events.has(ek)) events.set(ek, []);
@@ -229,6 +230,37 @@ const SHEET_SYNC = (function () {
       return out;
     })().finally(() => setTimeout(() => { delete runsMemo[k]; }, CACHE_MS));
     return runsMemo[k];
+  }
+  /* Stadia: its own sheet, "Leaderboard HUB Website Stadia" (Events and Skills tabs, same columns as the runs
+     sheet), kept apart from PC / Playstation / Xbox. Its board starts at 1 (no Big Sheet record), each player's best
+     run once. No Stadia run was helped, so the sheet has no Helped column and Main and Solo show the same runs.
+     Returns players in place order (null if none for this event).
+     Empty ID = no Stadia boards yet. */
+  const STADIA_SHEET_ID = "1JJMwrusGrV27f6AEfcb4aTdzSGPnlsI99EweVKQFCOU";   // "Leaderboard HUB Website Stadia"
+  const stadiaMemo = {};
+  async function getStadia(sectionName, eventName, solo, tab = "Events") {
+    if (!STADIA_SHEET_ID) return null;
+    if (!stadiaMemo[tab]) stadiaMemo[tab] = loadPlaces(tab, STADIA_SHEET_ID).catch(() => [])
+      .finally(() => setTimeout(() => { delete stadiaMemo[tab]; }, CACHE_MS));
+    const rows = await stadiaMemo[tab];
+    const head = (rows.find(r => r.some(c => norm(c) === "owner")) || []).map(norm);
+    const at = (re, d) => { const i = head.findIndex(h => re.test(h)); return i >= 0 ? i : d; };
+    const ix = { sec: at(/^section/, 0), ev: at(/^event|^skill/, 1), owner: at(/^owner/, 3), time: at(/^time|^score/, 5),
+                 t2: at(/^2nd unit/, 7), summit: at(/^summit/, 8), veh: at(/^vehicle/, 9), src: at(/^source/, 10), helped: at(/^helped/, -1) };
+    const s = norm(sectionName), e = norm(eventName), mark = /\s*(ᯓ|➤)+\s*/g, c = (r, i) => String(r[i] == null ? "" : r[i]);
+    let list = rows.filter(r => norm(c(r, ix.sec)) === s && norm(c(r, ix.ev)) === e && c(r, ix.owner).trim() && norm(c(r, ix.owner)) !== "owner"
+      && !isNaN(resultNum(c(r, ix.time)).v) && (!solo || ix.helped < 0 || !/^\s*y/i.test(c(r, ix.helped))));
+    if (!list.length) return null;
+    const allTimes = list.every(r => resultNum(c(r, ix.time)).time);
+    list.sort((a, b) => { const x = resultNum(c(a, ix.time)).v, y = resultNum(c(b, ix.time)).v; return allTimes ? x - y : y - x; });
+    const seen = new Set();
+    return list.filter(r => { const k = nk(c(r, ix.owner)); if (seen.has(k)) return false; seen.add(k); return true; }).map(r => {
+      const veh = c(r, ix.veh).trim(), src = c(r, ix.src).trim();
+      return { name: c(r, ix.owner).replace(mark, "").trim(), assisted: ix.helped >= 0 && /^\s*y/i.test(c(r, ix.helped)), platform: "Stadia",
+        time: c(r, ix.time).replace(mark, "").trim(), time2: c(r, ix.t2).replace(mark, "").trim(), summit: c(r, ix.summit).trim(),
+        car: veh.replace(/^\s*\[[A-Z]+\]\s*/, ""), carClass: (veh.match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",
+        link: /^https?:\/\//i.test(src) ? src : "" };
+    });
   }
   async function getPlaces(sectionName, eventName, tab = "Events") {
     if (RUNS_SHEET_ID) return findPlaces(await runsPlaces(tab, false), sectionName, eventName);
@@ -357,6 +389,6 @@ const SHEET_SYNC = (function () {
     return soloP;
   }
 
-  return { getRecord, getPlaces, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!(SOLO_PLACES_SHEET_ID || RUNS_SHEET_ID), usesRuns: () => !!RUNS_SHEET_ID, placesSheetLink, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
+  return { getRecord, getPlaces, getStadia, getSoloRecord, getSoloPlaces, hasSoloPlaces: () => !!(SOLO_PLACES_SHEET_ID || RUNS_SHEET_ID), usesRuns: () => !!RUNS_SHEET_ID, placesSheetLink, getAllNames, getSoloNames, listRecords, findPlaces, parseCSV, findRecord, fromApi, csvUrl, apiUrl };
 })();
 if (typeof module !== "undefined") module.exports = SHEET_SYNC;
