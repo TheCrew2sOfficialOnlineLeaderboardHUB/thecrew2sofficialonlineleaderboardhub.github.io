@@ -889,6 +889,8 @@ body > main { flex: 1 0 auto; }
 .lb-row:hover a.lb-unclaimed, a.lb-unclaimed:focus-visible { text-decoration: underline dashed; text-decoration-thickness: .06em; text-underline-offset: .14em; }
 .lb-colheads .lb-claimhint { text-align: left; padding-left: calc(24 * var(--s)); text-transform: uppercase; white-space: nowrap; overflow: hidden; }
 .lb-colheads .lb-claimhint::before { content: "✓ "; color: #2fd36b; }
+.lb-colheads .lb-claimhint:empty::before { content: none; }   /* no hint, no tick */
+.lb.no-runs .lb-colheads { visibility: hidden; }   /* "No … runs" message: no PLATFORM / SUMMIT / TIME headings over it */
 .lb-claimhint-m { display: none; }
 @media (max-width: 900px) {
   .lb-name a.lb-unclaimed { pointer-events: none; }     /* phones: a tap opens the row's strip, which has the claim button */

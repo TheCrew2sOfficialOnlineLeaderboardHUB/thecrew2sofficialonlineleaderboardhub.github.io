@@ -284,13 +284,13 @@
       }
       const row = box.querySelector(".lb-actions");
       if (!isCM || !row || row.querySelector(".lb-sheet")) return;
-      const solo = mode === "solo";
+      const solo = mode === "solo", st = plats.has("stadia");
       const a = document.createElement("a");
       a.className = "lb-sheet"; a.target = "_blank"; a.rel = "noopener"; a.dataset.nosound = "";
-      a.textContent = SHEET_SYNC.usesRuns && SHEET_SYNC.usesRuns() ? "RUNS SHEET ↗" : solo ? "SOLO 2-10 SHEET ↗" : "2-10 SHEET ↗";
+      a.textContent = st ? "STADIA SHEET ↗" : SHEET_SYNC.usesRuns && SHEET_SYNC.usesRuns() ? "RUNS SHEET ↗" : solo ? "SOLO 2-10 SHEET ↗" : "2-10 SHEET ↗";
       a.title = "Community managers: edit places 2-10 for this " + (solo ? "solo " : "") + "leaderboard";
       a.href = "#"; row.appendChild(a);
-      a.href = await SHEET_SYNC.placesSheetLink(solo, D.section, race.sheetEvent, D.tab || "Events");
+      a.href = await SHEET_SYNC.placesSheetLink(solo, D.section, race.sheetEvent, D.tab || "Events", st ? "stadia" : "");
     });
   }
 
@@ -384,11 +384,11 @@
     const old = document.querySelector(".lb-stick"); if (old) old.remove();
     if (stickyObs) stickyObs.disconnect();
     const recs = box.querySelector(".lb-records"); if (!recs || !("IntersectionObserver" in window)) return;
-    const top = players[0];
+    const st = plats.has("stadia"), top = st ? players[0] || { name: "No Stadia runs", time: "" } : players[0];
     const bar = document.createElement("div"); bar.className = "lb-stick"; bar.setAttribute("aria-hidden", "true");
     bar.innerHTML = `<span class="lb-stick-n">${esc(race.sheetEvent || race.name)}</span>
-      <span class="lb-stick-w"><i>WORLD</i> ${esc(players.tieCount > 1 ? players.tieCount + " players tied" : top.name || "")}</span>
-      <span class="lb-stick-t">${esc(shown(top.time))}</span><button type="button" class="lb-stick-s" tabindex="-1">SHARE</button>`;
+      <span class="lb-stick-w"><i>${st ? "STADIA" : "WORLD"}</i> ${esc(!st && players.tieCount > 1 ? players.tieCount + " players tied" : top.name || "")}</span>
+      <span class="lb-stick-t">${esc(top.time ? shown(top.time) : "")}</span><button type="button" class="lb-stick-s" tabindex="-1">SHARE</button>`;
     bar.querySelector(".lb-stick-s").onclick = () => { const s = box.querySelector(".lb-share"); if (s) s.click(); };
     document.body.appendChild(bar);
     stickyObs = new IntersectionObserver(([e]) => bar.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-56px 0px 0px 0px" });
@@ -440,7 +440,7 @@
         if (sk !== prev) n++;
         prev = sk;
         return { ...p, time: formatResult(p.time, p.time2), rank: n };
-      });
+      }).filter(p => p.rank <= 10);   // Stadia: places 1-10
     } else if (plats.size) {
       let n = 0, prev = null;
       view = players.filter(p => p.name && plats.has(platOf(p.platform || ""))).map(p => {
@@ -452,7 +452,8 @@
     }
     const NICE = { pc: "PC", ps: "Playstation", xbox: "Xbox", stadia: "Stadia" };
     const picked = PLATFORMS.map(x => x[0]).filter(k => plats.has(k)).map(k => NICE[k]);
-    const rows = plats.size && !view.length
+    const rows = plats.has("stadia") && !view.length ? `<div class="lb-empty">No Stadia runs on this leaderboard.</div>`
+      : plats.size && !view.length
       ? `<div class="lb-empty">No ${picked.length > 1 ? picked.slice(0, -1).join(", ") + " or " + picked[picked.length - 1] : picked[0]} times on this leaderboard yet.</div>`
       : view.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ` title="Tied world record${p.request ? " (approved tie request)" : ""}"` : ""}>
@@ -471,10 +472,10 @@
       </div>${moreFor(p, l)}`; }).join("");
 
     // one line over the list instead of a claim button on every row: unclaimed names are links to claim them
-    const claimHint = players.some(p => claimPrompt(p, linkOf(p))) ? "Your name here? Click it to claim it" : "";
+    const claimHint = view.some(p => claimPrompt(p, linkOf(p))) ? "Your name here? Click it to claim it" : "";
     intro.keep();
     box.innerHTML = `
-    <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}" aria-label="${esc(race.sheetEvent || race.name)} leaderboard">
+    <div class="lb${D.unitLabel ? " two-units" : ""}${D.format === "yd" ? " wide-result" : ""}${plats.size && !view.length ? " no-runs" : ""}" aria-label="${esc(race.sheetEvent || race.name)} leaderboard">
       <div class="lb-body">
         <div class="lb-heading">
           <div class="lb-big">LEADERBOARDS</div>
@@ -483,7 +484,7 @@
           <div class="lb-refresh">REFRESHED EVERY 10 MIN</div>
         </div>
         <div class="lb-records">
-          <div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount > 1 ? `${players.tieCount} PLAYERS TIED` : `<span class="lb-rec-who${ncClass(linkOf(top))}"${ncStyle(linkOf(top))}>${esc(top.name)}</span>`}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>
+          ${plats.has("stadia") ? `<div class="lb-rec world"><span class="lb-rec-label">STADIA</span> <span class="lb-rec-name">${view.length ? `<span class="lb-rec-who${ncClass(linkOf(view[0]))}"${ncStyle(linkOf(view[0]))}>${esc(view[0].name)}</span>` : "No Stadia runs"}</span>${view.length ? `<span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(view[0].time))}</span>` : ""}</div>` : `<div class="lb-rec world"><span class="lb-rec-label">WORLD</span> <span class="lb-rec-name">${players.tieCount > 1 ? `${players.tieCount} PLAYERS TIED` : `<span class="lb-rec-who${ncClass(linkOf(top))}"${ncStyle(linkOf(top))}>${esc(top.name)}</span>`}</span><span class="lb-rec-time">${unitLabel ? `<span class="lb-rec-unit">${esc(unitLabelOf(unitLabel))}</span>` : ""}${esc(shown(top.time))}</span></div>`}
         </div>
         <div class="lb-list">
           <div class="lb-colheads" aria-hidden="true"><span></span><span class="lb-claimhint">${claimHint}</span><span class="lb-platform">PLATFORM</span><span class="lb-summit">SUMMIT</span><span class="lb-unit">${esc(unitLabelOf(unitLabel))}</span></div>
@@ -525,7 +526,7 @@
       document.body.appendChild(z);
     });
     // phones: a slim bar with the record and Share stays under the top bar once the heading scrolls away
-    mountSticky(players, shown, unitLabel);
+    mountSticky(plats.has("stadia") ? view : players, shown, unitLabel);
   }
 
   /* Arrow keys move up and down the places, like the game. Starts from the row you're on (or hovering).

@@ -366,8 +366,8 @@ const SHEET_SYNC = (function () {
   /* Community managers: a link straight to one event's rows in a 2-10 sheet (main or solo).
      Finds the tab's id (gid) and the event's first row, so the sheet opens right there. */
   const gidCache = {};
-  async function placesSheetLink(solo, sectionName, eventName, tab = "Events") {
-    const id = RUNS_SHEET_ID || (solo ? SOLO_PLACES_SHEET_ID : PLACES_SHEET_ID);   // one runs sheet for both, once it's set
+  async function placesSheetLink(solo, sectionName, eventName, tab = "Events", which = "") {
+    const id = which === "stadia" ? STADIA_SHEET_ID : RUNS_SHEET_ID || (solo ? SOLO_PLACES_SHEET_ID : PLACES_SHEET_ID);   // one runs sheet for both, once it's set
     if (!id) return "";
     let url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
     try {
