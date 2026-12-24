@@ -1,6 +1,19 @@
 {
  "records": [
   {
+   "slug": "offroad-escape-rockies",
+   "time": "117,100",
+   "holder": "EMCDUD_YT",
+   "platform": "PC",
+   "car": "Stingray",
+   "link": "https://www.youtube.com/watch?v=mKHDSoFCCSU",
+   "prevHolder": "Flicction",
+   "prevPlatform": "PC",
+   "prevTime": "113,765",
+   "at": "2026-12-24T22:15:11.594Z",
+   "time2": "107.076"
+  },
+  {
    "slug": "street-mad-skills-smash-or-be-smashed",
    "time": "47,031PTS",
    "holder": "Ayskiip",

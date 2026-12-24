@@ -430,5 +430,19 @@
    "link": "",
    "until": "2026-12-24T02:26:31.962Z"
   }
+ ],
+ "offroad-escape-rockies": [
+  {
+   "name": "Flicction",
+   "platform": "PC",
+   "time": "113,765",
+   "time2": "104.027",
+   "car": "Stingray",
+   "carClass": "DR",
+   "summit": "No",
+   "assisted": false,
+   "link": "https://www.youtube.com/watch?v=ovObL_82Dq4",
+   "until": "2026-12-24T22:15:11.594Z"
+  }
  ]
 }

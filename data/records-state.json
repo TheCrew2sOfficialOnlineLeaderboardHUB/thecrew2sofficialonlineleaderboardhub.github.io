@@ -4725,18 +4725,18 @@
   }
  },
  "offroad-escape-rockies": {
-  "time": "113,765",
-  "holder": "Flicction",
+  "time": "117,100",
+  "holder": "EMCDUD_YT",
   "platform": "PC",
   "car": "Stingray",
-  "link": "https://www.youtube.com/watch?v=ovObL_82Dq4",
+  "link": "https://www.youtube.com/watch?v=mKHDSoFCCSU",
   "full": {
-   "time": "113,765",
-   "time2": "104.027",
+   "time": "117,100",
+   "time2": "107.076",
    "car": "Stingray",
    "carClass": "DR",
    "summit": "No",
-   "assisted": false
+   "assisted": true
   }
  },
  "offroad-escape-high-sierra": {
