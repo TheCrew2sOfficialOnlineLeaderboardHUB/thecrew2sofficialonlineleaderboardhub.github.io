@@ -3,6 +3,9 @@
    until a race is given its own list. */
 (function () {
   const DEFAULT_AVATAR = "images/default-avatar.svg";
+  // Pictures for names that aren't linked to an account (key: the name, lower case)
+  const NAME_AVATARS = { "emcdud#1837": "images/avatar-emcdud-stadia.jpg" };
+  const nameAvatar = n => NAME_AVATARS[String(n || "").trim().toLowerCase()] || "";
   /* class icons, in the order they sit (top to bottom) in images/class-icons.png; classes not listed keep the text badge */
   const CLASS_ICONS = ["A", "AB", "AR", "DD", "DF", "DR", "HC", "HT", "JS", "MT", "MX", "PB", "RR", "RX", "SR", "TC"];
 
@@ -457,7 +460,7 @@
       ? `<div class="lb-empty">No ${picked.length > 1 ? picked.slice(0, -1).join(", ") + " or " + picked[picked.length - 1] : picked[0]} times on this leaderboard yet.</div>`
       : view.map((p, i) => { const l = linkOf(p); return `
       <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ` title="Tied world record${p.request ? " (approved tie request)" : ""}"` : ""}>
-        ${(img => l && l.user_id ? `<a class="lb-avatar" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View ${esc(p.name)}'s profile" tabindex="-1">${img}</a>` : `<div class="lb-avatar">${img}</div>`)(`<img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}>`)}
+        ${(img => l && l.user_id ? `<a class="lb-avatar" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View ${esc(p.name)}'s profile" tabindex="-1">${img}</a>` : `<div class="lb-avatar">${img}</div>`)(`<img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || nameAvatar(p.name) || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}>`)}
         <div class="lb-plate">
           <span class="lb-rank">${p.rank || i + 1}</span>
           <span class="lb-player">
