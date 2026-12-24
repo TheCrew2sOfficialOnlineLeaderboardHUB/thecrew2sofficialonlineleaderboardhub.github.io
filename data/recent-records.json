@@ -1,6 +1,30 @@
 {
  "records": [
   {
+   "slug": "street-mad-skills-smash-or-be-smashed",
+   "time": "47,031PTS",
+   "holder": "Ayskiip",
+   "platform": "Playstation",
+   "car": "LP 5000 Quattrovalvole",
+   "link": "",
+   "prevHolder": "Av1cted",
+   "prevPlatform": "Playstation",
+   "prevTime": "46,565PTS",
+   "at": "2026-12-24T02:26:31.962Z"
+  },
+  {
+   "slug": "power-boat-east-river-straight",
+   "time": "01:41.438",
+   "holder": "xNcvi-",
+   "platform": "Playstation",
+   "car": "Demon",
+   "link": "",
+   "prevHolder": "xNcvi-",
+   "prevPlatform": "Playstation",
+   "prevTime": "01:41.488",
+   "at": "2026-12-24T02:26:31.963Z"
+  },
+  {
    "slug": "drag-race-bellflower",
    "time": "00:13.247",
    "holder": "IRunOnDD/slndr-0",
