@@ -444,5 +444,47 @@
    "link": "https://www.youtube.com/watch?v=ovObL_82Dq4",
    "until": "2026-12-24T22:15:11.594Z"
   }
+ ],
+ "monster-truck-wide-wide-west": [
+  {
+   "name": "ImZeiro",
+   "platform": "Playstation",
+   "time": "02:16.174",
+   "time2": "",
+   "car": "Kombi High School Ed.",
+   "carClass": "MT",
+   "summit": "No",
+   "assisted": true,
+   "link": "",
+   "until": "2026-12-26T20:35:42.267Z"
+  }
+ ],
+ "freestyle-mad-skills-plane-dance": [
+  {
+   "name": "EMCDUD_YT",
+   "platform": "PC",
+   "time": "41,283PTS",
+   "time2": "",
+   "car": "Rocket HR III",
+   "carClass": "AB",
+   "summit": "No",
+   "assisted": false,
+   "link": "https://youtu.be/_Ch_65-_hAQ?is=ZmV0EP07k5agxbpv",
+   "until": "2026-12-26T20:35:42.267Z"
+  }
+ ],
+ "freestyle-mad-skills-fly-and-smash": [
+  {
+   "name": "IX-BOBOCH-XI",
+   "platform": "Playstation",
+   "time": "11,928PTS",
+   "time2": "",
+   "car": "Zivko Edge 540 V3",
+   "carClass": "AB",
+   "summit": "No",
+   "assisted": false,
+   "link": "",
+   "until": "2026-12-26T20:35:42.267Z"
+  }
  ]
 }
