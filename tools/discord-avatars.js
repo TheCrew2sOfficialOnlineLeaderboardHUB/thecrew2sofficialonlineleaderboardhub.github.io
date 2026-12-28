@@ -1,4 +1,4 @@
-/* Discord pictures follow Discord. About once an hour the record checker asks Discord (with your bot) for the
+/* Discord pictures follow Discord. Every time the record checker runs (every 10 minutes, often less often on GitHub), it asks Discord (with your bot) for the
    current picture of every account that has Discord linked, and saves any that changed to Supabase, so the site
    never keeps showing an old picture after a player changes theirs on Discord.
 
@@ -34,7 +34,6 @@ async function discordUser(token, id) {
 
 async function updatePictures({ force = false, fetchImpl } = {}) {
   if (fetchImpl) global.fetch = fetchImpl;   // tests
-  if (!force && new Date().getUTCMinutes() >= 10) return { updated: 0, skipped: "not this run" };   // the checker runs every 10 minutes: once an hour is plenty
   const secret = process.env.HUB_ALERTS_KEY, token = process.env.DISCORD_BOT_TOKEN;
   if (!secret || !token) { console.log("Discord pictures: not set up (HUB_ALERTS_KEY / DISCORD_BOT_TOKEN secrets missing), skipped."); return { updated: 0 }; }
   const cfg = supabaseConfig();

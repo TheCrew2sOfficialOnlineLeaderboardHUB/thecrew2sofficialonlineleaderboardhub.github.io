@@ -99,7 +99,7 @@ const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } 
       await require("./record-alerts.js").sendAlerts(alerts);
     } catch (e) { console.log("Record alerts failed:", e.message); }
   } else console.log("No new records.");
-  // Discord pictures: pick up players' new Discord pictures (about once an hour)
+  // Discord pictures: pick up players' new Discord pictures (every run)
   try { await require("./discord-avatars.js").updatePictures(); } catch (e) { console.log("Discord pictures failed:", e.message); }
   fs.mkdirSync(path.dirname(STATE), { recursive: true });
   // the snapshot keeps the full 1st-place row, so a dethroned holder keeps their video, vehicle and ᯓ➤
