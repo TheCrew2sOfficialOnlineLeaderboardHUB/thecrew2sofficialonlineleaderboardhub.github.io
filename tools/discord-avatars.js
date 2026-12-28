@@ -42,7 +42,15 @@ async function updatePictures({ force = false, fetchImpl } = {}) {
     method: "POST", headers: { apikey: cfg.anonKey, "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
   const res = await rpc("avatar_targets", { key: secret });
-  if (!res.ok) { console.log("Discord pictures: Supabase said no (" + res.status + "). Run supabase/discord-pictures.sql once."); return { updated: 0 }; }
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    let msg = body;
+    try { const j = JSON.parse(body); msg = [j.message, j.hint, j.details].filter(Boolean).join(" | "); } catch (e) {}
+    console.log("Discord pictures: Supabase said no (" + res.status + "): " + msg);
+    if (/not allowed/i.test(msg)) console.log("Discord pictures: the HUB_ALERTS_KEY GitHub secret doesn't match the key in Supabase (the one supabase/record-alerts.sql shows).");
+    else if (/could not find|does not exist|schema cache/i.test(msg)) console.log("Discord pictures: run supabase/discord-pictures.sql in the Supabase SQL editor.");
+    return { updated: 0 };
+  }
   const targets = await res.json();
   let updated = 0;
   for (const t of targets) {
@@ -54,6 +62,7 @@ async function updatePictures({ force = false, fetchImpl } = {}) {
     if (same) continue;
     const s = await rpc("set_discord_avatar", { key: secret, uid: t.user_id, url: now });
     if (s.ok) { updated++; console.log(`Discord pictures: updated ${u.global_name || u.username || t.discord_id}.`); }
+    else console.log(`Discord pictures: couldn't save ${u.global_name || u.username || t.discord_id} (${s.status}): ` + (await s.text().catch(() => "")).slice(0, 200));
   }
   console.log(`Discord pictures: checked ${targets.length}, updated ${updated}.`);
   return { updated };
