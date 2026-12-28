@@ -2,6 +2,18 @@
  "records": [
   {
    "slug": "pro-racing-mad-skills-storm-one",
+   "time": "16,749PTS",
+   "holder": "EMCDUD_YT",
+   "platform": "PC",
+   "car": "Mark II",
+   "link": "https://youtu.be/MVG_xngAq4I?si=WAhS-5dz_CziT_my",
+   "prevHolder": "test",
+   "prevPlatform": "Xbox",
+   "prevTime": "16,752PTS",
+   "at": "2026-12-28T13:00:37.771Z"
+  },
+  {
+   "slug": "pro-racing-mad-skills-storm-one",
    "time": "16,752PTS",
    "holder": "test",
    "platform": "Xbox",
