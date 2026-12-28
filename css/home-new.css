@@ -1460,3 +1460,16 @@ body.d[data-discipline="live-xtrem"] .hn-foot::before { background: #09c83d; }
 .acl-del { margin-top: 6px; align-self: flex-end; border: 1px solid #5a2a2e; background: transparent; color: #ff7b7b; font: 700 11px/1 'Montserrat', sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 6px 10px; cursor: pointer; }
 .acl-del:hover { border-color: #d9343c; color: #fff; }
 .acl-un:disabled, .acl-del:disabled { opacity: .6; cursor: default; }
+
+/* Latest world records: the space is kept from the start (grey placeholder cards in the same size), and every
+   card's text area is the same height, so the page never jumps when the records arrive */
+.d-recent .rr-plate b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-recent .rr-plate span { line-height: 1.25; height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.d-recent .rr-panel { min-width: 0; }   /* a long name never makes its card wider */
+.d-recent .rr-panel .rec-card { min-height: 0; flex: none; }
+.rr-skel { pointer-events: none; }
+.rr-skel .rec-card { background: #1e2426 url(../images/panel-placeholder.jpg) center / cover no-repeat; }
+.rr-skel .rr-plate { border-top-color: #34393e; }
+.rr-skel .rr-plate b { color: #8a9096; }
+.rr-skel .rr-new { background: #5a6066; color: #e6e8ea; }
+.rr-skel .rr-plate { padding-bottom: 13px; }   /* same height as a real card (its name line is 3px taller) */
