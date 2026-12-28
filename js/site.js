@@ -131,10 +131,29 @@ let active = -1;
 let PLAYER_SEARCH = [];
 if (input) input.addEventListener("focus", () => {
   if (typeof HUB_PLAYERS === "undefined") return;   // players.js loads after this file
-  HUB_PLAYERS.accounts().then(list => {
+  HUB_PLAYERS.accounts().then(async list => {
     PLAYER_SEARCH = list.map(a => ({ name: `${a.discord_name || a.names[0]} · Player`, find: [a.discord_name, ...a.names].join(" ").toLowerCase(),
       url: HUB_PLAYERS.profileUrl(a.user_id), player: a }));
     if (input.value.trim()) render();
+    // community managers also find every other account (ones without a verified name too)
+    try {
+      for (let i = 0; i < 25 && !window.HUB_ACCOUNT; i++) await new Promise(r => setTimeout(r, 200));
+      const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
+      if (!sb || !(await sb.auth.getSession()).data.session) return;
+      const { data: cm } = await sb.rpc("is_admin");
+      if (!cm) return;
+      const { data, error } = await sb.rpc("admin_accounts");
+      if (error || !data) return;
+      const have = new Set(list.map(a => a.user_id));
+      data.filter(a => !have.has(a.id)).forEach(a => {
+        const shownName = a.display_name || a.discord_name || "Unnamed";
+        PLAYER_SEARCH.push({ name: shownName + " · Account",
+          find: [a.display_name, a.discord_name, a.discord_handle, ...(a.names || [])].join(" ").toLowerCase(),
+          url: HUB_PLAYERS.profileUrl(a.id),
+          player: { discord_name: shownName, avatar_url: HUB_PLAYERS.avatarFor ? HUB_PLAYERS.avatarFor(a) : a.avatar_url, names: a.names || [] } });
+      });
+      if (input.value.trim()) render();
+    } catch (e) {}
   });
 }, { once: true });
 const escS = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -146,7 +165,7 @@ function render() {
   active = hits.length ? 0 : -1;
   results.innerHTML = hits.length
     ? hits.map((p, i) => p.player
-        ? `<a class="display sr-player${i === 0 ? " active" : ""}" href="${p.url}">${p.player.avatar_url ? `<img src="${escS(p.player.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ""}<span>${escS(p.player.discord_name || p.player.names[0])}<small>✓ ${escS(p.player.names.join(" · "))}</small></span></a>`
+        ? `<a class="display sr-player${i === 0 ? " active" : ""}" href="${p.url}">${p.player.avatar_url ? `<img src="${escS(p.player.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ""}<span>${escS(p.player.discord_name || p.player.names[0])}<small>${p.player.names.length ? "✓ " + escS(p.player.names.join(" · ")) : "No verified name"}</small></span></a>`
         : `<a class="display${i === 0 ? " active" : ""}" href="${p.url}"${p.url.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${p.name}</a>`).join("")
     : `<div class="empty">No results</div>`;
   results.classList.add("open");
