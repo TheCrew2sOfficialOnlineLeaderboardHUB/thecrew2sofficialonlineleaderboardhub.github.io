@@ -178,18 +178,48 @@ const SHEET_SYNC = (function () {
      Empty = the old 2-10 sheets above are used. */
   const RUNS_SHEET_ID = "1QeRTOX1mDvDO-rpkZ3k1dcAe-zmulhrJgFSzlcPLFTE";   // "Leaderboard HUB Website Runs"
   const runsMemo = {};
-  const resultNum = t => { const x = String(t || "").replace(/\s*(ᯓ|➤)+\s*/g, "").split("|")[0].trim();
+  const resultNum = t => { let x = String(t || "").replace(/\s*(ᯓ|➤)+\s*/g, "").split("|")[0].trim();
+    if (/^\d{1,2}\.\d{2}\.\d{1,3}$/.test(x)) x = x.replace(".", ":");   // 03.41.831 typed for 03:41.831
     if (/:/.test(x)) { const p = x.split(":").map(Number); return { time: true, v: p.reduce((a, b) => a * 60 + b, 0) }; }
     const n = parseFloat(x.replace(/[^\d.]/g, "")); return { time: false, v: isNaN(n) ? NaN : n }; };
+  // times or scores: whichever most results are (one mistyped result can't flip a time leaderboard)
+  const isTimes = rs => { const t = rs.filter(r => r.time).length; return t > 0 && t >= rs.length - t; };
   const platOf = p => /xbox/i.test(p) ? "xbox" : /stadia/i.test(p) ? "stadia" : /play\s*station|^\s*ps/i.test(p) ? "ps" : /^\s*pc\b/i.test(p) ? "pc" : "";
   const nk = n => String(n || "").replace(/\s*(ᯓ|➤)+\s*/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  /* Slipstream events: their solo runs live on their own tab, "Solo Slipped Events" / "Solo Slipped Skills", so the
+     much faster slipstream runs (Main) and the solo runs (Solo) don't sit in one list. An event on that tab gets its
+     Solo board from there (every run on it counts as solo) and its Main board from the Events / Skills tab only.
+     Read through the Sheets API only: a missing tab must come back empty, never as another tab. */
+  const slipMemo = {};
+  function loadSlipped(tab) {
+    const name = "Solo Slipped " + tab;
+    if (!slipMemo[tab]) slipMemo[tab] = (async () => {
+      const KEY = "tc2-slipped-v1-" + tab;
+      try { const c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && Date.now() - c.t < CACHE_MS) return c.rows; } catch (e) {}
+      let rows = [];
+      try {
+        const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${RUNS_SHEET_ID}/values/${encodeURIComponent(name)}?key=${encodeURIComponent(API_KEY)}`, { cache: "no-store" });
+        if (res.ok) rows = ((await res.json()).values || []).map(r => r.map(c => String(c)));
+      } catch (e) {}
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) {}
+      return rows;
+    })().finally(() => setTimeout(() => { delete slipMemo[tab]; }, CACHE_MS));
+    return slipMemo[tab];
+  }
   function runsPlaces(tab, solo) {
     const k = tab + (solo ? "|solo" : "|main");
     if (!runsMemo[k]) runsMemo[k] = (async () => {
-      const [rows, holders] = await Promise.all([
+      const [mainRows, slipRows, holders] = await Promise.all([
         loadPlaces(tab, RUNS_SHEET_ID),
+        API_KEY ? loadSlipped(tab) : Promise.resolve([]),
         (solo ? loadSolo(tab) : loadSheet(tab).then(d => d.rows)).then(r => listRecords(r, tab)).catch(() => [])
       ]);
+      // events that have a Solo Slipped block
+      const slipped = new Set(slipRows.filter(r => r.length > 1 && String(r[1] || "").trim() && norm(r[1]) !== "event" && norm(r[1]) !== "skill")
+        .map(r => norm(r[0]) + "|" + norm(r[1])));
+      const rows = solo
+        ? mainRows.filter(r => !slipped.has(norm(r[0]) + "|" + norm(r[1]))).concat(slipRows.map(r => r.slice()).map(r => (r.__slip = 1, r)))
+        : mainRows;
       const wr = {};
       holders.forEach(h => { (wr[norm(h.section) + "|" + norm(h.event)] = wr[norm(h.section) + "|" + norm(h.event)] || []).push(h); });
       // the columns, by their headings (so a column added or moved in the sheet doesn't break anything)
@@ -203,7 +233,7 @@ const SHEET_SYNC = (function () {
         const name = r[2].replace(/\s*(ᯓ|➤)+\s*/g, "").trim();
         if (!name || norm(r[2]) === "owner" || !r[4].trim()) return;
         if (platOf(r[3]) === "stadia") return;   // Stadia has its own sheet and its own boards (see getStadia)
-        if (solo && !/^\s*n/i.test(r[9])) return;   // Solo: only runs with Helped = No
+        if (solo && !row.__slip && !/^\s*n/i.test(r[9])) return;   // Solo: only runs with Helped = No (a Solo Slipped tab is all solo)
         const ek = norm(r[0]) + "|" + norm(r[1]);
         if (!events.has(ek)) events.set(ek, []);
         events.get(ek).push(r);
@@ -212,7 +242,7 @@ const SHEET_SYNC = (function () {
       events.forEach((list, ek) => {
         const holderList = wr[ek] || [];
         const isHolder = r => holderList.some(h => h.name.split("/").some(n => nk(n) === nk(r[2]) && (!platOf(h.platform) || !platOf(r[3]) || platOf(h.platform) === platOf(r[3]))));
-        const allTimes = list.every(r => resultNum(r[4]).time);
+        const allTimes = isTimes(list.map(r => resultNum(r[4])));
         list = list.filter(r => !isHolder(r)).sort((a, b) => {
           const x = resultNum(a[4]), y = resultNum(b[4]);
           if (isNaN(x.v)) return 1; if (isNaN(y.v)) return -1;
@@ -251,7 +281,7 @@ const SHEET_SYNC = (function () {
     let list = rows.filter(r => norm(c(r, ix.sec)) === s && norm(c(r, ix.ev)) === e && c(r, ix.owner).trim() && norm(c(r, ix.owner)) !== "owner"
       && !isNaN(resultNum(c(r, ix.time)).v) && (!solo || ix.helped < 0 || !/^\s*y/i.test(c(r, ix.helped))));
     if (!list.length) return null;
-    const allTimes = list.every(r => resultNum(c(r, ix.time)).time);
+    const allTimes = isTimes(list.map(r => resultNum(c(r, ix.time))));
     list.sort((a, b) => { const x = resultNum(c(a, ix.time)).v, y = resultNum(c(b, ix.time)).v; return allTimes ? x - y : y - x; });
     const seen = new Set();
     return list.filter(r => { const k = nk(c(r, ix.owner)); if (seen.has(k)) return false; seen.add(k); return true; }).map(r => {
@@ -373,10 +403,16 @@ const SHEET_SYNC = (function () {
     try {
       if (!gidCache[id]) gidCache[id] = fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties(sheetId,title)&key=${encodeURIComponent(API_KEY)}`)
         .then(r => r.ok ? r.json() : { sheets: [] }).then(j => Object.fromEntries((j.sheets || []).map(x => [x.properties.title, x.properties.sheetId])));
+      const s = norm(sectionName), e = norm(eventName);
+      // Solo on a slipstream event: its solo runs are on the Solo Slipped tab
+      let rows = null;
+      if (solo && id === RUNS_SHEET_ID && which !== "stadia") {
+        const sr = await loadSlipped(tab);
+        if (sr.some(r => norm(r[0]) === s && norm(r[1]) === e)) { rows = sr; tab = "Solo Slipped " + tab; }
+      }
       const gid = (await gidCache[id])[tab];
       if (gid == null) return url;
-      const rows = await loadPlaces(tab, id);
-      const s = norm(sectionName), e = norm(eventName);
+      rows = rows || await loadPlaces(tab, id);
       const i = rows.findIndex(r => norm(r[0]) === s && norm(r[1]) === e);   // same columns A and B in the runs sheet
       return url + `#gid=${gid}` + (i >= 0 ? `&range=A${i + 1}` : "");
     } catch (err) { return url; }
