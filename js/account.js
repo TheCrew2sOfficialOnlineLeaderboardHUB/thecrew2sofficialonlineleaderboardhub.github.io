@@ -99,8 +99,15 @@
         ({ data, error } = await sb.from("profiles").insert({ id: user.id, discord_name: u.name, discord_handle: u.handle,
           avatar_url: u.discordAvatar, settings: HUB_SETTINGS.get(), ...(u.discord ? {} : { display_name: u.name }) }).select().single());
         if (error) throw error;
-      } else if (data.discord_name !== u.name || data.avatar_url !== u.discordAvatar || data.discord_handle !== u.handle) {
-        sb.from("profiles").update({ discord_name: u.name, discord_handle: u.handle, avatar_url: u.discordAvatar }).eq("id", user.id).then(() => {});
+      } else if (data.discord_name !== u.name || data.discord_handle !== u.handle) {
+        sb.from("profiles").update({ discord_name: u.name, discord_handle: u.handle }).eq("id", user.id).then(() => {});
+      }
+      // the Discord picture: taken from a fresh Discord sign-in only. An older sign-in still carries the picture from
+      // back then, and the record checker keeps the saved one up to date with Discord in between.
+      const fresh = user.last_sign_in_at && Date.now() - new Date(user.last_sign_in_at) < 10 * 60000;
+      if (data && fresh && u.discordAvatar && data.avatar_url !== u.discordAvatar) {
+        data.avatar_url = u.discordAvatar;
+        sb.from("profiles").update({ avatar_url: u.discordAvatar }).eq("id", user.id).then(() => {});
       }
       return data;
     }

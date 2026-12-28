@@ -350,3 +350,12 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) resu
   new MutationObserver(syncAcct).observe(top, { childList: true, subtree: true });
   syncAcct();
 })();
+
+/* A Discord picture that no longer exists (the player changed it on Discord; the new one is picked up the next
+   time they sign in with Discord) shows the default picture instead of a broken image. */
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!img || img.tagName !== "IMG" || img.dataset.fellBack || !/discord(app)?\.(com|net)/i.test(img.src)) return;
+  img.dataset.fellBack = "1";
+  img.src = "images/default-avatar.svg";
+}, true);
