@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "touring-car-motorflix-stage-04-dallas-to-santa-fe",
+   "time": "03:23.304",
+   "holder": "TTV.itsTRSTN_",
+   "platform": "PC",
+   "car": "Saleen S7R",
+   "link": "",
+   "prevHolder": "TTV.itsTRSTN_",
+   "prevPlatform": "PC",
+   "prevTime": "03:23.204",
+   "at": "2026-12-28T15:36:10.552Z"
+  },
+  {
    "slug": "pro-racing-mad-skills-storm-one",
    "time": "16,749PTS",
    "holder": "EMCDUD_YT",
