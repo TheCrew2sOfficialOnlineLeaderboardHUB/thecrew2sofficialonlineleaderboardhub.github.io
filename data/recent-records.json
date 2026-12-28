@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "touring-car-the-giants-everyzon-track",
+   "time": "02:45.989",
+   "holder": "SmoothCxctus98",
+   "platform": "Playstation",
+   "car": "Ducati Panigale R",
+   "link": "https://youtu.be/qK-vqNIwej8?si=i3rnRKayQi65LIns",
+   "prevHolder": "SmoothCactus98",
+   "prevPlatform": "Playstation",
+   "prevTime": "02:45.989",
+   "at": "2026-12-28T17:55:11.615Z"
+  },
+  {
    "slug": "touring-car-jersey-everyzon-track",
    "time": "01:54.617",
    "holder": "SmoothCxctus98",
