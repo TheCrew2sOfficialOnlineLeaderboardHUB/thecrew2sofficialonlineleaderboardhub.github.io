@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "touring-car-jersey-everyzon-track",
+   "time": "01:54.617",
+   "holder": "SmoothCxctus98",
+   "platform": "Playstation",
+   "car": "Suzuki GSX-RR",
+   "link": "https://youtu.be/3Zc_PvbXZMw?si=IWmFr7J0um8RuuV5",
+   "prevHolder": "SmolCactus98",
+   "prevPlatform": "Playstation",
+   "prevTime": "01:54.617",
+   "at": "2026-12-28T16:24:55.219Z"
+  },
+  {
    "slug": "touring-car-motorflix-stage-04-dallas-to-santa-fe",
    "time": "03:23.304",
    "holder": "TTV.itsTRSTN_",
