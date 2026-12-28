@@ -58,10 +58,10 @@ async function sendAlerts(alerts, { fetchImpl } = {}) {
     const msg = await discord(token, "POST", `/channels/${dm.json.id}/messages`, { embeds: [{
       title: "Your world record was beaten",
       url: SITE + "r/" + a.slug + ".html",
-      description: `**${a.holder}** just took your **${a.title}** record.\n\nNew record: **${a.newResult}**\nYour record: ${a.prevResult}`,
+      description: `**${a.holder}** just took your **${a.title}** world record.\n\nNew record: **${a.newResult}**\nYour record: ${a.prevResult}`,
       color: parseInt(String(a.color || "#ffcf1a").replace("#", ""), 16),
       thumbnail: a.image ? { url: SITE + a.image } : undefined,
-      footer: { text: "The Crew 2's Official Online Leaderboard HUB · turn these off in your account settings" }
+      footer: { text: "The Crew 2's Official Online Leaderboard HUB\nTurn notifications off in your website account settings" }
     }] });
     if (msg.ok) { sent++; console.log(`Record alerts: told ${a.prevHolder} about ${a.slug}.`); }
     else console.log(`Record alerts: DM to ${a.prevHolder} failed (${msg.status}). They may have DMs from server members turned off.`);
