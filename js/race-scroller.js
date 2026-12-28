@@ -69,6 +69,7 @@
       const first = [...track.children].find(t => t.offsetLeft + t.offsetWidth > viewport.scrollLeft);
       const frac = first ? (viewport.scrollLeft - first.offsetLeft) / first.offsetWidth : 0;
       size = k; box.dataset.size = k; sw.dataset.size = k;
+      fit();
       sw.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === k));
       if (HS && HS.get().boxLen !== k) {
         HS.set({ ...HS.get(), boxLen: k });
@@ -83,6 +84,27 @@
       if (b.dataset.s) { if (b.dataset.s !== size) setSize(b.dataset.s); }
       else if (b.dataset.v !== view) setView(b.dataset.v);
     });
+    /* PC: the box is trimmed to a whole number of panels, so none is cut off at the right edge */
+    function fit() {
+      [box, sw].forEach(x => { x.style.width = x.style.marginLeft = x.style.marginRight = ""; });
+      track.style.paddingRight = "";
+      if (innerWidth <= 900 || !track.firstElementChild) return;
+      const pcs = getComputedStyle(box.parentElement);
+      const B = box.getBoundingClientRect().width, P = box.parentElement.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+      const chrome = B - viewport.clientWidth;
+      const first = track.firstElementChild.getBoundingClientRect();
+      const lead = Math.max(0, first.left + viewport.scrollLeft - viewport.getBoundingClientRect().left);   // room before the first panel (kept on both sides)
+      const t = first.width, g = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const n = Math.max(1, Math.floor((viewport.clientWidth - 2 * lead + g + 0.5) / (t + g)));
+      const w = Math.ceil(n * t + (n - 1) * g + 2 * lead + chrome);
+      if (w < B - 1) [box, sw].forEach(x => { x.style.width = w + "px"; x.style.marginLeft = x.style.marginRight = (P - w) / 2 + "px"; });
+      // the end of the list also stops on a panel's edge (a little empty space after the last one instead of a cut panel)
+      const max = viewport.scrollWidth - viewport.clientWidth, rest = max % (t + g);
+      if (max > 0 && rest > 1 && rest < t + g - 1) track.style.paddingRight = (parseFloat(getComputedStyle(track).paddingRight) || 0) + (t + g - rest) + "px";
+      requestAnimationFrame(() => typeof update === "function" && update());
+    }
+    window.addEventListener("resize", fit);
+    window.addEventListener("load", fit);
     setView(view);
     setSize(size);
     // signed in on another device: the account's choice arrives a moment after the page loads
@@ -167,9 +189,15 @@
   });
 
   // arrow buttons move about one box-width
-  const tileStep = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width : 200) + 12;
-  prev.addEventListener("click", () => viewport.scrollBy({ left: -viewport.clientWidth * 0.9 }));
-  next.addEventListener("click", () => viewport.scrollBy({ left: viewport.clientWidth * 0.9 }));
+  const tileStep = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width : 200) + (parseFloat(getComputedStyle(track).columnGap) || 12);
+  // arrows move by whole panels (a page less one), landing on a panel's edge
+  const pageStep = dir => {
+    const st = tileStep(), n = Math.max(1, Math.floor((viewport.clientWidth + 12) / st) - 1);
+    const at = Math.round(viewport.scrollLeft / st);
+    viewport.scrollTo({ left: Math.max(0, Math.min(maxScroll(), (at + dir * n) * st)) });
+  };
+  prev.addEventListener("click", () => pageStep(-1));
+  next.addEventListener("click", () => pageStep(1));
 
   // mouse wheel over the box scrolls sideways (page scrolls normally once you hit either end)
   viewport.addEventListener("wheel", e => {
