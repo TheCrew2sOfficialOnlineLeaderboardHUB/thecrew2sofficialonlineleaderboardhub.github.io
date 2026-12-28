@@ -845,7 +845,7 @@ a.lb-avatar:hover img, a.lb-avatar:focus-visible img { transform: scale(1.08); }
 
 /* Phone-only parts (css/mobile.css shows them at 900px and below). Hidden here too, so they can never show
    up under the footer on a page that's missing the phone stylesheet. */
-.bn, .bn-sheet, .lb-more, .lb-stick, .lb-zoom, .ev-view, .rk-msel { display: none; }
+.bn, .bn-sheet, .lb-more, .lb-stick, .lb-zoom, .rk-msel { display: none; }
 .bn svg, .bn-sheet svg { width: 24px; height: 24px; }
 /* Short pages: the footer sits at the bottom of the window, so there's never empty space under it */
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
@@ -937,3 +937,26 @@ body > main { flex: 1 0 auto; }
     margin-left: 0; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); padding-left: var(--cut);
   }
 }
+
+/* ---------- Event panels: box length (Normal / Wide / Full, kept in the browser), for everyone on PC ---------- */
+.ev-view { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(40 * var(--u)); }
+.ev-view + .race-box { margin-top: calc(10 * var(--u)); }
+.ev-view .ev-count { margin-right: auto; color: #fff; font: 700 calc(15 * var(--u))/1 'Montserrat', sans-serif; letter-spacing: .04em;
+  text-transform: uppercase; background: #423737; border: calc(3 * var(--u)) solid #141010; padding: calc(9 * var(--u)) calc(14 * var(--u)); }
+.ev-view .ev-mode { display: none; }
+.ev-view { justify-content: flex-end; }
+@media (min-width: 901px) { .ev-view .ev-count { display: none; } }   /* PC: the header already says how many events */
+.ev-size { display: inline-flex; align-items: stretch; border: calc(3 * var(--u)) solid #141010; background: #423737; }
+.ev-size b { display: grid; place-items: center; padding: 0 calc(12 * var(--u)); color: #e3b62a;
+  font: 700 calc(14 * var(--u))/1 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.ev-size button { height: calc(38 * var(--u)); padding: 0 calc(14 * var(--u)); border: 0; border-left: calc(2 * var(--u)) solid #141010;
+  background: transparent; color: #e6e6e6; font: 700 calc(13 * var(--u))/1 'Montserrat', sans-serif; letter-spacing: .05em;
+  text-transform: uppercase; cursor: pointer; transition: background .15s, color .15s; }
+.ev-size button:hover { background: #2c2424; color: #ffd52e; }
+.ev-size button[aria-pressed="true"] { background: #ffdb19; color: #141010; }
+/* Wide / Full: the box (and the bar above it) reaches past the page column, centered; never narrower than Normal */
+.race-box[data-size="w"], .ev-view[data-size="w"] { --bw: max(100%, calc(100vw - 160px)); }
+.race-box[data-size="f"], .ev-view[data-size="f"] { --bw: max(100%, calc(100vw - 48px)); }
+.race-box[data-size="w"], .race-box[data-size="f"], .ev-view[data-size="w"], .ev-view[data-size="f"],
+.dp-main .race-box[data-size="w"], .dp-main .race-box[data-size="f"] {
+  width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); margin-right: calc((100% - var(--bw)) / 2); box-sizing: border-box; }

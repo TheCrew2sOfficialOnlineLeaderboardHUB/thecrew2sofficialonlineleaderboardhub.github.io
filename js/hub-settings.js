@@ -3,11 +3,12 @@
    the next page load can use them straight away, even before the account has loaded. */
 const HUB_SETTINGS = (function () {
   const KEY = "hub-settings";
-  const DEFAULTS = { units: "both", ranking: "dense", anim: true, fav: "", favDisc: "", favSkill: "", newMarks: true, alerts: true, sfx: true };   // fav: family shown first on the homepage (follows favDisc) · newMarks: NEW tags on records set since your last visit   // sfx: menu sounds (js/sounds.js)   // alerts: Discord DM when a verified record is beaten   // units: "both" | "imperial" | "metric"
+  const DEFAULTS = { units: "both", ranking: "dense", anim: true, fav: "", favDisc: "", favSkill: "", newMarks: true, alerts: true, sfx: true, boxLen: "n" };   // boxLen: events box length on PC, "n" normal · "w" wide · "f" full   // fav: family shown first on the homepage (follows favDisc) · newMarks: NEW tags on records set since your last visit   // sfx: menu sounds (js/sounds.js)   // alerts: Discord DM when a verified record is beaten   // units: "both" | "imperial" | "metric"
   let s = { ...DEFAULTS };
   const clean = o => { o = { ...DEFAULTS, ...(o || {}) }; delete o.speed; delete o.distance;
     if (!["both", "imperial", "metric"].includes(o.units)) o.units = "both";
-    if (!["dense", "standard"].includes(o.ranking)) o.ranking = "dense";   // ranking: how tied places are numbered on leaderboards
+    if (!["dense", "standard"].includes(o.ranking)) o.ranking = "dense";
+    if (!["n", "w", "f"].includes(o.boxLen)) o.boxLen = "n";   // ranking: how tied places are numbered on leaderboards
     return o; };
   try { s = clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 
@@ -221,6 +222,7 @@ const HUB_SETTINGS = (function () {
       s = clean(next);
       try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
       apply(); favFirst(); stillVideo();
+      if (changed) try { document.dispatchEvent(new CustomEvent("hub-settings")); } catch (e) {}
       if (changed && reload) location.reload();
       return changed;
     },

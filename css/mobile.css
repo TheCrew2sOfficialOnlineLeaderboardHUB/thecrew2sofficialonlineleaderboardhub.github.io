@@ -145,14 +145,18 @@
 }
 
 /* ---------- Event lists: swipe one panel at a time, or a grid of all of them ---------- */
-.ev-view { display: none; }
 @media (max-width: 900px) {
-  .ev-view { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
-  .ev-view span { margin-right: auto; color: #fff; font: 600 13px/1 'Inter', sans-serif; background: rgba(20, 20, 20, .75); padding: 8px 10px; }
+  .ev-view { display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin: 10px 0 0; }
+  .ev-view .ev-count { margin-right: auto; color: #fff; font: 600 13px/1 'Inter', sans-serif; background: rgba(20, 20, 20, .75); padding: 8px 10px; }
   .ev-view button { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; background: rgba(20, 20, 20, .75); border: 2px solid #141010;
     color: #e6e6e6; font: 700 12px/1 'Montserrat', sans-serif; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
   .ev-view button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .ev-view button[aria-pressed="true"] { background: #fff; color: #141010; }
+  .ev-view .ev-mode { display: inline-flex; }
+  .ev-view .ev-count { border: 0; letter-spacing: 0; text-transform: none; font: 600 13px/1 'Inter', sans-serif; padding: 8px 10px; }
+  .ev-size { display: none; }   /* phones: the box is already the whole width */
+  .race-box[data-size], .ev-view[data-size], .dp-main .race-box[data-size] { width: auto; margin-left: 0; margin-right: 0; }
+  .ev-view .ev-l { background: none; padding: 0; margin: 0; font: inherit; color: inherit; }
   .race-box { margin-top: 8px; }
 
   /* swipe: about 1¾ panels in view, each swipe stops on a panel */
@@ -283,3 +287,4 @@
   .cl-filter, .acl-filter { flex-wrap: nowrap !important; overflow-x: auto; }
   .cl-filter button, .acl-filter button { flex: none !important; white-space: nowrap; }
 }
+

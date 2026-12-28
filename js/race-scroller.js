@@ -44,22 +44,60 @@
   const box = viewport.closest(".race-box");
   if (box && !box.querySelector(".ev-view")) {
     const VIEW_KEY = "hub-event-view";
+    // how long the box is on PC, for everyone (kept in this browser): the panels stay the same size, a longer box shows more of them
+    const SIZES = [["n", "Normal", "The usual length"], ["w", "Wide", "Longer: more events in view"], ["f", "Full", "The whole width of the window"]];
+    // saved with your settings: on your account when you're signed in (every device), otherwise in this browser
+    const HS = typeof HUB_SETTINGS !== "undefined" ? HUB_SETTINGS : null;
+    let size = HS ? HS.get().boxLen || "n" : "n";
     let view = "swipe";
     try { view = localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "swipe"; } catch (e) {}
     const sw = document.createElement("div");
     sw.className = "ev-view"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "How to show the events");
-    sw.innerHTML = `<span>${list.length} ${list.length === 1 ? "event" : "events"}</span>
-      <button type="button" data-v="swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="1"/><path d="M3 7v10M21 7v10"/></svg>Swipe</button>
-      <button type="button" data-v="grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Grid</button>`;
+    sw.innerHTML = `<span class="ev-count">${list.length} ${list.length === 1 ? "event" : "events"}</span>
+      <span class="ev-size" role="group" aria-label="Box length"><b>Box</b>${SIZES.map(([k, l, t]) => `<button type="button" data-s="${k}" title="${t}">${l}</button>`).join("")}</span>
+      <button type="button" class="ev-mode" data-v="swipe" title="Swipe" aria-label="Swipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="1"/><path d="M3 7v10M21 7v10"/></svg><span class="ev-l">Swipe</span></button>
+      <button type="button" class="ev-mode" data-v="grid" title="Grid" aria-label="Grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span class="ev-l">Grid</span></button>`;
     box.parentNode.insertBefore(sw, box);
     const setView = v => {
       view = v; box.classList.toggle("ev-grid", v === "grid");
-      sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+      sw.querySelectorAll(".ev-mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
       try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
       requestAnimationFrame(() => typeof update === "function" && update());
     };
-    sw.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.v !== view) setView(b.dataset.v); });
+    const setSize = k => {
+      // keep the same panel at the left edge when the size changes
+      const first = [...track.children].find(t => t.offsetLeft + t.offsetWidth > viewport.scrollLeft);
+      const frac = first ? (viewport.scrollLeft - first.offsetLeft) / first.offsetWidth : 0;
+      size = k; box.dataset.size = k; sw.dataset.size = k;
+      sw.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === k));
+      if (HS && HS.get().boxLen !== k) {
+        HS.set({ ...HS.get(), boxLen: k });
+        saveToAccount();
+      }
+      if (first) { viewport.classList.add("no-smooth"); viewport.scrollLeft = first.offsetLeft + frac * first.offsetWidth; viewport.classList.remove("no-smooth"); }
+      requestAnimationFrame(() => typeof update === "function" && update());
+    };
+    sw.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.s) { if (b.dataset.s !== size) setSize(b.dataset.s); }
+      else if (b.dataset.v !== view) setView(b.dataset.v);
+    });
     setView(view);
+    setSize(size);
+    // signed in on another device: the account's choice arrives a moment after the page loads
+    document.addEventListener("hub-settings", () => { const k = HS && HS.get().boxLen; if (k && k !== size) setSize(k); });
+    let saveT;
+    function saveToAccount() {
+      clearTimeout(saveT);
+      saveT = setTimeout(async () => {
+        try {
+          const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
+          const sess = sb && (await sb.auth.getSession()).data.session;
+          if (sess) await sb.from("profiles").update({ settings: HS.get(), updated_at: new Date().toISOString() }).eq("id", sess.user.id);
+        } catch (e) {}
+      }, 500);
+    }
   }
 
   /* ---------- scroll bar ---------- */
