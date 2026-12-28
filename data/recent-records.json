@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "pro-racing-mad-skills-storm-one",
+   "time": "16,752PTS",
+   "holder": "test",
+   "platform": "Xbox",
+   "car": "Mark II",
+   "link": "",
+   "prevHolder": "EMCDUD_YT",
+   "prevPlatform": "PC",
+   "prevTime": "16,749PTS",
+   "at": "2026-12-28T07:55:56.809Z"
+  },
+  {
    "slug": "monster-truck-wide-wide-west",
    "time": "02:13.122",
    "holder": "Latence-I",
