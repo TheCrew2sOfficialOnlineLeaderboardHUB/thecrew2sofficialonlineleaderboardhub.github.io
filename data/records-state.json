@@ -6836,7 +6836,7 @@
    "car": "Ferrari FXX K",
    "carClass": "TC",
    "summit": "No",
-   "assisted": false
+   "assisted": true
   }
  },
  "touring-car-dominion-forsberg-9-black-rift": {
@@ -7143,12 +7143,12 @@
   "time": "01:54.617",
   "holder": "SmolCactus98",
   "platform": "Playstation",
-  "car": "GSX-RR",
+  "car": "Suzuki GSX-RR",
   "link": "https://youtu.be/3Zc_PvbXZMw?si=IWmFr7J0um8RuuV5",
   "full": {
    "time": "01:54.617",
    "time2": "",
-   "car": "GSX-RR",
+   "car": "Suzuki GSX-RR",
    "carClass": "TC",
    "summit": "No",
    "assisted": false
@@ -7413,12 +7413,12 @@
   "time": "02:45.989",
   "holder": "SmoothCactus98",
   "platform": "Playstation",
-  "car": "Panigale R",
+  "car": "Ducati Panigale R",
   "link": "https://youtu.be/qK-vqNIwej8?si=i3rnRKayQi65LIns",
   "full": {
    "time": "02:45.989",
    "time2": "",
-   "car": "Panigale R",
+   "car": "Ducati Panigale R",
    "carClass": "TC",
    "summit": "No",
    "assisted": false
