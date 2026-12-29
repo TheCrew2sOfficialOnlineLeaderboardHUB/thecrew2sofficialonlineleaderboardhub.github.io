@@ -114,7 +114,7 @@
     const shown = p.display_name || p.discord_name || (p.names && p.names[0]) || "Player";   // the player's own display name wins
     document.title = `${shown} | The Crew 2's Official Online Leaderboard HUB`;
     const crumb = document.querySelector(".crumbs .here"); if (crumb) crumb.textContent = shown;
-    const since = new Date(p.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    const since = new Date(p.created_at).toLocaleDateString(typeof HUB_I18N !== "undefined" ? HUB_I18N.lang : "en-US", { month: "short", year: "numeric" });
     const fav = FAV[p.fav];
     const recs = await Promise.all((p.names || []).map(n => P.recordsFor(P.key(n)).catch(() => [])));
     const flat = [].concat(...recs);

@@ -5,7 +5,7 @@
 const HUB_CLAIMS = (function () {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const P = HUB_PLAYERS;
-  const day = d => d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  const day = d => d ? new Date(d).toLocaleDateString(typeof HUB_I18N !== "undefined" ? HUB_I18N.lang : "en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
   const STATUS = { pending: "Pending", approved: "Verified", rejected: "Rejected" };
   const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 

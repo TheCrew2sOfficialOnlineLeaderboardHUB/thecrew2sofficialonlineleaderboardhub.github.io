@@ -7,7 +7,7 @@
   const adminPage = document.getElementById("adminPage");   // admin.html: claim review
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const resetToDefaults = () => { if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS, { reload: !page && !document.getElementById("adminPage") }); };
+  const resetToDefaults = () => { window.HUB_SAVE_SETTINGS = null; if (typeof HUB_SETTINGS !== "undefined") HUB_SETTINGS.set({ ...HUB_SETTINGS.DEFAULTS, lang: HUB_SETTINGS.get().lang }, { reload: !page && !document.getElementById("adminPage") }); };
   if (!cfg.url || !cfg.anonKey) {
     resetToDefaults();      // no accounts: everyone sees the defaults (both units, animations on)
     if (page || adminPage) (page || adminPage).innerHTML = `<div class="ac-box"><h2>Accounts are coming soon</h2><p>Sign in with Discord isn't switched on yet.</p></div>`;
@@ -126,7 +126,12 @@
           myDisplay = profile.display_name || null;
           myColors = [profile.name_color || null, profile.name_color2 || null, profile.name_color3 || null];
           if (myPicture || myDisplay || myColors[0]) drawBar(user);
-          HUB_SETTINGS.set(profile.settings || {}, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
+          const accountSet = { ...(profile.settings || {}) }, localLang = HUB_SETTINGS.get().lang;
+          window.HUB_SAVE_SETTINGS = () => sb.from("profiles").update({ settings: HUB_SETTINGS.get(), updated_at: new Date().toISOString() }).eq("id", user.id);
+          const keepLang = !accountSet.lang && localLang;   // picked a language before this account had one: keep it
+          if (keepLang) accountSet.lang = localLang;
+          HUB_SETTINGS.set(accountSet, { reload: !page && !adminPage && !refresh.done });   // the account's settings win
+          if (keepLang) window.HUB_SAVE_SETTINGS();
         } catch (e) { console.warn("Account not loaded", e); }
       }
       if (!user) resetToDefaults();   // signed out: back to the defaults (both units)
@@ -354,7 +359,7 @@
         return;
       }
       const u = who(user);
-      const since = new Date((profile && profile.created_at) || user.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+      const since = new Date((profile && profile.created_at) || user.created_at).toLocaleDateString(typeof HUB_I18N !== "undefined" ? HUB_I18N.lang : "en-US", { month: "short", year: "numeric" });
       const s = HUB_SETTINGS.get();
       // favorite discipline / skill: one dropdown, grouped by family (HUB_SETTINGS.FAMILIES)
       const favSelect = kind => {
@@ -363,6 +368,8 @@
           (kind === "disc" && f.key ? [["fam:" + f.key, f.name + " (whole family)"]] : []).concat(f[kind]).map(([k, n]) => `<option value="${k}"${k === cur ? " selected" : ""}>${n}</option>`).join("")}</optgroup>`).join("");
         return `<label class="rk-sel ac-fav"><select data-fav="${kind}" aria-label="Favorite ${kind === "disc" ? "discipline" : "skill"}"><option value="">None</option>${groups}</select></label>`;
       };
+      const langSelect = () => typeof HUB_I18N === "undefined" ? "" : `<label class="rk-sel ac-fav" data-no-i18n><select data-lang aria-label="Language">${
+        HUB_I18N.LANGS.map(([c, n]) => `<option value="${c}"${c === HUB_I18N.lang ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
       const seg = (key, opts) => `<div class="pf-seg" data-key="${key}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${s[key] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
       page.innerHTML = `
         <div class="pf-card">
@@ -387,6 +394,7 @@
             <div class="ac-pane ac-setpane" data-pane="settings"><div>
             <div class="pf-h"><h2>Your settings</h2><span class="ac-saved" aria-live="polite"></span></div>
             <div class="pf-box">
+              <div class="pf-set"><span>Language<small>The website and your Discord alerts</small></span>${langSelect()}</div>
               <div class="pf-set"><span>Units<small>Speedtraps and escapes</small></span>${seg("units", [["both", "Both"], ["imperial", "Imperial"], ["metric", "Metric"]])}</div>
               <div class="ac-unitnote">Imperial: MPH, yards &nbsp; Metric: KM/H, meters</div>
               <div class="pf-set"><span>Ranking<small>How tied places are numbered</small></span>${seg("ranking", [["dense", "Dense"], ["standard", "Standard"]])}</div>
@@ -465,6 +473,13 @@
         g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
         save({ ...HUB_SETTINGS.get(), [g.dataset.key]: b.dataset.v });
       }));
+      const langSel = page.querySelector("[data-lang]");
+      if (langSel) langSel.addEventListener("change", async () => {
+        HUB_SETTINGS.set({ ...HUB_SETTINGS.get(), lang: langSel.value });
+        saved.textContent = "Saving…";
+        try { await window.HUB_SAVE_SETTINGS(); } catch (e) {}
+        location.reload();
+      });
       page.querySelectorAll("[data-fav]").forEach(sel => sel.addEventListener("change", () => {
         const v = sel.value, next = { ...HUB_SETTINGS.get() };
         if (sel.dataset.fav === "skill") next.favSkill = v;
@@ -476,7 +491,7 @@
         tg.classList.toggle("on", on); tg.setAttribute("aria-pressed", on);
         save({ ...HUB_SETTINGS.get(), [tg.dataset.key]: on });
       }));
-      page.querySelector('[data-act="out"]').onclick = async () => { await sb.auth.signOut(); HUB_SETTINGS.set(HUB_SETTINGS.DEFAULTS); location.reload(); };
+      page.querySelector('[data-act="out"]').onclick = async () => { await sb.auth.signOut(); HUB_SETTINGS.set({ ...HUB_SETTINGS.DEFAULTS, lang: HUB_SETTINGS.get().lang }); location.reload(); };
       page.querySelector('[data-act="delete"]').onclick = () => openDelete();
       function openDelete() {
         const m = document.createElement("div");

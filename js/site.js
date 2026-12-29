@@ -102,7 +102,15 @@ const menuBtn = document.getElementById("menuBtn");
           </div></div>
         </div>`).join("")}
       <div class="drawer-more">${MENU_MORE.map(m => link(m)).join("")}</div>
+      ${typeof HUB_I18N === "undefined" ? "" : `<label class="drawer-lang"><span>Language</span><select aria-label="Language" data-no-i18n>${
+        HUB_I18N.LANGS.map(([c, n]) => `<option value="${c}"${c === HUB_I18N.lang ? " selected" : ""}>${n}</option>`).join("")}</select></label>`}
     </div>`;
+  const langPick = menu.querySelector(".drawer-lang select");
+  if (langPick) langPick.addEventListener("change", async () => {
+    HUB_SETTINGS.set({ ...HUB_SETTINGS.get(), lang: langPick.value });
+    try { if (window.HUB_SAVE_SETTINGS) await window.HUB_SAVE_SETTINGS(); } catch (e) {}
+    location.reload();
+  });
   menu.querySelectorAll(".dz-head").forEach(btn => btn.addEventListener("click", () => {
     const zone = btn.parentElement, open = !zone.classList.contains("open");
     menu.querySelectorAll(".dz.open").forEach(z => { z.classList.remove("open"); z.querySelector(".dz-head").setAttribute("aria-expanded", "false"); });

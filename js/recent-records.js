@@ -16,7 +16,8 @@
   const num = t => { t = clean(t); const m = t.match(/^(\d+):(\d+(?:\.\d+)?)$/); return m ? { v: +m[1] * 60 + +m[2], clock: true } : { v: parseFloat(t.replace(/[^\d.-]/g, "")), clock: false }; };
   function beat(s, D) {
     if (!s.prevTime) return "First record set";
-    const a = num(s.prevTime), b = num(s.time), who = s.prevHolder && s.prevHolder !== s.holder ? `Beat ${esc(s.prevHolder)}` : "Improved own record";
+    const a = num(s.prevTime), b = num(s.time), T = w => typeof HUB_I18N !== "undefined" ? HUB_I18N.t(w) : w,
+      who = s.prevHolder && s.prevHolder !== s.holder ? `${T("Beat")} ${esc(s.prevHolder)}` : T("Improved own record");
     if (isNaN(a.v) || isNaN(b.v) || a.clock !== b.clock) return who;
     const d = Math.abs(a.v - b.v);
     if (!d) return who;
@@ -25,7 +26,7 @@
     if (sys === "metric" && D.format === "mph") { dd = d * 1.609344; unit = "KM/H"; }
     if (sys === "metric" && D.format === "yd") { dd = Math.round(d * 0.9144); unit = "m"; }
     const txt = a.clock ? d.toFixed(3).replace(/^0+(?=\.)/, "0") + "s" : (Number.isInteger(dd) ? dd.toLocaleString("en-US").replace(/,/g, unit === "m" ? "." : ",") : dd.toFixed(1)) + " " + unit;
-    return `${who} by ${txt}`;
+    return `${who} ${T("by")} ${txt}`;
   }
 
   /* Sample records, shown only with ?demo-recent in the address (for previewing the layout) */
@@ -64,7 +65,7 @@
   } else if (variant === "2") {
     body = `<div class="rr-scroll"><button class="rr-arrow prev" type="button" aria-label="Earlier records">&#9664;</button><div class="rr-panels">${items.slice(0, 25).map(it => `
       <a class="rr-panel" data-key="${esc(it.key)}" href="${link(it)}" style="--c:${it.color}">
-        <span class="rr-new">NEW&ensp;${ago(it.at)}</span>
+        <span class="rr-new"><span>NEW</span>&ensp;<span>${ago(it.at)}</span></span>
         <div class="rec-card"><img src="${esc(it.race.image)}" alt="${esc(it.race.sheetEvent)}" loading="lazy"><span class="rec-text${it.time.length > 17 ? " longest" : it.time.length > 15 ? " longer" : it.time.length > 12 ? " long" : ""}">${esc(it.time)}</span></div>
         <div class="rr-plate"><b>${esc(it.holder)}</b><span>${it.beat}</span></div></a>`).join("")}</div><button class="rr-arrow next" type="button" aria-label="More records">&#9654;</button></div>`;
   } else {
