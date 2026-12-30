@@ -10,7 +10,7 @@ const HUB_I18N = (function () {
     ["pt", "Português (Brasil)"], ["ru", "Русский"], ["ja", "日本語"], ["pl", "Polski"],
     ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"], ["ar", "العربية"], ["nl", "Nederlands"], ["ko", "한국어"]];
   const VER = "1";
-  const READY = ["en", "es", "fr"];   // languages with an i18n/<code>.json; add each one here as it's translated
+  const READY = ["en", "es", "fr", "it"];   // languages with an i18n/<code>.json; add each one here as it's translated
   LANGS.splice(0, LANGS.length, ...LANGS.filter(l => READY.includes(l[0])));
   const codes = LANGS.map(l => l[0]);
 
