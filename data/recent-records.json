@@ -1,6 +1,18 @@
 {
  "records": [
   {
+   "slug": "pro-racing-slalom-lake-mead",
+   "time": "33,217PTS",
+   "holder": "EMCDUD_YT/xNcvi-",
+   "platform": "",
+   "car": "Frauscher 1414 Demon",
+   "link": "https://youtu.be/KFUqEi50yCs?si=G4JxE0YddKy1_d9l",
+   "prevHolder": "EMCDUD_YT",
+   "prevPlatform": "PC",
+   "prevTime": "33,217PTS",
+   "at": "2026-12-30T10:35:30.503Z"
+  },
+  {
    "slug": "offroad-mad-skills-the-precision-bridge",
    "time": "4,601PTS",
    "holder": "Marcin90123",
