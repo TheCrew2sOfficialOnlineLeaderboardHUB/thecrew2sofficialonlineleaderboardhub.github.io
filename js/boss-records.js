@@ -30,12 +30,13 @@
       if (/^[\d.,]+$/.test(t)) t += "PTS";   // a plain number is points, written like the game
       tile.classList.add("rec-card");
       tile.querySelectorAll("img").forEach(img => {
-        const line = LINE[img.getAttribute("src").split("?")[0]];
+        const line = LINE[img.getAttribute("src").split("?")[0].replace(/images\/[\w-]+\/(?=[^/]+$)/, "images/")];   // a translated panel (images/<lang>/…) sits on the same line
         if (!line) return;
         const span = document.createElement("span");
         span.className = "rec-text" + (t.length > 15 ? " longer" : t.length > 12 ? " long" : "") + (img.classList.contains("hover") ? " on-hover" : " on-base");
         span.style.top = (line[0] / line[2] * 100) + "%";
         span.style.height = (line[1] / line[2] * 100) + "%";
+        if (tile.classList.contains("l10n") && !/images\/[\w-]+\/[^/]+$/.test(img.getAttribute("src").split("?")[0])) span.style.left = "48.4%";   // English hover panel on a translated card
         span.textContent = t;
         tile.appendChild(span);
       });
