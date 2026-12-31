@@ -155,19 +155,24 @@ const SHEET_SYNC = (function () {
   /* Rows of the places sheet for one event -> players for places 2-10, and 11+ when ties needed extra rows (null if none filled in).
      Columns: Section, Event, Place, Owner, Platform, Time / Score, 2nd unit, Summit, Vehicle, Source, Helped */
   function findPlaces(rows, sectionName, eventName) {
-    const s = norm(sectionName), e = norm(eventName), out = [];
+    const s = norm(sectionName), e = norm(eventName), out = [], holders = [];
     for (const r of rows) {
       if (norm(r[0]) !== s || norm(r[1]) !== e) continue;
+      const holder = /^\s*([–—-]|1)\s*$/.test(r[2] || "");   // the world record holders' own rows ("–" in the sheet, "1" from the runs sheet)
       const place = parseInt(r[2], 10), name = (r[3] || "").trim();
-      if (!(place >= 2 && place <= 60) || !name) continue;   // past 10 when ties need extra rows
+      if (!name || (!holder && !(place >= 2 && place <= 60))) continue;   // past 10 when ties need extra rows
       const veh = (r[8] || "").trim(), src = (r[9] || "").trim();
       const mark = /\s*(ᯓ|➤)+\s*/g;
-      out[place - 2] = { name: name.replace(mark, "").trim(), assisted: /^\s*y/i.test(r[10] || "") || r.some(c => /ᯓ|➤/.test(c || "")),   // "Helped" column K = Yes, or ᯓ➤ typed in the row
+      const row = { name: name.replace(mark, "").trim(), assisted: /^\s*y/i.test(r[10] || "") || r.some(c => /ᯓ|➤/.test(c || "")),   // "Helped" column K = Yes, or ᯓ➤ typed in the row
         platform: (r[4] || "").trim(), time: (r[5] || "").replace(mark, "").trim(), time2: (r[6] || "").replace(mark, "").trim(),
         summit: (r[7] || "").trim(), car: veh.replace(/^\s*\[[A-Z]+\]\s*/, ""), carClass: (veh.match(/^\s*\[([A-Z]+)\]/) || [])[1] || "",
         link: /^https?:\/\//i.test(src) ? src : "" };
+      if (holder) holders.push(row); else out[place - 2] = row;
     }
-    return out.length ? Array.from({ length: Math.max(9, out.length) }, (_, i) => out[i] || null) : null;
+    if (!out.length && !holders.length) return null;
+    const res = Array.from({ length: Math.max(9, out.length) }, (_, i) => out[i] || null);
+    res.holders = holders;   // the holders' platform and run link, for ties (see withTies in js/race-page.js)
+    return res;
   }
   /* ---------- Runs sheet: "Leaderboard HUB Website Runs" (replaces both 2-10 sheets once its ID is set) ----------
      Every run from 2nd place down, once: Section, Event, Place, Solo place (both filled in by its script), Owner,
@@ -243,6 +248,12 @@ const SHEET_SYNC = (function () {
         const holderList = wr[ek] || [];
         const isHolder = r => holderList.some(h => h.name.split("/").some(n => nk(n) === nk(r[2]) && (!platOf(h.platform) || !platOf(r[3]) || platOf(h.platform) === platOf(r[3]))));
         const allTimes = isTimes(list.map(r => resultNum(r[4])));
+        // the record holders' own rows (platform, run link): passed on as place "1" so ties can use them
+        const hseen = new Set();
+        list.filter(isHolder).sort((a, b) => (/^https?:/i.test(b[8]) ? 1 : 0) - (/^https?:/i.test(a[8]) ? 1 : 0)).forEach(r => {
+          const hk = nk(r[2]) + "|" + platOf(r[3] || ""); if (hseen.has(hk)) return; hseen.add(hk);
+          out.push([r[0], r[1], "1", r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9]]);
+        });
         list = list.filter(r => !isHolder(r)).sort((a, b) => {
           const x = resultNum(a[4]), y = resultNum(b[4]);
           if (isNaN(x.v)) return 1; if (isNaN(y.v)) return -1;

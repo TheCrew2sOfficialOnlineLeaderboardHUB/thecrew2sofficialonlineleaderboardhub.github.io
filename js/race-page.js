@@ -139,7 +139,17 @@
     const add = p => { if (!nameK(p) || [...seen].some(q => sameEntry(p, q))) return; seen.add(p); tied.push({ ...p, rank: 1, tied: true }); };
     // 1. the 1st place cell (one name, or several with "/")
     const first = board[0] || EMPTY;
-    if (!isOpenTie(live) && first.name) first.name.split("/").map(n => n.trim()).filter(Boolean).forEach(n => add({ ...first, name: n }));
+    // Each holder's platform and run link come from their own row on the 2-10 / runs sheet: The Big Sheet's link
+    // belongs to one of them only, so with several names it's never copied to the others.
+    if (!isOpenTie(live) && first.name) {
+      const names = first.name.split("/").map(n => n.trim()).filter(Boolean), own = (board.holders || []);
+      names.forEach(n => {
+        const h = own.find(r => nameK(r) === nameK({ name: n }));
+        if (h) add({ ...first, name: n, platform: h.platform || first.platform || "", link: h.link || (names.length === 1 ? first.link : ""),
+                     summit: h.summit || first.summit, car: h.car || first.car, carClass: h.carClass || first.carClass, assisted: h.assisted || first.assisted });
+        else add({ ...first, name: n, link: names.length === 1 ? first.link : "" });
+      });
+    }
     // 2. the 2-10 sheet: the world record's result
     const rest = board.slice(1).filter(p => p.name && !isOpenTie(p));
     rest.forEach(p => { if (wr && scoreKey(p.time) === wr) add(p); });
@@ -580,6 +590,7 @@
       if (places) board = [{ ...EMPTY }, ...places.map(p => p ? { ...p, time: formatResult(p.time, p.time2) } : { ...EMPTY })];
       if (live && places) board = withFormerHolders(board, [], live);
       if (live) board = withLiveRecord(board, live);
+      board.holders = places && places.holders || [];   // the record holders' own sheet rows (platform, run link) for ties
       if (live || places) render(withTies(board, live, ties));
     });
   }
