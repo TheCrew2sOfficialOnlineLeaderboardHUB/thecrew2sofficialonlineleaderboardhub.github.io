@@ -373,7 +373,7 @@ footer .right .creator span { color: var(--red); }
 .lb-rec.world .lb-rec-label { color: #ff9c0a; }
 .lb-rec.personal .lb-rec-label { color: #1fc4dc; }
 .lb-rec-name { font-weight: 500; }
-.lb-rec-time { position: relative; width: calc(var(--tw) - 4 * var(--s)); height: calc(40 * var(--s)); display: grid; place-items: center; font-weight: 800; font-size: var(--rf, calc(32 * var(--s))); letter-spacing: .02em; white-space: nowrap; }
+.lb-rec-time { position: relative; width: var(--tw); height: calc(40 * var(--s)); display: grid; place-items: center; font-weight: 800; font-size: var(--rf, calc(32 * var(--s))); letter-spacing: .02em; white-space: nowrap; }
 .lb-rec.world .lb-rec-time { background: #ff9c0a; }
 .lb-rec.personal .lb-rec-time { background: #00bcd2; }
 

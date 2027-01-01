@@ -329,7 +329,17 @@
   }
 
   /* Line the dark panel's corner triangle up with the slanted edge of the white strip above it */
+  /* The WORLD box lines up exactly with the TIME column under it (the list's scroll bar takes a few pixels,
+     different in every browser, so it's measured) */
+  function alignRecords() {
+    const recs = document.querySelector(".lb-records"), col = document.querySelector(".lb-colheads .lb-unit"), box = recs && recs.querySelector(".lb-rec-time");
+    if (!recs || !col || !box || innerWidth <= 900) { if (recs) recs.style.marginRight = ""; return; }
+    recs.style.marginRight = "";
+    const d = box.getBoundingClientRect().right - col.getBoundingClientRect().right;
+    if (Math.abs(d) > 0.5 && Math.abs(d) < 60) recs.style.marginRight = d + "px";
+  }
   function alignCorner() {
+    alignRecords();
     const stage = document.querySelector(".page-race .stage"), body = document.querySelector(".lb-body");
     if (!stage || !body) return;
     const cs = getComputedStyle(stage, "::before"), W = parseFloat(cs.width);
