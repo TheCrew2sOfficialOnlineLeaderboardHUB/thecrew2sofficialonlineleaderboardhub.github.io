@@ -418,13 +418,44 @@ footer .right .creator span { color: var(--red); }
   margin-left: calc(-22 * var(--s)); margin-right: calc(-23 * var(--s));
   grid-template-columns: calc(100 * var(--s)) 1fr var(--pc) var(--sc) calc(var(--tw) + 22 * var(--s));
 }
+/* The game's highlighted row: the plate breathes between red and orange (4 s, the right side a moment behind
+   the left), thin light streaks sweep up through it about once a second, the text turns white and the
+   performance level gets a white box. The time keeps its dark box (only your own row is blue in game). */
+@property --hlA { syntax: "<color>"; inherits: true; initial-value: #ff2537; }
+@property --hlB { syntax: "<color>"; inherits: true; initial-value: #ff2537; }
+@keyframes lbHlA { 0%, 100% { --hlA: #ff2537; } 50% { --hlA: #ff8c10; } }
+@keyframes lbHlB { 0%, 100% { --hlB: #ff2537; } 50% { --hlB: #ff8c10; } }
+@keyframes lbStreaks {
+  0% { background-position: 0 calc(80 * var(--s)); opacity: 1; }
+  44% { background-position: calc(150 * var(--s)) calc(-180 * var(--s)); opacity: 1; }
+  45%, 100% { background-position: calc(150 * var(--s)) calc(-180 * var(--s)); opacity: 0; }
+}
 .lb-row:hover .lb-plate, .lb-row:focus-visible .lb-plate, .lb-row.active .lb-plate {
-  background:
-    repeating-linear-gradient(115deg, transparent 0 calc(60 * var(--s)), rgba(255,255,255,.09) calc(60 * var(--s)) calc(62 * var(--s))),
-    linear-gradient(90deg, var(--hl-a, #ff3c58), var(--hl-b, #ff6a46));
+  background: linear-gradient(90deg, var(--hl-a, var(--hlA)), var(--hl-b, var(--hlB)));
+  animation: lbHlA 4s ease-in-out infinite, lbHlB 4s ease-in-out .5s infinite;
   color: #fff;
 }
-.lb-row:hover .lb-time, .lb-row:focus-visible .lb-time, .lb-row.active .lb-time { background: #00bcd2; }
+/* your own row (signed in, one of your verified names): like the game, the rank and name turn blue and the
+   time box is blue; hovering it still plays the red and orange highlight */
+.lb-row.me .lb-rank, .lb-row.me .lb-name, .lb-row.me .lb-name a { color: #00b4cd; }
+.lb-row.me .lb-time { background: #00aec5; color: #fff; }   /* straight edges: it sits next to the Summit box, not the slanted plate */
+.lb-row.me:hover .lb-rank, .lb-row.me:focus-visible .lb-rank, .lb-row.me.active .lb-rank,
+.lb-row.me:hover .lb-name, .lb-row.me:focus-visible .lb-name, .lb-row.me.active .lb-name,
+.lb-row.me:hover .lb-name a, .lb-row.me:focus-visible .lb-name a, .lb-row.me.active .lb-name a { color: #fff; }
+.lb-plate::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 180'%3E%3Cg stroke='%23fff' stroke-opacity='.32' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M18 170l36-43M62 132l24-29M112 176l44-52M150 96l20-24M204 158l38-45M246 118l22-26M292 168l40-48M8 70l24-29M132 60l32-38M254 52l28-33M90 92l14-17M320 96l16-19'/%3E%3C/g%3E%3C/svg%3E") 0 calc(80 * var(--s)) / calc(340 * var(--s)) calc(180 * var(--s)) repeat-x;
+}
+.lb-row:hover .lb-plate::before, .lb-row:focus-visible .lb-plate::before, .lb-row.active .lb-plate::before { animation: lbStreaks .9s linear infinite; }
+.lb-row:hover .lb-name, .lb-row:focus-visible .lb-name, .lb-row.active .lb-name,
+.lb-row:hover .lb-car, .lb-row:focus-visible .lb-car, .lb-row.active .lb-car { color: #fff; }
+.lb-row:hover .lb-car b, .lb-row:focus-visible .lb-car b, .lb-row.active .lb-car b {
+  background: #fff; color: #141414; padding: 0 calc(7 * var(--s)); margin-left: calc(-2 * var(--s)); line-height: 1.25;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-row:hover .lb-plate, .lb-row:focus-visible .lb-plate, .lb-row.active .lb-plate { animation: none; --hlA: #ff3a2e; --hlB: #ff6a1e; }
+  .lb-row:hover .lb-plate::before, .lb-row:focus-visible .lb-plate::before, .lb-row.active .lb-plate::before { animation: none; }
+}
 
 .lb-card { position: absolute; right: calc(30 * var(--s)); top: calc(35 * var(--s)); width: calc(354 * var(--s)); height: calc(829 * var(--s)); object-fit: cover; z-index: 2; }
 .race-missing { text-align: center; color: #1f2326; font-size: calc(60 * var(--u)); padding: calc(80 * var(--u)) 0; }
@@ -964,3 +995,13 @@ body > main { flex: 1 0 auto; }
 .race-box[data-size="w"], .race-box[data-size="f"], .ev-view[data-size="w"], .ev-view[data-size="f"],
 .dp-main .race-box[data-size="w"], .dp-main .race-box[data-size="f"] {
   width: var(--bw); margin-left: calc((100% - var(--bw)) / 2); margin-right: calc((100% - var(--bw)) / 2); box-sizing: border-box; }
+
+/* PC (mouse): the game's pointer — a white arrowhead — everywhere, links and buttons included (hotspot: its tip).
+   Text boxes keep the usual text cursor. */
+@media (hover: hover) and (pointer: fine) {
+  html, a, button, summary, label, select, [role="button"], [tabindex], .lb-row, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"], input[type="submit"], input[type="button"] {
+    cursor: url("../images/cursor.png") 2 2, auto;
+    cursor: -webkit-image-set(url("../images/cursor.png") 1x, url("../images/cursor@2x.png") 2x) 2 2, auto;
+    cursor: image-set(url("../images/cursor.png") 1x, url("../images/cursor@2x.png") 2x) 2 2, auto;
+  }
+}

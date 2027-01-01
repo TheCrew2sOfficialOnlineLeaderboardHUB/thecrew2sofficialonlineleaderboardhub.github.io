@@ -225,7 +225,7 @@
   }
 
   /* Names linked to a Discord account (approved claims): their avatar and a check mark */
-  let LINKS = new Map(), lastBoard = null, linksReady = false;
+  let LINKS = new Map(), lastBoard = null, linksReady = false, MY_ID = null;   // MY_ID: the signed-in account (its rows are blue, like your own row in game)
   const linkOf = p => p && p.name && typeof HUB_PLAYERS !== "undefined" ? LINKS.get(HUB_PLAYERS.entryKey ? HUB_PLAYERS.entryKey(p.name, p.platform) : HUB_PLAYERS.key(p.name)) : null;
   // a name two players share on different platforms is claimed as "Name (Platform)"
   const claimNameOf = p => typeof HUB_PLAYERS !== "undefined" && HUB_PLAYERS.nameOf ? HUB_PLAYERS.nameOf(p.name, p.platform) : p.name;
@@ -469,7 +469,7 @@
       : plats.size && !view.length
       ? `<div class="lb-empty">No ${picked.length > 1 ? picked.slice(0, -1).join(", ") + " or " + picked[picked.length - 1] : picked[0]} times on this leaderboard yet.</div>`
       : view.map((p, i) => { const l = linkOf(p); return `
-      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}"${p.tied ? ` title="Tied world record${p.request ? " (approved tie request)" : ""}"` : ""}>
+      <div tabindex="0" style="--i:${i}" class="lb-row${p.link ? " has-video" : ""}${l ? " linked" : ""}${p.tied ? " tied" : ""}${MY_ID && l && l.user_id === MY_ID ? " me" : ""}"${p.tied ? ` title="Tied world record${p.request ? " (approved tie request)" : ""}"` : ""}>
         ${(img => l && l.user_id ? `<a class="lb-avatar" href="${HUB_PLAYERS.profileUrl(l.user_id)}" title="View ${esc(p.name)}'s profile" tabindex="-1">${img}</a>` : `<div class="lb-avatar">${img}</div>`)(`<img src="${esc((l && HUB_PLAYERS.avatarFor(l)) || p.avatar || nameAvatar(p.name) || DEFAULT_AVATAR)}" alt=""${l && HUB_PLAYERS.avatarFor(l) ? ' referrerpolicy="no-referrer"' : ""}>`)}
         <div class="lb-plate">
           <span class="lb-rank">${p.rank || i + 1}</span>
@@ -569,6 +569,14 @@
   // Show the saved leaderboard straight away, then swap in the live record when it arrives.
   render(saved);
   if (typeof HUB_PLAYERS !== "undefined") HUB_PLAYERS.linked().then(m => { LINKS = m; linksReady = true; if (lastBoard) render(lastBoard); });
+  // signed in: find out who you are, so your own names on this leaderboard get the blue row
+  (async () => {
+    for (let i = 0; i < 40 && !(window.HUB_ACCOUNT && HUB_ACCOUNT.sb); i++) await new Promise(r => setTimeout(r, 250));
+    const sb = window.HUB_ACCOUNT && HUB_ACCOUNT.sb;
+    if (!sb) return;
+    try { const { data } = await sb.auth.getSession(); MY_ID = data && data.session && data.session.user ? data.session.user.id : null; } catch (e) {}
+    if (MY_ID && lastBoard) render(lastBoard);
+  })();
   let loadId = 0;
   function load() {
     if (!race.sheetEvent || typeof SHEET_SYNC === "undefined") return;
