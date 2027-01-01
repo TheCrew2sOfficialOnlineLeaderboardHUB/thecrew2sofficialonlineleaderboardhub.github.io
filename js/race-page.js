@@ -345,7 +345,18 @@
     body.style.setProperty("--cw", cw.toFixed(1) + "px");
     body.style.setProperty("--ch", (cw / slope).toFixed(1) + "px");
   }
-  addEventListener("resize", () => requestAnimationFrame(() => { alignCorner(); fitNames(); }));
+  /* PC: size the board so the page (white strip, board and footer) fits the window exactly (css/site.css) */
+  function fitPage() {
+    const root = document.documentElement, wrap = document.getElementById("content"), foot = document.querySelector("footer.hn-foot");
+    if (!wrap || innerWidth <= 900) { root.style.removeProperty("--lbH"); root.style.removeProperty("--lbW"); return; }
+    const top = wrap.getBoundingClientRect().top + scrollY;
+    root.style.setProperty("--lbW", root.clientWidth + "px");
+    root.style.setProperty("--lbH", Math.max(360, Math.floor(innerHeight - top - (foot ? foot.offsetHeight : 0))) + "px");
+  }
+  fitPage();
+  addEventListener("load", () => { fitPage(); requestAnimationFrame(() => { alignCorner(); fitNames(); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitPage(); requestAnimationFrame(alignCorner); });
+  addEventListener("resize", () => requestAnimationFrame(() => { fitPage(); alignCorner(); fitNames(); }));
 
   /* Names always show in full, never cut off with "…". When a name (with its flag, ✓ and claim box) is too
      long for its bar: first the claim box shortens to "CLAIM IT", then the font gets smaller (down to 65%),

@@ -1005,3 +1005,13 @@ body > main { flex: 1 0 auto; }
     cursor: image-set(url("../images/cursor.png") 1x, url("../images/cursor@2x.png") 2x) 2 2, auto;
   }
 }
+
+/* PC: the whole leaderboard page fits in the window, footer included (like the game's menu, you scroll the
+   list, not the page). The board's scale (--s) is the smaller of "fit the width" and "fit the height left
+   between the white strip and the footer" (--lbH and --lbW, measured by js/race-page.js). On a short window
+   the board gets a little smaller and the list of players gets wider, so everything keeps its place. */
+@media (min-width: 901px) {
+  .page-race .lb { --s: min(calc(var(--lbW, 100vw) / 1920), calc(var(--lbH, 100vh) / 902)); }
+  .page-race .lb-list { width: calc(100% - 500 * var(--s)); }
+  .page-race main.stage, .page-race .lb-wrap { flex: none; min-height: 0; }
+}
