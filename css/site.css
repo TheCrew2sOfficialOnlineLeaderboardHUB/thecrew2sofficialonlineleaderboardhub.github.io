@@ -292,6 +292,7 @@ footer .right .creator span { color: var(--red); }
 }
 .race-viewport::-webkit-scrollbar { display: none; }
 .race-viewport.no-smooth { scroll-behavior: auto; }
+@media (min-width: 901px) { .race-box .race-tile { width: min(calc(236 * var(--u)), var(--rt-max, 100vw)); } }   /* --rt-max: set by js/race-scroller.js so the box fits the window */
 .race-track { display: flex; gap: calc(12 * var(--u)); width: max-content; }
 .race-tile {
   position: relative; flex: none; display: block;

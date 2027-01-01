@@ -88,7 +88,13 @@
     function fit() {
       [box, sw].forEach(x => { x.style.width = x.style.marginLeft = x.style.marginRight = ""; });
       track.style.paddingRight = "";
+      box.style.removeProperty("--rt-max");
       if (innerWidth <= 900 || !track.firstElementChild) return;
+      // the whole box fits in the window when the page opens: on short windows the panels get a little smaller
+      // (never below 170px wide), so the mouse wheel scrolls the panels instead of the page
+      const tH = track.firstElementChild.getBoundingClientRect().height;
+      const room = innerHeight - (box.getBoundingClientRect().top + scrollY) - (box.offsetHeight - tH) - 16;
+      if (tH > 0 && room < tH) box.style.setProperty("--rt-max", Math.max(170, room * 236 / 555) + "px");
       const pcs = getComputedStyle(box.parentElement);
       const B = box.getBoundingClientRect().width, P = box.parentElement.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
       const chrome = B - viewport.clientWidth;

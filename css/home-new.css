@@ -381,7 +381,7 @@
   .dp-head { padding-top: 20px; gap: 14px; }
 }
 html:has(body.hn) { overflow-x: clip; }
-.hn .dp-head { padding-top: 34px; padding-bottom: 24px; }
+.hn .dp-head { padding-top: 24px; padding-bottom: 16px; }
 @media (max-width: 520px) { .hn .dp-head { padding-top: 22px; padding-bottom: 18px; } }
 .dp-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dp-top .crumbs { width: auto; }
