@@ -2,7 +2,7 @@
    1st place (and the WORLD line) come live from The Big Sheet; places 2-10 stay empty
    until a race is given its own list. */
 (function () {
-  const DEFAULT_AVATAR = "images/default-avatar.svg";
+  const DEFAULT_AVATAR = "images/default-avatar-clear.svg";   // see-through, like the game: the board shows behind it
   // Pictures for names that aren't linked to an account (key: the name, lower case)
   const NAME_AVATARS = { "emcdud#1837": "images/avatar-emcdud-stadia.jpg" };
   const nameAvatar = n => NAME_AVATARS[String(n || "").trim().toLowerCase()] || "";

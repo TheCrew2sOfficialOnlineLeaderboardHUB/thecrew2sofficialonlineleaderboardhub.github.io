@@ -1015,3 +1015,6 @@ body > main { flex: 1 0 auto; }
   .page-race .lb-list { width: calc(100% - 500 * var(--s)); }
   .page-race main.stage, .page-race .lb-wrap { flex: none; min-height: 0; }
 }
+
+/* no picture: the see-through default person, with the board (and its coloured corner) showing behind it */
+.lb-avatar:has(img[src$="default-avatar-clear.svg"]) { background: transparent; }
